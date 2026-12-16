@@ -231,6 +231,7 @@ Game.register({
    const H=s.hist||[],sc=[0,0];H.forEach(h=>{if(h.ok)sc[1-h.s]++});
    const tie=sc[0]===sc[1],w=sc[0]>sc[1]?0:1,l=1-w,fz=s.fz||[null,null];
    const title=tie?'تعادل! الاتنين عارفين بعض قد بعض':`${nm(w)} ${ctx.g('{بيعرف|بتعرف}',w)} ${nm(l)} أكتر`;
+   ctx.done({id:'know.'+ctx.hash([s.qs,s.seed,s.total]),w:tie?-1:w,sc,title:title.replace(/<[^>]+>/g,'')});
    const fcard=i=>{const f=FB[fz[i]]||F[0];return`<div class="kn-fz ${first?'pop':''}" style="animation-delay:1.6s"><div class="flipc ${s.fo?'open':''}" data-fl="1"><div class="in">
      <div class="f fr">${ICO.gavel}<span>حُكم ${nm(i)}</span><small style="font:600 14px Cairo,sans-serif;opacity:.85">اضغط عشان يتكشف</small></div>
      <div class="f bk" style="border-color:${col(i)}"><div><span class="chip" style="background:${col(i)};color:#2a0d1a;border:0">حُكم ${nm(i)}</span><p>${esc(ctx.g(f.text,i))}</p></div></div></div></div></div>`};

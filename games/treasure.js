@@ -350,6 +350,7 @@ Game.register({
   }
   function updateFinal(s,h,mk){
    const ch=$('#trch');if(!ch){view='';return render(s)}
+   if(s.opened)ctx.done({id:'treasure.'+ctx.hash(h),title:'وصلنا للكنز!',note:(h.final&&h.final.title)||'',delay:5000});
    if(s.opened&&!openedAnim){openedAnim=true;ch.classList.remove('shut');sfx.flip();
     setTimeout(()=>{ch.classList.add('open');sfx.win();const r=ch.getBoundingClientRect();burst(30,r.left+r.width/2,r.top+r.height*.45,'coin');confetti(140)},250);
     $('#trft').textContent=h.final.title;$('#trfs').textContent='';setTimeout(()=>showFin(h,mk,true),1300);return}

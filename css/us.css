@@ -62,7 +62,7 @@
 .us-moods button{font-size:34px;aspect-ratio:1;border-radius:18px;background:var(--card);border:1px solid var(--line);transition:transform .2s var(--ease)}
 .us-moods button:active{transform:scale(.85)}
 .us-pingm{display:grid;justify-items:center;gap:8px;text-align:center}
-.us-pingm .pulse{width:76px;height:76px;border-radius:50%;background:radial-gradient(circle,#ff6b88,#e8365c);display:grid;place-items:center;animation:ring 1.4s infinite}
+.us-pingm .pulse{width:76px;height:76px;border-radius:50%;background:radial-gradient(circle,var(--b1),var(--b2));display:grid;place-items:center;animation:ring 1.4s infinite}
 .us-pingm .pulse svg{width:36px;animation:beat 1.2s infinite}
 .us-pingm h3{font-size:28px}
 .us-pingm p{margin:0}
@@ -106,3 +106,13 @@
 .us-ar p{margin:0;user-select:text}
 #daily .sec-t{margin-top:22px}
 .hero.sm .couple{display:none}
+
+/* settings: look & sound */
+.us-themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:6px}
+.us-themes button{display:grid;justify-items:center;gap:4px;padding:8px 4px;border-radius:16px;background:var(--card);border:1.5px solid var(--line);font-size:13px;font-weight:700}
+.us-themes i{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b))}
+.us-themes button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--b2) inset}
+.seg.s3{grid-template-columns:repeat(3,1fr)}
+.us-sl{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px;font-weight:700;font-size:15px;min-height:44px}
+.us-sl input{padding:0;border:0;background:none;accent-color:var(--rose);height:30px}
+#settings .card.stack:not(.center){text-align:start}

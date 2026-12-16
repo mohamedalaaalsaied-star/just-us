@@ -179,6 +179,21 @@ function wirePWA(){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 
+/* ---------------- look & sound (settings) ---------------- */
+const TH={rose:['#ff6b88','#e8365c'],sky:['#4dabf7','#1971c2'],gold:['#ffa94d','#e8590c'],night:['#9775fa','#6741d9']};
+function wireLook(){const th=$('#sthemes');if(!th)return;
+ const paint=()=>{const cur=LS.get('theme','rose');th.innerHTML=Object.keys(TH).map(k=>`<button type="button" data-t="${k}" class="${k===cur?'on':''}" style="--a:${TH[k][0]};--b:${TH[k][1]}"><i></i>${UI.THEMES[k]}</button>`).join('');
+  const z=String(LS.get('zoom',1));$('#szoom').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.z===z));
+  $('#svol').value=LS.get('sound',true)?LS.get('vol',.8):0;$('#smus').value=LS.get('mvol',0);$('#shap').checked=LS.get('haptic',true)};
+ paint();
+ th.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;UI.setTheme(b.dataset.t);if(R())R().set('p.prefs',{theme:b.dataset.t});sfx.pop();paint()};
+ $('#szoom').onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;UI.setZoom(+b.dataset.z);sfx.tap();paint()};
+ $('#svol').oninput=e=>{const v=+e.target.value;LS.set('vol',v);LS.set('sound',v>0);Game.renderHome&&$('#sndBtn')&&($('#sndBtn').textContent=v>0?'الصوت: شغال':'الصوت: مقفول')};
+ $('#svol').onchange=()=>sfx.good();
+ $('#smus').oninput=e=>UI.music.set(+e.target.value);
+ $('#shap').onchange=e=>{LS.set('haptic',e.target.checked);sfx.tap()};
+ $('#setBtn').addEventListener('click',paint)}
+
 /* ---------------- room hookup ---------------- */
 let unsubs=[];
 function onRoom(r){unsubs.forEach(u=>u());unsubs=[
@@ -194,6 +209,7 @@ function onGameOpen(){markPlayed()}
 async function boot(){wireHome();wirePWA();await loadDaily();
  $('#sinstall')&&($('#sinstall').onclick=()=>{sfx.tap();install()});
  $('#stour')&&($('#stour').onclick=()=>{sfx.tap();tour(true)});
+ wireLook();
  /* a new day while the app is open */
  setInterval(()=>{const k=dkey();if(k!==lastDaily){lastDaily=k;partial()}},60000);lastDaily=dkey()}
 

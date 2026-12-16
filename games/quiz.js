@@ -67,7 +67,8 @@ Game.template('quiz',q=>({
 
   function renderEnd(s){const sc=score(s),n=(s.hist||[]).length||Q.length;let head,sub;
    if(race){const w=sc[0]===sc[1]?-1:sc[0]>sc[1]?0:1;head=w<0?'تعادل!':`${esc(ctx.name(w))} ${ctx.isMale(w)?'كسب':'كسبت'}`;sub=`${sc[0]} - ${sc[1]}`}
-   else{const k=sc[A[0]],pct=k/n;head=pct===1?'كله صح!':pct>=.7?'شاطر جداً':pct>=.4?'مش بطال':'محتاجين نراجع ذكرياتنا';sub=`${k} من ${n}`}
+   ctx.done(race?{id:'q.'+ctx.hash([q.id,s.hist]),w:sc[0]===sc[1]?-1:sc[0]>sc[1]?0:1,sc}:{id:'q.'+ctx.hash([q.id,s.hist]),pct:Math.round(sc[A[0]]/n*100),note:`${sc[A[0]]} من ${n} صح`});
+   if(race){}else{const k=sc[A[0]],pct=k/n;head=pct===1?'كله صح!':pct>=.7?'شاطر جداً':pct>=.4?'مش بطال':'محتاجين نراجع ذكرياتنا';sub=`${k} من ${n}`}
    ctx.el.innerHTML=`<div class="card center pop">${race?scoreBar(sc,null,names()):''}<div class="crown beat">${heart('#ffc857')}</div><h3 style="font-size:34px;margin-top:8px">${head}</h3><div class="qz-big">${sub}</div>
     <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="qza">نلعب تاني</button><button class="btn ghost" id="qzx">القائمة</button></div></div>`;
    ctx.el.querySelector('#qza').onclick=()=>{sfx.tap();ctx.reset({phase:'intro'})};

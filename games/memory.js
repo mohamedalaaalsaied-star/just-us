@@ -251,6 +251,7 @@ Game.register({
   /* ---------- end ---------- */
   function renderEnd(s){
    boardKey=null;const sc=s.sc||[0,0],w=sc[0]===sc[1]?-1:(sc[0]>sc[1]?0:1);
+   ctx.done({id:'memory.'+ctx.hash(s.deck||[]),w,sc,note:`${s.mv||0} محاولات`,delay:3800});
    const ids=[...new Set(s.deck||[])],W=C.win||{},mt=s.mt||{};
    V.innerHTML=`<div class="center mm-end"><div class="trophy">${heart(w<0?'#ff4d6d':ctx.color(w),'width="84" style="margin:auto" class="beat"')}</div>
     <h3 class="pop" style="animation-delay:.15s">${esc(clean(W.title)||'كل الذكريات اتجمعت ❤️')}</h3>

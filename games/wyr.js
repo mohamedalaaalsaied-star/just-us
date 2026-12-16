@@ -56,6 +56,7 @@ Game.register({
   const $v=h=>{ctx.el.querySelector('#wyv').innerHTML=h};
 
   function renderEnd(s){const H=s.hist||[],m=H.filter(h=>h.p[0]===h.p[1]).length,pct=Math.round(m/Math.max(1,H.length)*100),C=2*Math.PI*88;
+   ctx.done({id:'wyr.'+ctx.hash(s.qs||H),pct,note:`${m} من ${H.length} نفس الاختيار`});
    const msg=pct>=80?'توأم روح رسمي':pct>=60?'متوافقين جداً وفيه شوية اختلاف يحلّي':pct>=40?'نص بنص، والاختلاف بيحلّي الحياة':'الأضداد بتتجاذب، وانتو الدليل';
    ctx.el.innerHTML=`<div class="ring"><svg viewBox="0 0 200 200"><defs><linearGradient id="wyg"><stop offset="0" stop-color="#ffc857"/><stop offset="1" stop-color="#ff4d6d"/></linearGradient></defs><circle cx="100" cy="100" r="88" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="16"/><circle id="wyrc" cx="100" cy="100" r="88" fill="none" stroke="url(#wyg)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" style="transition:stroke-dashoffset 2s cubic-bezier(.2,.8,.2,1)"/></svg><div class="pct" id="wyp">0%</div></div>
     <h3 class="center pop" style="font-size:26px;animation-delay:1.2s">${msg}</h3>

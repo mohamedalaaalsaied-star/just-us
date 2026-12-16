@@ -15,17 +15,43 @@ const LS={get(k,d){try{const v=localStorage.getItem(LSP+k);return v==null?d:JSON
 
 /* sound (WebAudio synth, no files) */
 let ac;
-function tone(f,d=.12,type='sine',v=.15,t0=0,f2){if(!LS.get('sound',true))return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t=ac.currentTime+t0,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+function tone(f,d=.12,type='sine',v=.15,t0=0,f2){if(!LS.get('sound',true))return;v*=LS.get('vol',.8);if(v<=0)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t=ac.currentTime+t0,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+/* haptics: a light tick on taps, stronger on wins (Android; iPhone ignores vibrate) */
+function buzz(p){if(!LS.get('haptic',true))return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 const sfx={
- tap:()=>tone(700,.06,'triangle',.07),
+ tap:()=>{buzz(8);tone(700,.06,'triangle',.07)},
  tick:()=>tone(1500,.025,'square',.03),
- good:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.11,i*.08)),
- bad:()=>tone(260,.3,'sawtooth',.05,0,130),
- win:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.25,'triangle',.11,i*.12)),
- flip:()=>tone(420,.1,'sine',.08,0,900),
- pop:()=>tone(320,.14,'sine',.12,0,1100),
+ good:()=>{buzz([14,40,14]);[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.11,i*.08))},
+ bad:()=>{buzz(45);tone(260,.3,'sawtooth',.05,0,130)},
+ win:()=>{buzz([30,50,30,50,70]);[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.25,'triangle',.11,i*.12))},
+ flip:()=>{buzz(6);tone(420,.1,'sine',.08,0,900)},
+ pop:()=>{buzz(12);tone(320,.14,'sine',.12,0,1100)},
  ping:()=>[880,1320].forEach((f,i)=>tone(f,.15,'sine',.09,i*.09))
 };
+
+/* soft background music, made on the phone (no files): slow warm chords + a little bell.
+   music.set(volume 0..1) — 0 stops it. Starts after the first tap (browsers require that). */
+const music=(()=>{let ctx,out,timer=null,step=0;
+ const CH=[[220,277.2,329.6,440],[174.6,220,261.6,349.2],[196,246.9,293.7,392],[164.8,207.7,246.9,329.6]];
+ function chord(t){const c=CH[Math.floor(step/2)%CH.length];step++;
+  c.forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=i?'sine':'triangle';o.frequency.value=f/(i?1:2);
+   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.05/(i+1),t+1.2);g.gain.exponentialRampToValueAtTime(.0001,t+4.4);o.connect(g).connect(out);o.start(t);o.stop(t+4.5)});
+  if(Math.random()<.6){const b=ctx.createOscillator(),g=ctx.createGain();b.type='sine';b.frequency.value=c[Math.floor(Math.random()*4)]*2;g.gain.setValueAtTime(.0001,t+1);g.gain.exponentialRampToValueAtTime(.03,t+1.05);g.gain.exponentialRampToValueAtTime(.0001,t+2.6);b.connect(g).connect(out);b.start(t+1);b.stop(t+2.7)}}
+ function start(){if(timer)return;try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();if(!out){out=ctx.createGain();const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;out.connect(lp).connect(ctx.destination)}
+  if(ctx.state==='suspended')ctx.resume();out.gain.value=LS.get('mvol',0);chord(ctx.currentTime+.05);timer=setInterval(()=>chord(ctx.currentTime+.05),4000)}catch(e){}}
+ function stop(){clearInterval(timer);timer=null}
+ function set(v){LS.set('mvol',v);if(out)out.gain.value=v;if(v>0)start();else stop()}
+ addEventListener('pointerdown',()=>{if(LS.get('mvol',0)>0&&!timer)start()},{once:false,passive:true});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else if(LS.get('mvol',0)>0&&ctx)start()});
+ return{set,start,stop}})();
+
+/* look: colour theme (shared by the two of you) and text size (this phone) */
+let bgCol='#ff6b88';
+const THEMES={rose:'وردي',sky:'سماوي',gold:'ذهبي',night:'ليلي'};
+function setTheme(t){if(!THEMES[t])t='rose';document.documentElement.dataset.theme=t;LS.set('theme',t);
+ bgCol={rose:'#ff6b88',sky:'#4dabf7',gold:'#ffa94d',night:'#9775fa'}[t];const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#16070d'}
+function setZoom(z){LS.set('zoom',z);document.documentElement.style.setProperty('--z',z)}
+setTheme(LS.get('theme','rose'));setZoom(LS.get('zoom',1));
 
 /* screens */
 function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));const el=$('#'+id);if(el)el.scrollTop=0}
@@ -48,7 +74,7 @@ function startBg(){const c=$('#bg'),x=c.getContext('2d');let W,H,P=[];
  for(let i=0;i<22;i++)P.push({x:Math.random()*W,y:Math.random()*H,s:6+Math.random()*16,v:8+Math.random()*22,a:.05+Math.random()*.14,w:Math.random()*6,h:Math.random()<.25});
  function hp(px,py,s){x.beginPath();x.moveTo(px,py+s*.3);x.bezierCurveTo(px,py,px-s*.5,py,px-s*.5,py+s*.3);x.bezierCurveTo(px-s*.5,py+s*.6,px,py+s*.8,px,py+s);x.bezierCurveTo(px,py+s*.8,px+s*.5,py+s*.6,px+s*.5,py+s*.3);x.bezierCurveTo(px+s*.5,py,px,py,px,py+s*.3);x.fill()}
  let last=performance.now();
- function f(t){const dt=Math.min(.05,(t-last)/1000);last=t;x.clearRect(0,0,W,H);for(const p of P){if(!RM){p.y-=p.v*dt;p.w+=dt}if(p.y<-30){p.y=H+20;p.x=Math.random()*W}x.globalAlpha=p.a;x.fillStyle=p.h?'#ffc857':'#ff6b88';hp(p.x+Math.sin(p.w)*12,p.y,p.s)}x.globalAlpha=1;if(!RM)requestAnimationFrame(f)}
+ function f(t){const dt=Math.min(.05,(t-last)/1000);last=t;x.clearRect(0,0,W,H);for(const p of P){if(!RM){p.y-=p.v*dt;p.w+=dt}if(p.y<-30){p.y=H+20;p.x=Math.random()*W}x.globalAlpha=p.a;x.fillStyle=p.h?'#ffc857':bgCol;hp(p.x+Math.sin(p.w)*12,p.y,p.s)}x.globalAlpha=1;if(!RM)requestAnimationFrame(f)}
  requestAnimationFrame(f)}
 
 /* confetti(n, originX 0..1, originY 0..1) */
@@ -69,5 +95,5 @@ const norm=s=>String(s).trim().toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[
 
 async function copy(text){try{await navigator.clipboard.writeText(text);toast('اتنسخ');return true}catch(e){toast('انسخه يدوي');return false}}
 
-window.UI={$,esc,rnd,shuffle,seeded,RM,LS,sfx,tone,go,toast,modal,closeModal,HEART,heart,color,shrink,startBg,confetti,fly,scoreBar,norm,copy};
+window.UI={$,esc,rnd,shuffle,seeded,RM,LS,sfx,tone,buzz,music,THEMES,setTheme,setZoom,go,toast,modal,closeModal,HEART,heart,color,shrink,startBg,confetti,fly,scoreBar,norm,copy};
 })();

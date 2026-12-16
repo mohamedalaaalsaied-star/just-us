@@ -169,6 +169,7 @@ Game.register({
   function resolve(ok){
    const s=ctx.state,sp=s.spin;if(!sp||!pendingOf(s)||animN!=null)return;
    const p={resolved:sp.n,turn:1-sp.by};if(ok)p['done'+sp.by]=(s['done'+sp.by]||0)+1;
+   if(ok)ctx.done({id:'wheel.'+sp.n+'.'+sp.at,quiet:true,h:3});
    sfx.tap();ctx.set(p);
   }
 

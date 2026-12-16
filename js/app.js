@@ -50,6 +50,10 @@ function makeCtx(def,el,content){
   ui:UI,
   setTitle:t=>{$('#ptitle').textContent=t},
   exit:()=>room.set('app',{game:null}),
+  /* a round finished: logs it in "قصتنا", adds hearts, and shows the shared result sheet once per phone.
+     r = {id (same on both phones), title?, w: winner seat|-1, sc:[a,b]?, pct?, note?, quiet?, h?} */
+  done:r=>{try{window.Story&&Story.record(def,r)}catch(e){console.error(e)}},
+  hash:x=>{const s=typeof x==='string'?x:JSON.stringify(x);let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return(h>>>0).toString(36)},
   _cl:cl
  };
  return ctx}
@@ -59,7 +63,7 @@ async function openGame(id){
  closeGame();
  const def=games.find(g=>g.id===id);if(!def)return;
  $('#ptitle').textContent=def.title;
- const el=$('#pbody');el.innerHTML='<div class="waitp"><div class="pulse">'+heart('#fff')+'</div></div>';
+ const el=$('#pbody');el.innerHTML='<div class="skel" aria-label="بنحمّل"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s3"></i><i class="s3"></i></div>';
  go('play');
  let content=await loadContent(def.content);
  try{content=await hooks.content(def.content,content?JSON.parse(JSON.stringify(content)):null,def.id)}catch(e){console.error(e)}
@@ -70,7 +74,7 @@ async function openGame(id){
  try{hooks.opened(id)}catch(e){}
  try{def.mount(ctx)}catch(e){console.error(e);el.innerHTML='<p class="center mute">حصلت مشكلة في اللعبة دي</p>'}
 }
-function closeGame(){if(!active)return;try{active.def.unmount&&active.def.unmount(active.ctx)}catch(e){console.error(e)}active.ctx._cl.forEach(u=>u());$('#pbody').innerHTML='';active=null;closeModal();if(room)room.setPresence({at:'home'})}
+function closeGame(){$('#peer')&&$('#peer').classList.remove('on');if(!active)return;try{active.def.unmount&&active.def.unmount(active.ctx)}catch(e){console.error(e)}active.ctx._cl.forEach(u=>u());$('#pbody').innerHTML='';active=null;closeModal();if(room)room.setPresence({at:'home'})}
 
 /* ---------------- shell screens ---------------- */
 function renderCouple(){if(!room)return;const n=room.names();
@@ -87,12 +91,29 @@ function renderHome(){
 }
 
 /* start({code, seat, name, sex, key}): join the couple's own room (called by admin.js after login) */
+/* card -> screen: the tapped card grows into the game screen */
+function zoomFrom(card){if(UI.RM||!card)return;const r=card.getBoundingClientRect(),z=document.createElement('div');z.className='gzoom';
+ z.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;background:${getComputedStyle(card).backgroundImage}`;
+ z.innerHTML=card.querySelector('.gi')?card.querySelector('.gi').outerHTML:'';document.body.appendChild(z);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{z.classList.add('big')}));
+ setTimeout(()=>z.classList.add('out'),420);setTimeout(()=>z.remove(),900)}
+
+let peerOn=null;
+function peerWatch(){const o=room.other,on=room.online(o),n=room.names()[o]||'التاني',p=$('#peer'),f=(room.presence(o)||{}).sex==='f';
+ if(peerOn!==null&&on!==peerOn){if(!on&&active){p.textContent=f?`${n} خرجت من اللعبة... مستنيينها ترجع`:`${n} خرج من اللعبة... مستنيينه يرجع`;p.classList.add('on')}
+  if(on){p.classList.remove('on');if(active)toast(`${n} ${f?'رجعت':'رجع'} ❤`)}}
+ if(!active)p.classList.remove('on');peerOn=on}
+
 async function start(o){
  if(room&&room.code===o.code&&room.seat===o.seat){go('home');renderHome();return room}
  if(room)leave(true);
- try{room=await Net.open({code:o.code,name:o.name,sex:o.sex,seat:o.seat,key:o.key,raw:true})}catch(e){toast('مش قادرين نوصل للنت، جرّب تاني');sfx.bad();throw e}
- room.onPresence(()=>renderCouple());
+ $('#net').textContent='بنوصل...';$('#net').classList.add('on');
+ try{room=await Net.open({code:o.code,name:o.name,sex:o.sex,seat:o.seat,key:o.key,raw:true})}catch(e){$('#net').classList.remove('on');toast('مش قادرين نوصل للنت، جرّب تاني');sfx.bad();throw e}
+ $('#net').classList.toggle('on',!room.connected());$('#net').textContent='النت فصل، بنحاول نوصل...';
+ room.onPresence(()=>{renderCouple();peerWatch()});peerOn=room.online(room.other);
  room.onStatus(c=>{$('#net').classList.toggle('on',!c);$('#net').textContent='النت فصل، بنحاول نوصل...'});
+ room.watch('p.prefs',s=>{if(s.theme&&s.theme!==LS.get('theme','rose'))UI.setTheme(s.theme)});
+ {const t=room.get('p.prefs').theme;if(t)UI.setTheme(t)}
  room.watch('app',s=>{const g=s.game||null;if(g)openGame(g);else if(active){closeGame();go('home');renderHome()}});
  room.on('app','rx',(d,m)=>{if(typeof d==='string'&&d.length<12){fly(d);if(!m.mine)sfx.pop()}});
  room.on('app','hi',(d,m)=>{if(!m.mine){toast(room.names()[m.from]+' دخل');sfx.ping()}});
@@ -108,7 +129,7 @@ function leave(quiet){closeGame();if(room)room.leave();room=null;$('#rx').hidden
 function boot(){
  UI.startBg();
  document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){sfx.tap();go(g.dataset.go)}});
- $('#games').onclick=e=>{const b=e.target.closest('[data-g]');if(!b||!room)return;sfx.pop();room.set('app',{game:b.dataset.g})};
+ $('#games').onclick=e=>{const b=e.target.closest('[data-g]');if(!b||!room)return;sfx.pop();zoomFrom(b);room.set('app',{game:b.dataset.g})};
  $('#pback').onclick=()=>{sfx.tap();room&&room.set('app',{game:null})};
  $('#sndBtn').onclick=()=>{LS.set('sound',!LS.get('sound',true));renderHome();sfx.tap()};
  /* reactions */

@@ -155,7 +155,7 @@ function wireViewer(){const v=$('#viewer');const close=()=>{v.classList.remove('
 
 /* ================= dashboard ================= */
 let adminOk=false,tab='info',editing=null,qsub='daily';
-const TABS=[['info','معلوماتنا'],['mem','الذكريات'],['pho','الصور'],['note','رسايل'],['q','أسئلة'],['games','الألعاب'],['sec','الأمان']];
+const TABS=[['info','معلوماتنا'],['mem','الذكريات'],['pho','الصور'],['note','رسايل'],['q','أسئلة'],['rw','الجوايز'],['games','الألعاب'],['sec','الأمان']];
 const WCAT={bold:'سؤال جريء',fun:'تحدي مضحك',romantic:'مهمة رومانسية'};
 function openAdmin(t){
  const go2=()=>{if(t)tab=t;editing=null;renderTabs();renderTab();go('admin')};
@@ -171,7 +171,7 @@ function wireSegs(root){root.querySelectorAll('[data-seg]').forEach(s=>s.onclick
 const segv=(root,name)=>{const b=root.querySelector(`[data-seg="${name}"] .on`);return b?b.dataset.v:null};
 
 function renderTab(){const el=$('#abody'),d=D();if(!d)return;
- ({info:tInfo,mem:tMem,pho:tPho,note:tNote,q:tQ,games:tGames,sec:tSec})[tab](el,d);wireSegs(el);eyes(el)}
+ ({info:tInfo,mem:tMem,pho:tPho,note:tNote,q:tQ,rw:tRw,games:tGames,sec:tSec})[tab](el,d);wireSegs(el);eyes(el)}
 
 /* --- معلوماتنا --- */
 function tInfo(el,d){const c=d.couple;
@@ -242,11 +242,31 @@ function tPho(el,d){const P=(d.photos||[]).slice().reverse();
 function tNote(el,d){const TO=[[1,'ليها'],[0,'ليه'],[2,'للاتنين']].map(([v,t])=>[v,t.replace('ليها','لـ'+nm(1)).replace('ليه','لـ'+nm(0))]);
  el.innerHTML=`<div class="card stack rise"><h3 class="at">رسالة النهارده <small class="mute">كل يوم بتظهر رسالة واحدة منهم في أول صفحة</small></h3>
   <textarea id="nt" maxlength="300" placeholder="صباح الخير يا أحلى حاجة في يومي"></textarea>${seg('to',TO,1)}<button class="btn" id="nadd">${ICON.plus} ضيف الرسالة</button></div>
+  <button class="btn ghost wide rise" style="margin-top:12px" id="nlet">💌 رسالة تتفتح في وقت معين (عيد ميلاد، ١٢ بالليل...)</button>
   <div class="al" style="margin-top:14px">${(d.notes||[]).slice().reverse().map(n=>item(`<span class="em">💌</span><div><b class="clamp">${esc(n.t)}</b><small>${esc((TO.find(x=>x[0]===(n.to??2))||TO[2])[1])}</small></div>`,n.id)).join('')}</div>`;
+ $('#nlet').onclick=()=>{sfx.tap();Story.openLetters()};
  $('#nadd').onclick=()=>{const t=$('#nt').value.trim();if(!t)return toast('اكتب الرسالة');save(z=>{z.notes.push({id:nid(),t,to:+segv(el,'to')})},'اتضافت')};
  el.querySelector('.al').onclick=e=>{const a=e.target.closest('[data-ed]'),b=e.target.closest('[data-dl]');
   if(a){const n=d.notes.find(x=>x.id===a.dataset.ed);modal(`<h3 class="mt">تعديل الرسالة</h3><textarea id="ne" maxlength="300">${esc(n.t)}</textarea>`,[{t:'احفظ',f:()=>save(z=>{const q=z.notes.find(x=>x.id===n.id);if(q)q.t=$('#ne').value.trim()||q.t})},{t:'إلغاء',c:'ghost'}])}
   if(b)confirmDel(()=>save(z=>{z.notes=z.notes.filter(x=>x.id!==b.dataset.dl)},'اتمسحت'))}}
+
+/* --- الجوايز: coupons and surprises bought with hearts (story.js) --- */
+function tRw(el,d){const L=(d.rewards||[]).slice().reverse(),TO=[[2,'الاتنين'],[1,nm(1)],[0,nm(0)]];
+ el.innerHTML=`<div class="card stack rise"><h3 class="at">جايزة جديدة <small class="mute">كوبون أو مفاجأة تتفتح بالقلوب اللي بتكسبوها من الألعاب</small></h3>
+  <div class="row nw"><input id="rwe" maxlength="4" value="🎁" style="width:64px;text-align:center;font-size:22px"><input id="rwt" maxlength="40" placeholder="عشا في المكان اللي بتحبه"></div>
+  <div class="row nw"><span class="lbl" style="margin:0">التمن</span><input id="rwc" type="number" min="5" max="5000" value="100" style="width:110px"><span class="mute">قلب</span></div>
+  <div class="lbl">مين يقدر يشتريها</div>${seg('rwto',TO,2)}
+  <div class="lbl">مفاجأة مخبّية <small class="mute">(اختياري: تظهر بعد ما تتشترى)</small></div><textarea id="rwm" maxlength="400" placeholder="رسالة، أو مكان وتاريخ الخروجة..."></textarea>
+  <div class="phs" id="rwph"><button type="button" class="th add" id="rwpa" aria-label="صورة مخبّية">${ICON.cam}</button></div>
+  <button class="btn" id="rwadd">${ICON.plus} ضيف الجايزة</button></div>
+  <p class="mute center sm0" style="margin:10px 0">فيه كمان ${AR(Story.BASE_REWARDS.length)} كوبونات جاهزة (فيلم، أكلة، خروجة...) بتظهر لوحدها.</p>
+  <div class="al">${L.map(r=>item(`<span class="em">${esc(r.e||'🎁')}</span><div><b>${esc(r.t)}</b><small>${AR(r.cost)} قلب · ${esc((TO.find(x=>x[0]===(r.to??2))||TO[0])[1])}${r.m||r.ph?' · فيها مفاجأة':''}</small></div>`,r.id).replace(/<button class="ib sm" data-ed[^>]*>.*?<\/button>/,'')).join('')||'<p class="mute center">لسه مضفتش جوايز</p>'}</div>`;
+ let ph=null;
+ $('#rwpa').onclick=async()=>{const [f]=await pickFile('image/*');if(!f)return;const b=$('#rwpa');b.innerHTML='<span class="spin"></span>';const [id]=await uploadFiles([f]);ph=id||null;
+  b.outerHTML=`<span class="th" data-pid="${ph}"></span>`;fillPhotos(el)};
+ $('#rwadd').onclick=()=>{const t=$('#rwt').value.trim(),cost=Math.max(5,Math.round(+$('#rwc').value||0));if(!t)return toast('اكتب اسم الجايزة');
+  save(z=>{(z.rewards=z.rewards||[]).push({id:nid(),e:$('#rwe').value.trim()||'🎁',t,cost,to:+segv(el,'rwto'),m:$('#rwm').value.trim(),ph})},'اتضافت في الكوبونات')};
+ el.querySelector('.al').onclick=e=>{const b=e.target.closest('[data-dl]');if(b)confirmDel(async()=>{const r=d.rewards.find(x=>x.id===b.dataset.dl);await save(z=>{z.rewards=z.rewards.filter(x=>x.id!==b.dataset.dl)},'اتمسحت');if(r&&r.ph&&!Vault.allPhotoIds().includes(r.ph))Vault.delPhoto(r.ph)})}}
 
 /* --- أسئلة الألعاب --- */
 function tQ(el,d){const x=d.extra;

@@ -15,6 +15,7 @@ The app is static files. Two phones join one **room** (5-letter code or `#r-CODE
 | `js/admin.js` | `window.Admin`: login screens, home extras, memories/album, dashboard (لوحة التحكم) | dashboard thread |
 | `css/admin.css` | styles for the above | dashboard thread |
 | `js/us.js` + `css/us.css` | `window.Us`: home dashboard, question of the day, streak, moods, «تعالى العب», tour, install (PWA) | platform thread |
+| `js/story.js` + `css/story.css` | `window.Story`: قصتنا timeline, letters, bucket list, hearts + coupons, badges, stats, result sheet + share picture | platform thread |
 | `manifest.webmanifest`, `sw.js`, `icons/` | install as an app; service worker (network first for our files) | platform thread |
 | `games/quiz.js` | template for quizzes made in the dashboard (`Game.template('quiz', …)`) | dashboard thread |
 | `games/<id>.js` | ONE mini-game each; only calls `Game.register` | one thread per game |
@@ -62,6 +63,8 @@ Opening/closing is synced: tapping a menu card opens the game on both phones; th
 | `ctx.local.get(k, d)` / `ctx.local.set(k, v)` | this phone only (secrets, drafts) |
 | `ctx.rand(seed)` | seeded RNG: same seed → same numbers on both phones. Put the seed in state. |
 | `ctx.content` | parsed JSON or `null`. Always have a tiny built-in fallback. |
+| `ctx.done({id, w, sc, pct, title, note, quiet, h})` | the round is over: logs it in قصتنا, adds hearts, shows the shared result sheet (with "share picture") once per phone. `id` must be the same on both phones (e.g. `'wyr.'+ctx.hash(s.qs)`); calling it again is harmless. `w` winner seat or -1, `sc` `[a,b]`, `pct` 0-100, `quiet:true` = hearts only, no sheet. |
+| `ctx.hash(x)` | short stable hash of any value, for result ids |
 | `ctx.setTitle(t)`, `ctx.exit()` | header title; back to menu for both |
 | `ctx.ui` | `esc, rnd, shuffle, seeded, norm, sfx.{tap,tick,good,bad,win,flip,pop,ping}, toast, modal(html,[{t,c,f,keep}]), closeModal, confetti(n,x,y), heart(color), scoreBar([a,b],activeSeat,[n0,n1]), shrink, copy` |
 
@@ -90,6 +93,13 @@ Room scopes whose name starts with `p.` are kept on every phone (localStorage) a
 | `p.daily` | `q.<day>` the fixed question `{id,q}`, `a.<day>.<seat>` an answer `{t,at}` |
 | `p.mood` | `<seat>`: `{e, at}` |
 | `p.act` | `<day>`: 1 when you opened a game together (streak) |
+| `p.prefs` | `theme`: `rose`/`sky`/`gold`/`night` |
+| `p.log` | `<resultId>`: one finished game (from `ctx.done`) |
+| `p.letters` | `<id>`: `{by,to,t,open,at}`, `o.<id>`: opened at (receiver only) |
+| `p.bucket` | `<id>`: `{t,by,at,done,doneBy}` |
+| `p.coupons` | `b.<id>`: a bought coupon `{r,by,at,cost,t,e,used}` (buyer only) |
+
+Hearts are counted, never stored: results + 5 per day you both answered + 10 per dream done, minus coupons bought. Rewards on sale = dashboard «الجوايز» (`Vault.doc.rewards`) + built-in ones.
 
 `<day>` = local `YYYY-MM-DD`. `Game.content(name)` loads `content/<name>.json` with the dashboard's additions merged (used for `daily`).
 
