@@ -1,20 +1,41 @@
 {
- "version": 1,
- "_note": "قالب لعبة الذكريات. كل عنصر = كارتين بنفس الصورة. لما يتطابقوا تظهر الرسالة. حط الصور في assets/memories/ وغيّر أي حقل فيه ✏️. 6 أزواج = 12 كارت (حلو للموبايل)، ولو عايز صعوبة أعلى زوّد لـ 8 أو 10.",
- "back_text": "❤",
- "pairs": [
-  {"id": "m1", "photo": "assets/memories/01.jpg", "title": "✏️ أول صورة لينا", "date": "✏️ 2024-01-01", "message": "✏️ فاكرة اليوم ده؟ كنت مبسوط ومكسوف في نفس الوقت."},
-  {"id": "m2", "photo": "assets/memories/02.jpg", "title": "✏️ أول خروجة", "date": "✏️", "message": "✏️ من ساعتها وأنا بستنى كل خروجة كأنها الأولى."},
-  {"id": "m3", "photo": "assets/memories/03.jpg", "title": "✏️ ضحكتك", "date": "✏️", "message": "✏️ الصورة دي بفتحها كل ما يومي يبقى وحش."},
-  {"id": "m4", "photo": "assets/memories/04.jpg", "title": "✏️ مكاننا", "date": "✏️", "message": "✏️ المكان ده بقى بتاعنا إحنا."},
-  {"id": "m5", "photo": "assets/memories/05.jpg", "title": "✏️ يوم مجنون", "date": "✏️", "message": "✏️ لسه بضحك كل ما أفتكر اللي حصل هنا 😂"},
-  {"id": "m6", "photo": "assets/memories/06.jpg", "title": "✏️ أحلى يوم", "date": "✏️", "message": "✏️ لو ينفع اليوم ده يتعاد كل أسبوع."},
-  {"id": "m7", "photo": "assets/memories/07.jpg", "title": "✏️ (اختياري)", "date": "✏️", "message": "✏️", "optional": true},
-  {"id": "m8", "photo": "assets/memories/08.jpg", "title": "✏️ (اختياري)", "date": "✏️", "message": "✏️", "optional": true}
+ "version": 2,
+ "_note": "Each player adds memories (photo + message) inside the game. This file only gives the editor its hints. Filled memories are saved in room state (see README). {male|female} = the AUTHOR's gender.",
+ "editor": {
+  "title": "ذكرياتنا 📸",
+  "subtitle": "كل واحد يضيف صور ويكتب على كل صورة رسالة. لما تطابقوا الكارتين الرسالة تظهر.",
+  "min_pairs": 4,
+  "max_pairs": 10,
+  "per_player_max": 5
+ },
+ "title_suggestions": [
+  "أول صورة لينا",
+  "أول خروجة",
+  "ضحكتك",
+  "مكاننا",
+  "يوم مجنون",
+  "أحلى يوم",
+  "أول هدية",
+  "صورة {بحبها ليكي|بحبها ليك}",
+  "سفريتنا",
+  "لحظة مش هنساها"
  ],
- "fallback_icons": ["💖", "🌹", "☕", "🌙", "🎵", "✈️", "🍫", "📸"],
+ "message_placeholder": "اكتب الذكرى دي بتفكرك بإيه…",
+ "back_text": "❤",
+ "fallback_icons": [
+  "💖",
+  "🌹",
+  "☕",
+  "🌙",
+  "🎵",
+  "✈️",
+  "🍫",
+  "📸",
+  "🎁",
+  "⭐"
+ ],
  "win": {
   "title": "كل الذكريات اتجمعت ❤️",
-  "message": "✏️ ولسه ذكريات كتير جاية."
+  "message": "ولسه ذكريات كتير جاية."
  }
 }

@@ -101,8 +101,9 @@ async function mergeContent(name,c){const d=D();if(!d)return c;const x=d.extra||
  if(name==='date-ideas'&&x.date&&x.date.length){c=c||{ideas:[]};c.ideas=x.date.map(q=>({id:'v_'+q.id,e:q.e,t:q.t})).concat(c.ideas||[])}
  if(name==='daily'&&x.daily&&x.daily.length){c=c||{questions:[]};c.questions=x.daily.map(q=>({id:'v_'+q.id,q:q.q})).concat(c.questions||[])}
  if(name==='would-you-rather'&&x.wyr&&x.wyr.length){c=c||{questions:[]};c.questions=x.wyr.map(q=>({id:'v_'+q.id,tag:q.tag||'fun',a:q.a,b:q.b})).concat(c.questions||[])}
- if(name==='memories'){const ms=(d.memories||[]).filter(m=>m.game!==false&&m.ph&&m.ph.length).slice(0,12);
-  if(ms.length){c=c||{};const mine=(await Promise.all(ms.map(async m=>({id:'v_'+m.id,photo:await Vault.photo(m.ph[0]),title:m.t,date:fdate(m.d),message:m.m||'❤'})))).filter(p=>p.photo);
+ if(name==='memories'){const per=(c&&c.editor&&c.editor.per_player_max)||6,cnt={};
+  const ms=(d.memories||[]).filter(m=>m.game!==false&&m.ph&&m.ph.length).filter(m=>{const k=m.by??'x';cnt[k]=(cnt[k]||0)+1;return k==='x'||cnt[k]<=per}).slice(0,12);
+  if(ms.length){c=c||{};const mine=(await Promise.all(ms.map(async m=>({id:'v_'+m.id,photo:await Vault.photo(m.ph[0]),title:m.t,date:fdate(m.d),message:m.m||'❤',by:m.by})))).filter(p=>p.photo);
    const rest=(c.pairs||[]).filter(p=>!/✏️/.test(p.message||'')&&!p.optional);
    c.pairs=mine.length>=4?mine:mine.concat(rest).slice(0,Math.max(6,mine.length))}}
  return c}
@@ -133,10 +134,12 @@ function onDoc(d){
 /* ================= memories + album + viewer ================= */
 function fillPhotos(root){root.querySelectorAll('[data-pid]').forEach(n=>{if(n.dataset.done)return;n.dataset.done=1;Vault.photo(n.dataset.pid).then(u=>{if(u&&n.isConnected){n.style.backgroundImage=`url('${u}')`;n.classList.add('ld')}})})}
 function openMemo(stay){const d=D(),L=(d.memories||[]).slice().sort((a,b)=>(a.d||'9').localeCompare(b.d||'9'));
- $('#memol').innerHTML=L.length?`<div class="tl">${L.map((m,i)=>`<article class="tl-i rise" style="--i:${Math.min(i,8)}"><span class="tl-dot"></span>${m.d?`<div class="tl-d">${esc(fdate(m.d))}</div>`:''}<div class="card tl-c"><h3>${esc(m.t)}</h3>${(m.ph||[]).length?`<div class="tl-ph n${Math.min(3,m.ph.length)}">${m.ph.slice(0,3).map((p,j)=>`<button class="ph" data-pid="${p}" data-m="${m.id}" data-j="${j}">${j===2&&m.ph.length>3?`<span class="more">+${AR(m.ph.length-3)}</span>`:''}</button>`).join('')}</div>`:''}${m.m?`<p>${esc(m.m).replace(/\n/g,'<br>')}</p>`:''}</div></article>`).join('')}</div>`
-  :empty('لسه مفيش ذكريات','ضيف أول ذكرى من لوحة التحكم: صورة وتاريخ وكلمتين.');
+ $('#memol').innerHTML=L.length?`<div class="tl">${L.map((m,i)=>`<article class="tl-i rise" style="--i:${Math.min(i,8)}"><span class="tl-dot"></span>${m.d?`<div class="tl-d">${esc(fdate(m.d))}</div>`:''}<div class="card tl-c"><h3>${esc(m.t)}</h3>${m.by!=null?`<small class="tl-by" style="color:var(--p${m.by})">من ${esc(nm(m.by))}</small>`:''}${(m.ph||[]).length?`<div class="tl-ph n${Math.min(3,m.ph.length)}">${m.ph.slice(0,3).map((p,j)=>`<button class="ph" data-pid="${p}" data-m="${m.id}" data-j="${j}">${j===2&&m.ph.length>3?`<span class="more">+${AR(m.ph.length-3)}</span>`:''}</button>`).join('')}</div>`:''}${m.m?`<p>${esc(m.m).replace(/\n/g,'<br>')}</p>`:''}</div></article>`).join('')}</div>`
+  :empty('لسه مفيش ذكريات','كل واحد فيكم يقدر يضيف ذكرى: صورة وتاريخ وكلمتين.');
+ $('#memol').insertAdjacentHTML('afterbegin',`<button class="btn wide gold rise" id="memadd" style="margin-bottom:14px">${ICON.plus} ضيف ذكرى</button>`);
  if(d.couple.story)$('#memol').insertAdjacentHTML('afterbegin',`<div class="card story pop"><div class="hx-nl">${heart('#ff4d6d')} حكايتنا</div><p>${esc(d.couple.story).replace(/\n/g,'<br>')}</p></div>`);
  $('#memol').onclick=e=>{const b=e.target.closest('[data-m]');if(b){const m=D().memories.find(x=>x.id===b.dataset.m);if(m)view(m.ph.map(id=>({id,cap:m.t})),+b.dataset.j)}
+  if(e.target.closest('#memadd'))memForm();
   if(e.target.closest('[data-adm]'))openAdmin('mem')};
  fillPhotos($('#memol'));if(!stay)go('memo')}
 function openAlbum(stay){const P=((D().photos)||[]).slice().reverse();
@@ -224,7 +227,7 @@ function memForm(x={}){let ph=(x.ph||[]).slice();const added=[];editing='mem';
   <div class="lbl">الصور</div><div class="phs" id="mph"></div>
   <label class="ck"><input type="checkbox" id="mg" ${x.game!==false?'checked':''}> تظهر في لعبة الذاكرة (أول صورة)</label></div>`,
   [{t:'احفظ',keep:true,f:async()=>{const t=$('#mt').value.trim();if(!t)return toast('اكتب عنوان للذكرى');closeModal();editing=null;
-   const o={id:x.id||nid(),t,d:$('#md').value,m:$('#mm').value.trim(),ph,game:$('#mg').checked};
+   const o={id:x.id||nid(),t,d:$('#md').value,m:$('#mm').value.trim(),ph,game:$('#mg').checked,by:x.by??(Game.room?Game.room.seat:(meSeat()??0))};
    await save(z=>{const i=z.memories.findIndex(q=>q.id===o.id);i<0?z.memories.push(o):z.memories[i]=o});
    (x.ph||[]).filter(p=>!ph.includes(p)&&!Vault.allPhotoIds().includes(p)).forEach(p=>Vault.delPhoto(p))}},
    {t:'إلغاء',c:'ghost',f:()=>{editing=null;added.forEach(p=>Vault.delPhoto(p))}}]);
