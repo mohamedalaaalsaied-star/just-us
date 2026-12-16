@@ -180,7 +180,7 @@ function wirePWA(){
 }
 
 /* ---------------- look & sound (settings) ---------------- */
-const TH={rose:['#ff6b88','#e8365c'],sky:['#4dabf7','#1971c2'],gold:['#ffa94d','#e8590c'],night:['#9775fa','#6741d9']};
+const TH={rose:['#ff6b88','#e8365c'],sky:['#4dabf7','#1971c2'],gold:['#ffa94d','#e8590c'],night:['#9775fa','#6741d9'],day:['#fff0f3','#ffc9d6']};
 function wireLook(){const th=$('#sthemes');if(!th)return;
  const paint=()=>{const cur=LS.get('theme','rose');th.innerHTML=Object.keys(TH).map(k=>`<button type="button" data-t="${k}" class="${k===cur?'on':''}" style="--a:${TH[k][0]};--b:${TH[k][1]}"><i></i>${UI.THEMES[k]}</button>`).join('');
   const z=String(LS.get('zoom',1));$('#szoom').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.z===z));

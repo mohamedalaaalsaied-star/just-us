@@ -108,7 +108,7 @@
 .hero.sm .couple{display:none}
 
 /* settings: look & sound */
-.us-themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:6px}
+.us-themes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:6px}
 .us-themes button{display:grid;justify-items:center;gap:4px;padding:8px 4px;border-radius:16px;background:var(--card);border:1.5px solid var(--line);font-size:13px;font-weight:700}
 .us-themes i{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b))}
 .us-themes button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--b2) inset}

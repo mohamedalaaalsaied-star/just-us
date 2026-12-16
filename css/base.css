@@ -166,3 +166,18 @@ body.rxon .screen{padding-bottom:calc(var(--bot) + 92px)}
 .skel .s2{height:150px}
 .skel .s3{height:60px}
 .net.peer{top:calc(var(--top) + 44px);background:var(--panel1);border-color:var(--gold);color:var(--gold)}
+
+/* ---------- day (light) theme ---------- */
+:root[data-theme=day]{color-scheme:light;--bg:#fff4f6;--bg2:#ffe3ea;--rose:#e8365c;--rose2:#d6336c;--blush:#a61e4d;--gold:#e67700;--ink:#3a0d1c;--mute:#8c5a69;--card:rgba(255,255,255,.72);--line:rgba(120,20,50,.14);--p0:#f08c00;--p1:#e64980;--b1:#ff6b88;--b2:#e8365c;--glow1:#ffd1dc;--glow2:#ffe0e8;--panel1:#fffafb;--panel2:#ffeef2}
+[data-theme=day] .card{background:rgba(255,255,255,.78);box-shadow:0 10px 30px -18px rgba(150,30,70,.35)}
+[data-theme=day] input,[data-theme=day] textarea{background:rgba(255,255,255,.9);color:var(--ink)}
+[data-theme=day] .hero h1,[data-theme=day] .us-sc .hx-n,[data-theme=day] .hx-days .hx-n{background:linear-gradient(180deg,#e8365c,#a61e4d);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme=day] #toast{background:#3a0d1c;color:#fff}
+[data-theme=day] #modal{background:rgba(255,230,238,.6)}
+[data-theme=day] .ib,[data-theme=day] .btn.ghost,[data-theme=day] .chip,[data-theme=day] .tabs button,[data-theme=day] .seg{background:rgba(255,255,255,.75)}
+[data-theme=day] .btn.ghost{color:var(--ink)}
+[data-theme=day] .dot{background:#c9b0b8}
+[data-theme=day] .dot.on{background:#2f9e44;box-shadow:0 0 8px #2f9e44}
+[data-theme=day] .ok,[data-theme=day] .us-pi small.ok{color:#2b8a3e}
+[data-theme=day] .net{color:var(--ink)}
+[data-theme=day] .sp b{filter:brightness(.85)}

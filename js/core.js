@@ -47,9 +47,9 @@ const music=(()=>{let ctx,out,timer=null,step=0;
 
 /* look: colour theme (shared by the two of you) and text size (this phone) */
 let bgCol='#ff6b88';
-const THEMES={rose:'وردي',sky:'سماوي',gold:'ذهبي',night:'ليلي'};
+const THEMES={rose:'وردي',sky:'سماوي',gold:'ذهبي',night:'ليلي',day:'نهاري'};
 function setTheme(t){if(!THEMES[t])t='rose';document.documentElement.dataset.theme=t;LS.set('theme',t);
- bgCol={rose:'#ff6b88',sky:'#4dabf7',gold:'#ffa94d',night:'#9775fa'}[t];const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#16070d'}
+ bgCol={rose:'#ff6b88',sky:'#4dabf7',gold:'#ffa94d',night:'#9775fa',day:'#f06595'}[t];const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#16070d'}
 function setZoom(z){LS.set('zoom',z);document.documentElement.style.setProperty('--z',z)}
 setTheme(LS.get('theme','rose'));setZoom(LS.get('zoom',1));
 
