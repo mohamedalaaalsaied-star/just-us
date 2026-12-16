@@ -11,6 +11,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Lalezar&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/admin.css">
+<link rel="stylesheet" href="css/us.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="لعبتنا">
 </head>
 <body>
 <canvas id="bg"></canvas>
@@ -59,10 +67,10 @@
 
 <!-- 4. home menu -->
 <section class="screen" id="home"><div class="wrap">
-  <div class="hero"><svg class="logo beat" viewBox="0 0 100 100"><path fill="url(#lg)" d="M50 88C20 66 6 50 6 32 6 18 17 8 30 8c9 0 16 5 20 12 4-7 11-12 20-12 13 0 24 10 24 24 0 18-14 34-44 56z"/><path fill="#fff" opacity=".35" d="M24 22c-6 2-9 8-8 14 1-6 5-10 10-11z"/></svg>
+  <div class="hero sm"><svg class="logo beat" viewBox="0 0 100 100"><path fill="url(#lg)" d="M50 88C20 66 6 50 6 32 6 18 17 8 30 8c9 0 16 5 20 12 4-7 11-12 20-12 13 0 24 10 24 24 0 18-14 34-44 56z"/><path fill="#fff" opacity=".35" d="M24 22c-6 2-9 8-8 14 1-6 5-10 10-11z"/></svg>
   <h1>لعبتنا</h1><div class="couple" id="couple"></div></div>
   <div id="homex"></div>
-  <h3 class="sec-t">ألعابنا <small>أي لعبة تختاروها بتتفتح عندكم انتو الاتنين</small></h3>
+  <h3 class="sec-t">ألعابنا <small>اللي تختاروها تتفتح عندكم انتو الاتنين</small></h3>
   <div class="games" id="games"></div>
   <div class="foot"><button class="btn ghost sm" id="setBtn">الإعدادات</button><button class="btn ghost sm" id="admBtn">لوحة التحكم</button><button class="btn ghost sm" id="sndBtn"></button></div>
 </div></section>
@@ -73,10 +81,16 @@
   <div id="pbody"></div>
 </div></section>
 
+<!-- 5b. question of the day -->
+<section class="screen" id="daily"><div class="wrap"><div class="top"><button class="ib" data-go="home" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button><h2>سؤال النهارده</h2><span style="width:44px"></span></div>
+  <div id="dailyb"></div>
+</div></section>
+
 <!-- 6. settings -->
 <section class="screen" id="settings"><div class="wrap"><div class="top"><button class="ib" data-go="home" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button><h2>الإعدادات</h2><span style="width:44px"></span></div>
   <div class="card stack center"><div class="lbl">الموبايل ده بتاع</div><div class="disp" id="sme" style="font-size:30px"></div><button class="btn ghost" id="sswap">مش أنا</button></div>
   <div class="card stack center" style="margin-top:14px"><p class="mute" style="margin:0">ابعت اللينك ده للي بتحبه، وهي تدخل بنفس الباسورد</p><button class="btn ghost" id="sshare">ابعت اللينك على واتساب</button><button class="btn ghost" id="slogout">تسجيل خروج من الموبايل ده</button></div>
+  <div class="card stack center" style="margin-top:14px" id="sapp"><button class="btn ghost" id="sinstall">📲 ثبّت اللعبة على الموبايل</button><button class="btn ghost" id="stour">اعرض الجولة السريعة تاني</button></div>
 </div></section>
 
 <!-- 7. our memories (timeline) -->
@@ -106,6 +120,7 @@
 <script src="js/net.js"></script>
 <script src="js/app.js"></script>
 <script src="js/vault.js"></script>
+<script src="js/us.js"></script>
 <script src="js/admin.js"></script>
 <!-- game modules: each file only calls Game.register({...}). See GAME_API.md -->
 <script src="games/know.js"></script>

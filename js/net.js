@@ -9,6 +9,8 @@
      s/<scope>/<key>   shared state, retained, per-key last-writer-wins {v, by, val}
      e                 events, not retained {id, by, scope, type, data}
      a/<id>            shared images, retained {d: dataURL}
+   Scopes that start with "p." (daily answers, moods, letters, story log...) are durable:
+   every phone keeps a local copy and puts back anything a broker forgot when it reconnects.
    Exposes window.Net. */
 (function(){
 const NS='lobtna1';
@@ -113,6 +115,9 @@ async function open({code,name,create,sex,seat:fixed,key,raw}){
  const assets={},assetW={};
  const seen=new Set();let clock=0,connected=false,myPres={name,sex,on:true,at:'home'};
  const newer=(a,b)=>!b||a.v>b.v||(a.v===b.v&&a.by>b.by);
+ /* durable scopes ("p.*"): local copy on this phone, republished after a broker wipe */
+ const DK='dur.'+code,durable=sc=>sc.slice(0,2)==='p.';let dtimer=null;
+ const saveDur=()=>{dtimer=null;const o={};for(const sc in state)if(durable(sc))o[sc]=state[sc];UI.LS.set(DK,o)};
 
  const pending={};let ptimer=null;
  function notify(scope,keys,mine){const w=watchers[scope];if(!w)return;const snap=get(scope);w.forEach(f=>{try{f(snap,keys,mine)}catch(e){console.error(e)}})}
@@ -122,6 +127,7 @@ async function open({code,name,create,sex,seat:fixed,key,raw}){
   if(rec.v>clock)clock=rec.v;
   if(!newer(rec,s[key]))return false;
   s[key]=rec;
+  if(durable(scope)&&!dtimer)dtimer=setTimeout(saveDur,400);
   if(!quiet){const p=pending[scope]||(pending[scope]={keys:[],mine:rec.by===seat});p.keys.push(key);if(!ptimer)ptimer=setTimeout(flush,40)}
   return true}
  function get(scope){const s=state[scope]||{},o={};for(const k in s)if(s[k].val!==null&&s[k].val!==undefined)o[k]=s[k].val;return o}
@@ -146,6 +152,9 @@ async function open({code,name,create,sex,seat:fixed,key,raw}){
  }
  if(fixed==null&&!create&&!pres[0]&&!pres[1]){T.close();throw new Error('no_room')}
  UI.LS.set('seat.'+code,seat);
+ /* put back durable records the brokers no longer have (or have older) */
+ const heal=()=>{const c=UI.LS.get(DK,{});for(const sc in c)for(const k in c[sc]){const r=c[sc][k];if(r&&typeof r.v==='number'&&apply(sc,k,r,true))T.pub(`s/${sc}/${k}`,r,true)}};
+ heal();
  const pub=()=>T.pub('p/'+seat,{...myPres,on:true,t:Date.now()},true);
  pub();
  /* the will was registered on seat chosen before settling; re-register cheaply by publishing presence regularly */

@@ -14,6 +14,8 @@ The app is static files. Two phones join one **room** (5-letter code or `#r-CODE
 | `js/vault.js` | `window.Vault`: password login, the couple's encrypted data, photos, backup | dashboard thread |
 | `js/admin.js` | `window.Admin`: login screens, home extras, memories/album, dashboard (لوحة التحكم) | dashboard thread |
 | `css/admin.css` | styles for the above | dashboard thread |
+| `js/us.js` + `css/us.css` | `window.Us`: home dashboard, question of the day, streak, moods, «تعالى العب», tour, install (PWA) | platform thread |
+| `manifest.webmanifest`, `sw.js`, `icons/` | install as an app; service worker (network first for our files) | platform thread |
 | `games/quiz.js` | template for quizzes made in the dashboard (`Game.template('quiz', …)`) | dashboard thread |
 | `games/<id>.js` | ONE mini-game each; only calls `Game.register` | one thread per game |
 | `content/*.json` | all game text | content thread |
@@ -78,6 +80,18 @@ Opening/closing is synced: tapping a menu card opens the game on both phones; th
 
 Serve the folder (`python3 -m http.server`) and open two tabs on one computer:
 `/?net=local` and `/?net=local&p=2` (log in with the same password). `net=local` syncs tabs through the browser instead of the internet; `p=2` gives the second tab its own name and seat. Without `net=local` the game uses two public MQTT brokers (EMQX and HiveMQ) at the same time.
+
+## Durable shared data (scopes `p.*`)
+
+Room scopes whose name starts with `p.` are kept on every phone (localStorage) and put back on the brokers after a wipe, so they work as the couple's long-term shared memory. Same rules as game state: one key per item, each seat writes only its own keys when both may write at once.
+
+| Scope | Keys |
+|---|---|
+| `p.daily` | `q.<day>` the fixed question `{id,q}`, `a.<day>.<seat>` an answer `{t,at}` |
+| `p.mood` | `<seat>`: `{e, at}` |
+| `p.act` | `<day>`: 1 when you opened a game together (streak) |
+
+`<day>` = local `YYYY-MM-DD`. `Game.content(name)` loads `content/<name>.json` with the dashboard's additions merged (used for `daily`).
 
 ## Login, privacy and the dashboard
 

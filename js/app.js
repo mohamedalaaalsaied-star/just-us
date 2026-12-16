@@ -8,7 +8,7 @@ const games=[];             // registered modules, in menu order
 let room=null,active=null;  // active = {def, ctx, cleanups}
 const contentCache={};
 /* hooks filled in by admin.js: extra content from the dashboard, hidden games, home extras */
-const hooks={content:async(name,c)=>c,hidden:()=>false,home:()=>{}};
+const hooks={content:async(name,c)=>c,hidden:()=>false,home:()=>{},room:()=>{},opened:()=>{}};
 const templates={};
 
 /* ---------------- registry ---------------- */
@@ -24,6 +24,8 @@ async function loadContent(name){
  if(!name)return null;if(name in contentCache)return contentCache[name];
  try{const r=await fetch(`content/${name}.json`,{cache:'no-cache'});contentCache[name]=r.ok?await r.json():null}catch(e){contentCache[name]=null}
  return contentCache[name]}
+/* content for anything outside a game (question of the day...), with the dashboard's additions merged in */
+async function content(name){const c=await loadContent(name);try{return await hooks.content(name,c?JSON.parse(JSON.stringify(c)):null,null)}catch(e){console.error(e);return c}}
 
 /* ---------------- ctx handed to a game ---------------- */
 function makeCtx(def,el,content){
@@ -65,6 +67,7 @@ async function openGame(id){
  el.innerHTML='';
  const ctx=makeCtx(def,el,content);active={def,ctx};
  room.setPresence({at:id});
+ try{hooks.opened(id)}catch(e){}
  try{def.mount(ctx)}catch(e){console.error(e);el.innerHTML='<p class="center mute">حصلت مشكلة في اللعبة دي</p>'}
 }
 function closeGame(){if(!active)return;try{active.def.unmount&&active.def.unmount(active.ctx)}catch(e){console.error(e)}active.ctx._cl.forEach(u=>u());$('#pbody').innerHTML='';active=null;closeModal();if(room)room.setPresence({at:'home'})}
@@ -77,7 +80,7 @@ function renderCouple(){if(!room)return;const n=room.names();
 }
 function renderHome(){
  const cur=room&&room.get('app').game;
- $('#games').innerHTML=games.filter(g=>!hooks.hidden(g.id)).map((g,i)=>`<button class="g rise" style="--i:${i};--c1:${g.colors?.[0]||'#ff4d6d'};--c2:${g.colors?.[1]||'#b5174a'}" data-g="${g.id}"><div class="gi">${g.icon||heart('#fff')}</div><div><h3>${esc(g.title)}</h3><p>${esc(g.desc||'')}</p></div><svg class="arr" width="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>`).join('');
+ $('#games').innerHTML=games.filter(g=>!hooks.hidden(g.id)).map((g,i)=>`<button class="g rise ${cur===g.id?'live':''}" style="--i:${i};--c1:${g.colors?.[0]||'#ff4d6d'};--c2:${g.colors?.[1]||'#b5174a'}" data-g="${g.id}">${g.isNew?'<span class="badge">جديد</span>':''}<div class="gi">${g.icon||heart('#fff')}</div><h3>${esc(g.title)}</h3><p>${esc(g.desc||'')}</p></button>`).join('');
  renderCouple();
  try{hooks.home()}catch(e){console.error(e)}
  $('#sndBtn').textContent=LS.get('sound',true)?'الصوت: شغال':'الصوت: مقفول';
@@ -94,11 +97,12 @@ async function start(o){
  room.on('app','rx',(d,m)=>{if(typeof d==='string'&&d.length<12){fly(d);if(!m.mine)sfx.pop()}});
  room.on('app','hi',(d,m)=>{if(!m.mine){toast(room.names()[m.from]+' دخل');sfx.ping()}});
  room.emit('app','hi',1);
- $('#rx').hidden=false;
+ $('#rx').hidden=false;document.body.classList.add('rxon');
+ try{hooks.room(room)}catch(e){console.error(e)}
  renderHome();
  const g=room.get('app').game;if(g)openGame(g);else go('home');
  return room}
-function leave(quiet){closeGame();if(room)room.leave();room=null;$('#rx').hidden=true;if(!quiet)go('auth')}
+function leave(quiet){closeGame();if(room)room.leave();room=null;$('#rx').hidden=true;document.body.classList.remove('rxon');if(!quiet)go('auth')}
 
 /* ---------------- wiring ---------------- */
 function boot(){
@@ -112,10 +116,13 @@ function boot(){
  $('#rx .rl').innerHTML=RX.map(r=>`<button data-r="${r}" aria-label="${r}">${r}</button>`).join('');
  $('#rx .rt').onclick=()=>{$('#rx').classList.toggle('open');sfx.tap()};
  $('#rx .rl').onclick=e=>{const b=e.target.closest('[data-r]');if(!b||!room)return;room.emit('app','rx',b.dataset.r)};
+ /* close the reactions list when tapping anywhere else */
+ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#rx'))$('#rx').classList.remove('open')});
+ if(window.Us)Us.boot();
  if(window.Admin)Admin.boot();
 }
 
-window.Game={register,unregister,boot,start,leave,hooks,renderHome,
+window.Game={register,unregister,boot,start,leave,hooks,renderHome,content,
  template(name,fn){templates[name]=fn},make(name,data){return templates[name]?templates[name](data):null},
  get room(){return room},get list(){return games.slice()},get active(){return active&&active.def.id}};
 })();

@@ -31,7 +31,9 @@ async function boot(){
  wireAuth();wireHome();wireViewer();
  Game.hooks.content=mergeContent;
  Game.hooks.hidden=id=>!!(D()&&(D().hidden||[]).includes(id));
- Game.hooks.home=renderHomeX;
+ Game.hooks.home=()=>Us.renderHome();
+ Game.hooks.room=r=>Us.onRoom(r);
+ Game.hooks.opened=id=>Us.onGameOpen(id);
  Vault.onChange(onDoc);
  try{const r=await fetch('lock.json',{cache:'no-cache'});if(r.ok){const j=await r.json();lockVid=j&&j.vid||null}}catch(e){}
  $('#anew').hidden=!!lockVid;
@@ -90,6 +92,7 @@ async function mergeContent(name,c){const d=D();if(!d)return c;const x=d.extra||
  if(name==='who-knows'&&x.know&&x.know.length){c=c||{questions:[],forfeits:[]};c.questions=x.know.map(q=>({id:'v_'+q.id,topic:q.topic,category:'us',type:q.type,options:q.options})).concat(c.questions||[])}
  if(name==='wheel'&&x.wheel&&x.wheel.length){c=c||{categories:[]};c.categories=c.categories||[];
   for(const it of x.wheel){let k=c.categories.find(z=>z.id===it.cat);if(!k){k={id:it.cat,name:WCAT[it.cat]||'تحديات',items:[]};c.categories.push(k)}k.items.unshift({id:'v_'+it.id,text:it.text})}}
+ if(name==='daily'&&x.daily&&x.daily.length){c=c||{questions:[]};c.questions=x.daily.map(q=>({id:'v_'+q.id,q:q.q})).concat(c.questions||[])}
  if(name==='would-you-rather'&&x.wyr&&x.wyr.length){c=c||{questions:[]};c.questions=x.wyr.map(q=>({id:'v_'+q.id,tag:q.tag||'fun',a:q.a,b:q.b})).concat(c.questions||[])}
  if(name==='memories'){const ms=(d.memories||[]).filter(m=>m.game!==false&&m.ph&&m.ph.length).slice(0,12);
   if(ms.length){c=c||{};const mine=(await Promise.all(ms.map(async m=>({id:'v_'+m.id,photo:await Vault.photo(m.ph[0]),title:m.t,date:fdate(m.d),message:m.m||'❤'})))).filter(p=>p.photo);
@@ -98,39 +101,19 @@ async function mergeContent(name,c){const d=D();if(!d)return c;const x=d.extra||
  return c}
 
 /* ================= home extras ================= */
-let counted=false,celebrated='';
-function nextDates(){const d=D(),t=today(),out=[];
- const add=(title,s,yearly,emoji)=>{const o=pdate(s);if(!o)return;let n=new Date(o);if(yearly){n.setFullYear(t.getFullYear());if(n<t)n.setFullYear(t.getFullYear()+1)}if(n<t)return;out.push({title,emoji,days:Math.round((n-t)/DAY),years:yearly?n.getFullYear()-o.getFullYear():0})};
- if(d.couple.since)add('عيد حبنا',d.couple.since,true,'💞');
- (d.dates||[]).forEach(x=>add(x.t,x.d,x.y!==false,x.e||'🎉'));
- return out.sort((a,b)=>a.days-b.days)}
-function renderHomeX(){const d=D(),el=$('#homex');if(!d||!el)return;const me=meSeat();let h='';
- const since=pdate(d.couple.since);
- if(since&&since<=today()){const n=Math.round((today()-since)/DAY);h+=`<div class="hx-days rise" style="--i:0"><span class="hx-n" data-n="${n}">${AR(counted?n:0)}</span><span>يوم مع بعض</span></div>`}
- const nx=nextDates()[0];
- if(nx){const yrs=nx.years>0&&nx.title==='عيد حبنا'?` (${AR(nx.years)} ${nx.years>10||nx.years<3?'سنين':'سنين'})`:'';
-  h+=`<div class="hx-next rise ${nx.days===0?'today':''}" style="--i:1"><span class="em">${esc(nx.emoji)}</span>${nx.days===0?`النهارده ${esc(nx.title)}${yrs}!`:nx.days===1?`بكرة ${esc(nx.title)}${yrs}`:`فاضل ${AR(nx.days)} يوم على ${esc(nx.title)}${yrs}`}</div>`;
-  if(nx.days===0&&celebrated!==nx.title){celebrated=nx.title;setTimeout(()=>confetti(160),600)}}
- const notes=(d.notes||[]).filter(n=>n.to==null||n.to===2||n.to===me);
- if(notes.length){const n=notes[Math.floor(Date.now()/DAY)%notes.length];
-  h+=`<div class="hx-note card rise" style="--i:2"><div class="hx-nl">${heart('#ff4d6d')} رسالة النهارده</div><p>${esc(g(n.t,me==null?0:me))}</p></div>`}
- const mc=(d.memories||[]).length,pc=(d.photos||[]).length;
- h+=`<div class="hx-tiles"><button class="tile rise" style="--i:3" data-to="memo"><span class="ti">${ICON.book}</span><b>ذكرياتنا</b><small>${mc?AR(mc)+' ذكرى':'لسه فاضية'}</small></button><button class="tile rise" style="--i:4" data-to="album"><span class="ti tph" id="tph">${ICON.cam}</span><b>صورنا</b><small>${pc?AR(pc)+' صورة':'لسه فاضية'}</small></button></div>`;
- el.innerHTML=h;
- const cn=el.querySelector('.hx-n');if(cn&&!counted){counted=true;const N=+cn.dataset.n,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1600);cn.textContent=AR(Math.round(N*(1-Math.pow(1-k,3))));if(k<1&&cn.isConnected)requestAnimationFrame(f)};requestAnimationFrame(f)}
- const last=(d.photos||[]).slice(-1)[0];if(last)Vault.photo(last.id).then(u=>{const t=$('#tph');if(u&&t){t.style.backgroundImage=`url('${u}')`;t.classList.add('has')}});
- $('#admBtn').innerHTML=(Vault.hasAdmin()&&!adminOk?ICON.lock:'')+'لوحة التحكم';
-}
+/* the home dashboard itself lives in us.js; this keeps the dashboard button's lock icon right */
+function adminLabel(){$('#admBtn').innerHTML=(Vault.hasAdmin()&&!adminOk?ICON.lock:'')+'لوحة التحكم'}
 function wireHome(){
- $('#homex').onclick=e=>{const b=e.target.closest('[data-to]');if(!b)return;sfx.tap();b.dataset.to==='memo'?openMemo():openAlbum()};
  $('#setBtn').onclick=()=>{sfx.tap();$('#sme').textContent=nm(meSeat()??0);go('settings')};
  $('#sswap').onclick=()=>{Game.leave(true);LS.del('vseat');showWho()};
  $('#sshare').onclick=()=>{const u=location.origin+location.pathname;open('https://wa.me/?text='+encodeURIComponent('تعالي نلعب سوا ❤ '+u),'_blank','noopener')};
  $('#slogout').onclick=()=>modal('<h3 class="center" style="font-size:26px">تسجيل خروج؟</h3><p class="center mute">هتحتاج الباسورد عشان تدخل تاني من الموبايل ده.</p>',[{t:'اخرج',f:()=>{Game.leave(true);Vault.logout();adminOk=false;qsig=null;go('auth')}},{t:'لا',c:'ghost'}]);
  $('#admBtn').onclick=()=>{sfx.tap();openAdmin()};
 }
+let dsig='';
 function onDoc(d){
  registerQuizzes();
+ const ds=JSON.stringify((d.extra||{}).daily||[]);if(ds!==dsig){dsig=ds;Us.loadDaily().then(()=>Us.renderHome())}
  const me=meSeat();
  if(me!=null&&Game.room){const n=d.couple.names[me];if(n&&n!==LS.get('name','')){LS.set('name',n);Game.room.setPresence({name:n})}}
  const on=id=>$('#'+id).classList.contains('on');
@@ -171,7 +154,7 @@ function wireViewer(){const v=$('#viewer');const close=()=>{v.classList.remove('
  addEventListener('keydown',e=>{if(!v.classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')step(1);if(e.key==='ArrowRight')step(-1)})}
 
 /* ================= dashboard ================= */
-let adminOk=false,tab='info',editing=null,qsub='know';
+let adminOk=false,tab='info',editing=null,qsub='daily';
 const TABS=[['info','معلوماتنا'],['mem','الذكريات'],['pho','الصور'],['note','رسايل'],['q','أسئلة'],['games','الألعاب'],['sec','الأمان']];
 const WCAT={bold:'سؤال جريء',fun:'تحدي مضحك',romantic:'مهمة رومانسية'};
 function openAdmin(t){
@@ -267,12 +250,12 @@ function tNote(el,d){const TO=[[1,'ليها'],[0,'ليه'],[2,'للاتنين']]
 
 /* --- أسئلة الألعاب --- */
 function tQ(el,d){const x=d.extra;
- const SUBS=[['know','مين يعرف التاني'],['wheel','عجلة الحظ'],['wyr','لو خيّروك']];
+ const SUBS=[['daily','سؤال اليوم'],['know','مين يعرف التاني'],['wheel','عجلة الحظ'],['wyr','لو خيّروك']];
  const list=(x[qsub]||[]).slice().reverse();
- const row=q=>qsub==='know'?`<div><b>${esc(q.topic)}</b><small>${q.type==='choice'?esc(q.options.join(' · ')):'إجابة مكتوبة'}</small></div>`
+ const row=q=>qsub==='daily'?`<div><b class="clamp">${esc(q.q)}</b><small>سؤال يوم</small></div>`:qsub==='know'?`<div><b>${esc(q.topic)}</b><small>${q.type==='choice'?esc(q.options.join(' · ')):'إجابة مكتوبة'}</small></div>`
   :qsub==='wheel'?`<div><b class="clamp">${esc(q.text)}</b><small>${esc(WCAT[q.cat]||'')}</small></div>`
   :`<div><b>${esc(q.a)} <span class="mute">ولا</span> ${esc(q.b)}</b></div>`;
- const form=qsub==='know'?`<div class="lbl">السؤال عن اللي هيجاوب</div><input id="qt" maxlength="80" placeholder="أكتر مكان نفسه يسافره">${seg('qty',[['choice','اختيارات'],['open','إجابة مكتوبة']],'choice')}<div class="opts4" id="qo">${[0,1,2,3].map(i=>`<input data-o="${i}" maxlength="30" placeholder="اختيار ${AR(i+1)}">`).join('')}</div>`
+ const form=qsub==='daily'?`<textarea id="qt" maxlength="160" placeholder="إيه أكتر حاجة نفسك نعملها سوا السنة دي؟"></textarea><small class="mute">ممكن تكتب {كلمة للولد|كلمة للبنت} والكلمة الصح تظهر لكل واحد.</small>`:qsub==='know'?`<div class="lbl">السؤال عن اللي هيجاوب</div><input id="qt" maxlength="80" placeholder="أكتر مكان نفسه يسافره">${seg('qty',[['choice','اختيارات'],['open','إجابة مكتوبة']],'choice')}<div class="opts4" id="qo">${[0,1,2,3].map(i=>`<input data-o="${i}" maxlength="30" placeholder="اختيار ${AR(i+1)}">`).join('')}</div>`
   :qsub==='wheel'?`${seg('qc',[['bold','جريء'],['fun','مضحك'],['romantic','رومانسي']],'romantic')}<textarea id="qt" maxlength="200" placeholder="قول ٣ حاجات بتحبها فيّا"></textarea>`
   :`<input id="qa" maxlength="50" placeholder="الاختيار الأول"><div class="wy-or2">ولا</div><input id="qb" maxlength="50" placeholder="الاختيار التاني">${seg('qtg',[['fun','هزار'],['romantic','رومانسي'],['deep','عميق']],'romantic')}`;
  el.innerHTML=`<div class="tabs sub">${SUBS.map(([k,t])=>`<button class="${k===qsub?'on':''}" data-s="${k}">${t}</button>`).join('')}</div>
@@ -281,7 +264,8 @@ function tQ(el,d){const x=d.extra;
  el.querySelector('.tabs.sub').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;sfx.tap();qsub=b.dataset.s;renderTab()};
  const ty=el.querySelector('[data-seg="qty"]');if(ty)ty.addEventListener('click',()=>setTimeout(()=>{$('#qo').hidden=segv(el,'qty')!=='choice'}));
  $('#qadd').onclick=()=>{let o;
-  if(qsub==='know'){const topic=$('#qt').value.trim(),type=segv(el,'qty'),options=[...el.querySelectorAll('[data-o]')].map(i=>i.value.trim()).filter(Boolean);
+  if(qsub==='daily'){const q=$('#qt').value.trim();if(!q)return toast('اكتب السؤال');o={id:nid(),q}}
+  else if(qsub==='know'){const topic=$('#qt').value.trim(),type=segv(el,'qty'),options=[...el.querySelectorAll('[data-o]')].map(i=>i.value.trim()).filter(Boolean);
    if(!topic)return toast('اكتب السؤال');if(type==='choice'&&options.length<2)return toast('اكتب اختيارين على الأقل');o={id:nid(),topic,type,options:type==='choice'?options:undefined}}
   else if(qsub==='wheel'){const text=$('#qt').value.trim();if(!text)return toast('اكتب التحدي');o={id:nid(),cat:segv(el,'qc'),text}}
   else{const a=$('#qa').value.trim(),b=$('#qb').value.trim();if(!a||!b)return toast('اكتب الاختيارين');o={id:nid(),a,b,tag:segv(el,'qtg')}}
@@ -349,5 +333,5 @@ function tSec(el,d){
  $('#slock').onclick=()=>{download('lock.json',Vault.lockFile());modal(`<h3 class="mt">ارفعه على GitHub</h3><ol class="steps"><li>افتح الريبو just-us على GitHub</li><li>Add file ثم Upload files</li><li>اختار lock.json اللي نزل دلوقتي وادوس Commit</li></ol><p class="mute">بعد دقيقة تقريباً الموقع يتقفل على باسوردكم.</p>`)};
  $('#slo').onclick=()=>$('#slogout').click()}
 
-window.Admin={boot,openAdmin,openMemo,openAlbum};
+window.Admin={boot,openAdmin,openMemo,openAlbum,adminLabel,ICON,fillPhotos,view,save,item,confirmDel,seg,segv,wireSegs,busy,pickFile,uploadFiles,empty,nid,get tab(){return tab},get adminOk(){return adminOk}};
 })();
