@@ -92,6 +92,9 @@ async function mergeContent(name,c){const d=D();if(!d)return c;const x=d.extra||
  if(name==='who-knows'&&x.know&&x.know.length){c=c||{questions:[],forfeits:[]};c.questions=x.know.map(q=>({id:'v_'+q.id,topic:q.topic,category:'us',type:q.type,options:q.options})).concat(c.questions||[])}
  if(name==='wheel'&&x.wheel&&x.wheel.length){c=c||{categories:[]};c.categories=c.categories||[];
   for(const it of x.wheel){let k=c.categories.find(z=>z.id===it.cat);if(!k){k={id:it.cat,name:WCAT[it.cat]||'تحديات',items:[]};c.categories.push(k)}k.items.unshift({id:'v_'+it.id,text:it.text})}}
+ if(name==='draw-words'&&x.draw&&x.draw.length){c=c||{words:[]};c.words=x.draw.map(q=>({id:'v_'+q.id,w:q.w})).concat(c.words||[])}
+ if(name==='sentences'&&x.sent&&x.sent.length){c=c||{sentences:[]};c.sentences=x.sent.map(q=>({id:'v_'+q.id,s:q.s})).concat(c.sentences||[])}
+ if(name==='ladder'&&x.ladder&&x.ladder.length){c=c||{cards:[]};c.cards=x.ladder.map(q=>({id:'v_'+q.id,k:q.k,t:q.t})).concat(c.cards||[])}
  if(name==='daily'&&x.daily&&x.daily.length){c=c||{questions:[]};c.questions=x.daily.map(q=>({id:'v_'+q.id,q:q.q})).concat(c.questions||[])}
  if(name==='would-you-rather'&&x.wyr&&x.wyr.length){c=c||{questions:[]};c.questions=x.wyr.map(q=>({id:'v_'+q.id,tag:q.tag||'fun',a:q.a,b:q.b})).concat(c.questions||[])}
  if(name==='memories'){const ms=(d.memories||[]).filter(m=>m.game!==false&&m.ph&&m.ph.length).slice(0,12);
@@ -270,12 +273,16 @@ function tRw(el,d){const L=(d.rewards||[]).slice().reverse(),TO=[[2,'الاتن�
 
 /* --- أسئلة الألعاب --- */
 function tQ(el,d){const x=d.extra;
- const SUBS=[['daily','سؤال اليوم'],['know','مين يعرف التاني'],['wheel','عجلة الحظ'],['wyr','لو خيّروك']];
+ const SUBS=[['daily','سؤال اليوم'],['know','مين يعرف التاني'],['wheel','عجلة الحظ'],['wyr','لو خيّروك'],['draw','ارسم وخمّن'],['sent','كمّل الجملة'],['ladder','سلم الحب']];
+ const LK={q:'سؤال',c:'تحدي',r:'رومانسي'};
  const list=(x[qsub]||[]).slice().reverse();
- const row=q=>qsub==='daily'?`<div><b class="clamp">${esc(q.q)}</b><small>سؤال يوم</small></div>`:qsub==='know'?`<div><b>${esc(q.topic)}</b><small>${q.type==='choice'?esc(q.options.join(' · ')):'إجابة مكتوبة'}</small></div>`
+ const row=q=>qsub==='draw'?`<div><b>${esc(q.w)}</b><small>كلمة للرسم</small></div>`:qsub==='sent'?`<div><b class="clamp">${esc(q.s)}</b><small>جملة</small></div>`:qsub==='ladder'?`<div><b class="clamp">${esc(q.t)}</b><small>${LK[q.k]||''}</small></div>`:qsub==='daily'?`<div><b class="clamp">${esc(q.q)}</b><small>سؤال يوم</small></div>`:qsub==='know'?`<div><b>${esc(q.topic)}</b><small>${q.type==='choice'?esc(q.options.join(' · ')):'إجابة مكتوبة'}</small></div>`
   :qsub==='wheel'?`<div><b class="clamp">${esc(q.text)}</b><small>${esc(WCAT[q.cat]||'')}</small></div>`
   :`<div><b>${esc(q.a)} <span class="mute">ولا</span> ${esc(q.b)}</b></div>`;
- const form=qsub==='daily'?`<textarea id="qt" maxlength="160" placeholder="إيه أكتر حاجة نفسك نعملها سوا السنة دي؟"></textarea><small class="mute">ممكن تكتب {كلمة للولد|كلمة للبنت} والكلمة الصح تظهر لكل واحد.</small>`:qsub==='know'?`<div class="lbl">السؤال عن اللي هيجاوب</div><input id="qt" maxlength="80" placeholder="أكتر مكان نفسه يسافره">${seg('qty',[['choice','اختيارات'],['open','إجابة مكتوبة']],'choice')}<div class="opts4" id="qo">${[0,1,2,3].map(i=>`<input data-o="${i}" maxlength="30" placeholder="اختيار ${AR(i+1)}">`).join('')}</div>`
+ const form=qsub==='draw'?`<input id="qt" maxlength="24" placeholder="كلمة سهلة ترسموها: مثلاً اسم مكان بتحبوه">`
+  :qsub==='sent'?`<input id="qt" maxlength="120" placeholder="أكتر حاجة بتفكرني بيك هي ..."><small class="mute">حط «...» مكان الجزء اللي هيتكمّل.</small>`
+  :qsub==='ladder'?`${seg('qk',[['q','سؤال'],['c','تحدي'],['r','رومانسي']],'r')}<textarea id="qt" maxlength="160" placeholder="ابعت فويس تقول فيه..."></textarea>`
+  :qsub==='daily'?`<textarea id="qt" maxlength="160" placeholder="إيه أكتر حاجة نفسك نعملها سوا السنة دي؟"></textarea><small class="mute">ممكن تكتب {كلمة للولد|كلمة للبنت} والكلمة الصح تظهر لكل واحد.</small>`:qsub==='know'?`<div class="lbl">السؤال عن اللي هيجاوب</div><input id="qt" maxlength="80" placeholder="أكتر مكان نفسه يسافره">${seg('qty',[['choice','اختيارات'],['open','إجابة مكتوبة']],'choice')}<div class="opts4" id="qo">${[0,1,2,3].map(i=>`<input data-o="${i}" maxlength="30" placeholder="اختيار ${AR(i+1)}">`).join('')}</div>`
   :qsub==='wheel'?`${seg('qc',[['bold','جريء'],['fun','مضحك'],['romantic','رومانسي']],'romantic')}<textarea id="qt" maxlength="200" placeholder="قول ٣ حاجات بتحبها فيّا"></textarea>`
   :`<input id="qa" maxlength="50" placeholder="الاختيار الأول"><div class="wy-or2">ولا</div><input id="qb" maxlength="50" placeholder="الاختيار التاني">${seg('qtg',[['fun','هزار'],['romantic','رومانسي'],['deep','عميق']],'romantic')}`;
  el.innerHTML=`<div class="tabs sub">${SUBS.map(([k,t])=>`<button class="${k===qsub?'on':''}" data-s="${k}">${t}</button>`).join('')}</div>
@@ -285,6 +292,9 @@ function tQ(el,d){const x=d.extra;
  const ty=el.querySelector('[data-seg="qty"]');if(ty)ty.addEventListener('click',()=>setTimeout(()=>{$('#qo').hidden=segv(el,'qty')!=='choice'}));
  $('#qadd').onclick=()=>{let o;
   if(qsub==='daily'){const q=$('#qt').value.trim();if(!q)return toast('اكتب السؤال');o={id:nid(),q}}
+  else if(qsub==='draw'){const w=$('#qt').value.trim();if(!w)return toast('اكتب الكلمة');o={id:nid(),w}}
+  else if(qsub==='sent'){let s=$('#qt').value.trim();if(!s)return toast('اكتب الجملة');if(!/\.\.\.|…/.test(s))s+=' ...';o={id:nid(),s}}
+  else if(qsub==='ladder'){const t=$('#qt').value.trim();if(!t)return toast('اكتب الكارت');o={id:nid(),k:segv(el,'qk'),t}}
   else if(qsub==='know'){const topic=$('#qt').value.trim(),type=segv(el,'qty'),options=[...el.querySelectorAll('[data-o]')].map(i=>i.value.trim()).filter(Boolean);
    if(!topic)return toast('اكتب السؤال');if(type==='choice'&&options.length<2)return toast('اكتب اختيارين على الأقل');o={id:nid(),topic,type,options:type==='choice'?options:undefined}}
   else if(qsub==='wheel'){const text=$('#qt').value.trim();if(!text)return toast('اكتب التحدي');o={id:nid(),cat:segv(el,'qc'),text}}

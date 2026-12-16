@@ -1,7 +1,7 @@
 /* sw.js — lets لعبتنا install like an app and open fast.
    Our own files: network first (always the newest version when online), cache as a fallback offline.
    Fonts and the MQTT library from CDNs: cache first. Broker traffic (wss) never passes through here. */
-const CACHE='lobtna-v4';
+const CACHE='lobtna-v5';
 const SHELL=['./','index.html','css/base.css','css/admin.css','css/us.css','css/story.css','js/core.js','js/net.js','js/app.js','js/vault.js','js/us.js','js/story.js','js/admin.js','manifest.webmanifest','icons/icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).catch(()=>{}).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

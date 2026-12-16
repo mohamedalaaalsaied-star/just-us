@@ -156,7 +156,7 @@ function onNudge(d,m){if(m.mine)return;sfx.ping();navigator.vibrate&&navigator.v
  modal(`<div class="us-pingm"><div class="pulse">${heart('#fff')}</div><h3>${esc(nm(m.from))} ${g('جاوب',m.from)}${male(m.from)?'':'ت'} سؤال النهارده</h3><p class="mute">${g('جاوب{|ي}',me())} عشان تشوفوا إجابات بعض</p></div>`,[{t:'يلا',f:()=>openDaily()},{t:'بعدين',c:'ghost'}])}
 
 /* ---------------- first-time tour ---------------- */
-function tour(force){if(!force&&LS.get('tour1',0))return;LS.set('tour1',1);const o=ot();
+function tour(force){if(!force&&LS.get('tour1',0))return;if(!force&&$('#modal').classList.contains('on'))return setTimeout(()=>tour(),1500);LS.set('tour1',1);const o=ot();
  const S=[['💞',`أهلاً ${esc(nm(me()))}`,`دي مساحتكم انتو الاتنين بس. كل واحد بيلعب من موبايله، وأي حاجة بتعملوها بتظهر عند التاني في نفس اللحظة.`],
   ['☀️','كل يوم سؤال',`جاوب على سؤال النهارده، وإجابتك تفضل مستخبية لحد ما ${esc(nm(o))} ${male(o)?'يجاوب':'تجاوب'}. جاوبوا كل يوم عشان الـ🔥 يكبر.`],
   ['🎮','يلا نلعب',`اختار لعبة وهتتفتح عندكم انتو الاتنين. لو ${esc(nm(o))} مش فاتح${male(o)?'':'ة'}، دوس «${g('{ابعتله|ابعتلها}',o)}» ويوصله لينك على واتساب.`]];

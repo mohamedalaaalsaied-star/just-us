@@ -53,6 +53,7 @@ function makeCtx(def,el,content){
   /* a round finished: logs it in "قصتنا", adds hearts, and shows the shared result sheet once per phone.
      r = {id (same on both phones), title?, w: winner seat|-1, sc:[a,b]?, pct?, note?, quiet?, h?} */
   done:r=>{try{window.Story&&Story.record(def,r)}catch(e){console.error(e)}},
+  cleanup:fn=>{cl.push(fn)},
   hash:x=>{const s=typeof x==='string'?x:JSON.stringify(x);let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return(h>>>0).toString(36)},
   _cl:cl
  };
