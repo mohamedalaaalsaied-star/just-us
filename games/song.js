@@ -68,7 +68,7 @@ Game.register({
     return}
    if(view==='r'+s.i)return;view='r'+s.i;
    el.innerHTML=`${sb}${player(x,false,false)}<div class="so-rv pop"><h3>${esc(x.t)}</h3><p style="font-weight:800;margin:0">${w>=0?`${nm(w)} ${ctx.g('{عرفها|عرفتها}',w)} 🎉`:'محدش عرفها'}</p>${x.m?`<div class="so-mem">${heart('#e8365c','style="width:18px;display:inline-block;vertical-align:-3px"')} ${esc(x.m)}<br><small>— ${nm(owner)}</small></div>`:''}<button class="btn wide" style="margin-top:14px" id="son">${s.i+1<s.qs.length?'الأغنية اللي بعدها':'النتيجة'}</button></div>`;
-   if(shown!==s.i){shown=s.i;w>=0?(sfx.good(),confetti(80)):sfx.flip()}
+   if(shown!==s.i){shown=s.i;w>=0?(sfx.good(),confetti(80),ctx.ui.burst(el.querySelector('.so-rv h3, h3'),14)):sfx.flip();ctx.ui.say(w>=0?`${ctx.name(w)} ${ctx.g('{عرفها|عرفتها}',w)} 🎶`:'دي كانت صعبة 🎧',w>=0?'':'no')}
    el.querySelector('#son').onclick=()=>next(s)}
   function next(s){const c=ctx.state;if(c.i!==s.i)return;sfx.tap();const sc=(c.sc||[0,0]).slice(),w=winner(c);if(w>=0)sc[w]++;
    const base={sc,ok0:null,ok1:null,pass0:null,pass1:null,playN:0};ctx.set(c.i+1<c.qs.length?{...base,i:c.i+1}:{...base,phase:'end'})}

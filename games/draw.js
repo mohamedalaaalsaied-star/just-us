@@ -101,7 +101,7 @@ Game.register({
      <div class="dr-pts">${[0,1].map(i=>`<span class="chip" style="border-color:${ctx.color(i)}">${nm(i)} +${pts[i]}</span>`).join('')}</div>
      <button class="btn wide" id="drn">${s.i+1<s.total?'الدور اللي بعده':'النتيجة'}</button></div>`;
     $('#drn').onclick=()=>{const c=ctx.state;if(c.phase!=='reveal'||c.i!==s.i)return;sfx.tap();live={};ctx.set(c.i+1<c.total?{phase:'pick',i:c.i+1}:{phase:'end'})};
-    if(celebrated!==s.i){celebrated=s.i;if(ok){sfx.good();confetti(80)}else sfx.bad()}return}
+    if(celebrated!==s.i){celebrated=s.i;if(ok){sfx.good();confetti(80);ctx.ui.burst(null,14);ctx.ui.say(ctx.ui.line(['رسّام عالمي 🎨','فهمتوا بعض من غير كلام 😍','إيه الشطارة دي!']))}else{sfx.bad();ctx.ui.say(ctx.ui.line(['الرسمة دي محتاجة ترجمة 😂','بيكاسو برضه محدش فهمه 🖼️']),'no')}}return}
    if(amD){if(!$('.dr-tools')){x.innerHTML=`<div class="dr-tools">${COLS.map(c=>`<button class="cl ${c===col?'on':''}" data-c="${c}" style="background:${c}" aria-label="${c==='#fffaf5'?'أستيكة':'لون'}"></button>`).join('')}
       ${[5,10,18].map(w=>`<button class="dr-sz ${w===wid?'on':''}" data-w="${w}" aria-label="سُمك"><i style="width:${w}px;height:${w}px"></i></button>`).join('')}
       <button class="ib" id="dru" aria-label="رجوع خطوة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/></svg></button>

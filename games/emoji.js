@@ -43,7 +43,8 @@ Game.register({
     return}
    if(view==='r'+s.i)return;view='r'+s.i;
    el.innerHTML=`${sb}<div class="em-q">${esc(q.e)}</div><div class="em-rv pop"><h3>${esc(q.a[0])}</h3><p style="font-weight:800">${w>=0?`${nm(w)} ${ctx.g('{عرفها|عرفتها}',w)} الأول ⚡`:'محدش عرفها'}</p><button class="btn wide" id="emn">${s.i+1<s.total?'اللي بعده':'النتيجة'}</button></div>`;
-   if(shown!==s.i){shown=s.i;w===me?(sfx.good(),confetti(70)):sfx.flip()}
+   if(shown!==s.i){shown=s.i;w===me?(sfx.good(),confetti(70),ctx.ui.burst(el.querySelector('.em-rv h3'))):sfx.flip();
+    const ms=w>=0&&s['ok'+w]?s['ok'+w]-(s['ok'+(1-w)]||s['ok'+w]):0;ctx.ui.say(w<0?ctx.ui.line(['صعبة دي 😅','محدش جابها... عادي','دي كانت محتاجة عبقري 🤯']):ctx.ui.line([`${ctx.name(w)} أسرع من البرق ⚡`,`${ctx.name(w)} ${ctx.g('{جابها|جابتها}',w)} في ثانية 😎`,'سرعة رهيبة! 🏎️']),w<0||w!==me?'no':'')}
    el.querySelector('#emn').onclick=()=>{const c=ctx.state;if(c.i!==s.i)return;sfx.tap();const sc=(c.sc||[0,0]).slice(),ww=winner(c);if(ww>=0)sc[ww]++;
     const base={sc,ok0:null,ok1:null,pass0:null,pass1:null,tries0:0,tries1:0};ctx.set(c.i+1<c.total?{...base,i:c.i+1}:{...base,phase:'end'})}}
   function renderEnd(s){view='end';const sc=s.sc||[0,0],w=sc[0]===sc[1]?-1:sc[0]>sc[1]?0:1;

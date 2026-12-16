@@ -18,14 +18,22 @@ let ac;
 function tone(f,d=.12,type='sine',v=.15,t0=0,f2){if(!LS.get('sound',true))return;v*=LS.get('vol',.8);if(v<=0)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t=ac.currentTime+t0,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
 /* haptics: a light tick on taps, stronger on wins (Android; iPhone ignores vibrate) */
 function buzz(p){if(!LS.get('haptic',true))return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+/* iPhone has no web vibration: there, good/bad/win also pulse the screen and sound a bit louder */
+const HAS_BUZZ='vibrate' in navigator;
+function pulse(kind){if(RM)return;let e=document.getElementById('pulse');if(!e){e=document.createElement('div');e.id='pulse';document.body.appendChild(e)}
+ e.className='';void e.offsetWidth;e.className='on '+kind;
+ if(kind==='bad'){const sc=document.querySelector('.screen.on .wrap');if(sc){sc.classList.remove('jolt');void sc.offsetWidth;sc.classList.add('jolt')}}}
+const feel=(kind,pat)=>{if(HAS_BUZZ&&LS.get('haptic',true))buzz(pat);else pulse(kind)};
+const LOUD=HAS_BUZZ?1:1.35;
 const sfx={
  tap:()=>{buzz(8);tone(700,.06,'triangle',.07)},
  tick:()=>tone(1500,.025,'square',.03),
- good:()=>{buzz([14,40,14]);[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.11,i*.08))},
- bad:()=>{buzz(45);tone(260,.3,'sawtooth',.05,0,130)},
- win:()=>{buzz([30,50,30,50,70]);[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.25,'triangle',.11,i*.12))},
+ good:()=>{feel('good',[12,40,18]);[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.11*LOUD,i*.08))},
+ bad:()=>{feel('bad',[40,30,40]);tone(260,.3,'sawtooth',.05*LOUD,0,130)},
+ win:()=>{feel('win',[30,50,30,50,70]);[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.25,'triangle',.11*LOUD,i*.12))},
  flip:()=>{buzz(6);tone(420,.1,'sine',.08,0,900)},
  pop:()=>{buzz(12);tone(320,.14,'sine',.12,0,1100)},
+ whoosh:()=>{buzz(10);tone(200,.35,'sine',.07,0,1400)},
  ping:()=>[880,1320].forEach((f,i)=>tone(f,.15,'sine',.09,i*.09))
 };
 
@@ -87,13 +95,40 @@ const confetti=(()=>{let c,x,P=[],run=false,W,H;
 /* floating reaction (emoji or svg string) from bottom */
 function fly(sym){if(RM){toast(sym);return}const e=document.createElement('div');e.className='fly';e.textContent=sym;e.style.left=(20+Math.random()*60)+'vw';e.style.bottom='90px';e.style.setProperty('--dx',(Math.random()*80-40)+'px');document.body.appendChild(e);setTimeout(()=>e.remove(),2700)}
 
-/* score bar for two seats: scoreBar([a,b], activeSeat, names) */
-function scoreBar(sc,act,names){return `<div class="sb">${[0,1].map(i=>`<div class="sp ${act===i?'act':''}" style="--pc:${color(i)}"><i></i><span>${esc(names[i])}</span><b>${sc[i]}</b></div>`).join('<span class="vs">ضد</span>')}</div>`}
+/* score bar for two seats: scoreBar([a,b], activeSeat, names). A score that went up counts up and bumps. */
+const sbLast={};
+function scoreBar(sc,act,names){const k=names.join('|'),was=sbLast[k]||[0,0];sbLast[k]=sc.slice();
+ const h=`<div class="sb">${[0,1].map(i=>`<div class="sp ${act===i?'act':''}" style="--pc:${color(i)}"><i></i><span>${esc(names[i])}</span><b ${sc[i]>was[i]?`data-from="${was[i]}" data-to="${sc[i]}"`:''}>${sc[i]>was[i]?was[i]:sc[i]}</b></div>`).join('<span class="vs">ضد</span>')}</div>`;
+ if(sc[0]>was[0]||sc[1]>was[1])setTimeout(countUp,350);return h}
+function countUp(){document.querySelectorAll('.sp b[data-to]').forEach(b=>{const a=+b.dataset.from,z=+b.dataset.to;b.removeAttribute('data-to');
+ if(RM){b.textContent=z;return}const t0=performance.now(),D=Math.min(900,250+(z-a)*120);b.classList.add('bump');
+ const f=t=>{const k=Math.min(1,(t-t0)/D);b.textContent=Math.round(a+(z-a)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f);else sfx.tick()};requestAnimationFrame(f);setTimeout(()=>b.classList.remove('bump'),700)})}
+
+/* ---------- the "show" moments (shared by all games) ---------- */
+/* countdown(n): big 3-2-1 over the screen, resolves when done (~0.8s a number) */
+function countdown(n=3){return new Promise(res=>{if(RM){res();return}const o=document.createElement('div');o.className='cdown';document.body.appendChild(o);
+ let k=n;const step=()=>{if(k===0){o.innerHTML='<b class="go">❤</b>';sfx.whoosh();setTimeout(()=>{o.classList.add('out');setTimeout(()=>o.remove(),300);res()},380);return}
+  o.innerHTML=`<b>${k.toLocaleString('ar-EG')}</b>`;tone(k===1?880:660,.09,'triangle',.1);buzz(10);k--;setTimeout(step,640)};step()})}
+/* revealGate(): one per game. gate(key, rerender) is false the first time a key is seen (it plays the
+   countdown, then calls rerender) and true afterwards. A key seen while the game opens late is shown at once. */
+function revealGate(){const done=new Set();let run=null,born=Date.now();
+ return(key,rerender,n=3)=>{if(done.has(key))return true;if(Date.now()-born<600){done.add(key);return true}
+  if(run===key)return false;run=key;countdown(n).then(()=>{done.add(key);run=null;rerender()});return false}}
+/* burst(el|{x,y}, n): hearts fly out of a point */
+function burst(at,n=16,sym){if(RM)return;let x=innerWidth/2,y=innerHeight/2;if(at&&at.getBoundingClientRect){const r=at.getBoundingClientRect();x=r.left+r.width/2;y=r.top+r.height/2}else if(at&&at.x!=null){x=at.x;y=at.y}
+ for(let i=0;i<n;i++){const e=document.createElement('i');e.className='hb';const a=Math.PI*2*i/n+Math.random()*.4,d=70+Math.random()*90;
+  e.style.cssText=`left:${x}px;top:${y}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-40}px;--r:${Math.random()*90-45}deg;--s:${.6+Math.random()*.7};animation-delay:${Math.random()*80}ms`;
+  e.innerHTML=sym?`<span>${sym}</span>`:heart(['#ff4d6d','#ffc857','#ff8fa3','#fff'][i%4]);document.body.appendChild(e);setTimeout(()=>e.remove(),1300)}}
+/* say(text): the game's "host" line under the title (one line, changes with what happens) */
+let sayT;function say(t,mood){const m=document.getElementById('mc');if(!m)return;clearTimeout(sayT);if(!t){m.classList.remove('on');return}
+ m.className='mc';void m.offsetWidth;m.textContent=t;m.className='mc on '+(mood||'');sayT=setTimeout(()=>m.classList.remove('on'),4200)}
+/* pick(lines): a random line, {names} filled by the caller */
+const line=a=>a[Math.floor(Math.random()*a.length)];
 
 /* normalize Arabic answers for comparison */
 const norm=s=>String(s).trim().toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/^ال/,'').replace(/\s+/g,' ');
 
 async function copy(text){try{await navigator.clipboard.writeText(text);toast('اتنسخ');return true}catch(e){toast('انسخه يدوي');return false}}
 
-window.UI={$,esc,rnd,shuffle,seeded,RM,LS,sfx,tone,buzz,music,THEMES,setTheme,setZoom,go,toast,modal,closeModal,HEART,heart,color,shrink,startBg,confetti,fly,scoreBar,norm,copy};
+window.UI={$,esc,rnd,shuffle,seeded,RM,LS,sfx,tone,buzz,music,THEMES,setTheme,setZoom,go,toast,modal,closeModal,HEART,heart,color,shrink,startBg,confetti,fly,scoreBar,norm,copy,countdown,revealGate,burst,say,line,pulse};
 })();

@@ -30,7 +30,7 @@ Game.register({
   const {esc,heart,sfx,confetti,shuffle}=ctx.ui;
   const Q=(ctx.content&&ctx.content.questions)||[{id:'x1',a:'بحر',b:'جبل'},{id:'x2',a:'قهوة',b:'شاي'}];
   const byId=Object.fromEntries(Q.map(q=>[q.id,q]));
-  let shownReveal=-1,shownEnd=false;
+  let shownReveal=-1,shownEnd=false;const gate=ctx.ui.revealGate();
   const me=ctx.me,ot=ctx.other,pk=s=>[s.pick0??null,s.pick1??null];
 
   function start(total){sfx.pop();shownEnd=false;ctx.reset({phase:'play',i:0,total,qs:shuffle(Q.map(q=>q.id)).slice(0,total),pick0:null,pick1:null,hist:[]})}
@@ -40,16 +40,22 @@ Game.register({
    if(!s.phase||s.phase==='intro'){el.innerHTML=`<div class="card center pop"><h3 style="font-size:28px;margin-bottom:6px">إزاي نلعب؟</h3><p class="mute" style="margin:0 0 16px">كل واحد يختار من موبايله، ومحدش يشوف اختيار التاني غير لما الاتنين يختاروا. في الآخر تعرفوا نسبة توافقكم.</p><div class="row" style="justify-content:center"><button class="btn" data-n="10">١٠ أسئلة</button><button class="btn ghost" data-n="20">٢٠ سؤال</button></div></div>`;
     el.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>start(+b.dataset.n));return}
    if(s.phase==='end')return renderEnd(s);
-   const q=byId[s.qs[s.i]]||Q[0],p=pk(s),mine=p[me],both=p[0]&&p[1];
+   const q=byId[s.qs[s.i]]||Q[0],p=pk(s),mine=p[me],both=!!(p[0]&&p[1])&&gate('w'+s.i,()=>render(ctx.state)),fresh=both&&shownReveal!==s.i;
    const tag=k=>both?[0,1].filter(i=>p[i]===k).map(i=>`<span style="background:${ctx.color(i)}">${esc(ctx.name(i))}</span>`).join(''):'';
    el.innerHTML=`<div class="center"><span class="chip">${s.i+1} من ${s.total}</span></div>
     <h3 class="wy-q">${esc(ctx.g((ctx.content&&ctx.content.prompt)||'لو خيّروك…',me))}</h3>
-    <div class="wy-o ${mine?'wy-lock':''}"><button class="wy-b ${mine==='a'?'me':''}" data-k="a"><div class="tg">${tag('a')}</div>${esc(q.a)}</button><div class="wy-or">ولا</div><button class="wy-b ${mine==='b'?'me':''}" data-k="b"><div class="tg">${tag('b')}</div>${esc(q.b)}</button></div>
+    <div class="wy-o ${mine?'wy-lock':''}"><button class="wy-b ${mine==='a'?'me':''} ${fresh?'flipin':''}" data-k="a"><div class="tg">${tag('a')}</div>${esc(q.a)}</button><div class="wy-or">ولا</div><button class="wy-b ${mine==='b'?'me':''} ${fresh?'flipin':''}" data-k="b" style="${fresh?'animation-delay:.12s':''}"><div class="tg">${tag('b')}</div>${esc(q.b)}</button></div>
     <div class="wy-st">${[me,ot].map(i=>`<span class="chip" style="border-color:${ctx.color(i)}">${p[i]?'<svg width="14" viewBox="0 0 24 24" fill="none" stroke="#7dffb0" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>':'<span class="dot '+(ctx.online(i)?'on':'')+'"></span>'}${esc(ctx.name(i))} ${ctx.g(p[i]?'{اختار|اختارت}':'{بيفكر|بتفكر}...',i)}</span>`).join('')}</div>
     <div id="wyv"></div>`;
-   if(!mine)el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sfx.tap();ctx.set({['pick'+me]:b.dataset.k})});
+   if(!mine)el.querySelectorAll('[data-k]').forEach(b=>{const pick=()=>{if(ctx.state['pick'+me])return;sfx.tap();ctx.set({['pick'+me]:b.dataset.k})};b.onclick=pick;
+    /* or fling the card sideways */
+    let x0=null,dx=0;b.onpointerdown=e=>{x0=e.clientX;dx=0};b.onpointermove=e=>{if(x0==null)return;dx=e.clientX-x0;if(Math.abs(dx)>8){b.style.transform=`translateX(${dx}px) rotate(${dx/25}deg)`;b.style.transition='none'}};
+    b.onpointerup=b.onpointercancel=b.onpointerleave=()=>{if(x0==null)return;x0=null;b.style.transition='';if(Math.abs(dx)>70){b.style.transform=`translateX(${dx>0?40:-40}px)`;pick();setTimeout(()=>{b.style.transform=''},250)}else b.style.transform=''}});
+   if(!both&&p[0]&&p[1])ctx.ui.say('الاتنين اختاروا... نشوف؟ 👀');
    if(both){const same=p[0]===p[1];$v(`<div class="wy-v disp ${same?'ok':'no'} pop">${same?'نفس الاختيار!':'مختلفين'}</div><button class="btn wide pop" style="animation-delay:.4s" id="wyn">${s.i+1<s.total?'السؤال اللي بعده':'النتيجة'}</button>`);
-    if(shownReveal!==s.i){shownReveal=s.i;if(same){sfx.good();confetti(70)}else sfx.bad()}
+    if(shownReveal!==s.i){shownReveal=s.i;const N=[ctx.name(0),ctx.name(1)];
+     if(same){sfx.good();confetti(70);ctx.ui.burst(el.querySelector(`.wy-b[data-k="${p[0]}"]`));ctx.ui.say(ctx.ui.line(['نفس الدماغ! 🧠','قلبين على قلب واحد 💞',`${N[0]} و${N[1]}: توافق رسمي ✨`,'ولا كأنكم متفقين 😄']))}
+     else{sfx.bad();ctx.ui.say(ctx.ui.line(['الاختلاف بيحلّي 😅','كل واحد في حتة!','مفيش اتفاق المرة دي 🙈','ناقشوا بقى مين صح 😄']),'no')}}
     ctx.el.querySelector('#wyn').onclick=()=>{sfx.tap();const cur=ctx.state;if(cur.i!==s.i)return;const hist=(cur.hist||[]).concat({id:q.id,p:pk(cur)});
      ctx.set(s.i+1<s.total?{i:s.i+1,pick0:null,pick1:null,hist}:{phase:'end',hist})}}
   }

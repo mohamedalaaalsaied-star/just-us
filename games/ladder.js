@@ -62,7 +62,7 @@ Game.register({
    t.className='ld-t '+(cls||'');t.style.left=(p.x+(c>0?off:0))+'%';t.style.top=(p.y/1.2+(c>0?off*.8:0))+'%';if(cls==='hop'){void t.offsetWidth}}
   /* animate a roll: hop square by square, then slide up a ladder / down a snake */
   function animate(r,done){anim=true;let c=r.from;const target=Math.min(END,r.from+r.v);const step=()=>{if(c<target){c++;place(r.by,c,'hop');sfx.tick();setTimeout(step,230)}
-    else if(r.end!==target){setTimeout(()=>{place(r.by,r.end,'slide');r.end>target?sfx.good():sfx.bad();setTimeout(fin,850)},250)}else fin()};
+    else if(r.end!==target){setTimeout(()=>{place(r.by,r.end,'slide');r.end>target?(sfx.good(),ctx.ui.say(`${ctx.name(r.by)} ${ctx.g('{طلع|طلعت}',r.by)} على قلب 💗`)):(sfx.bad(),ctx.ui.say(`${ctx.name(r.by)} ${ctx.g('{نزل|نزلت}',r.by)} 💔 معلش`,'no'));setTimeout(fin,850)},250)}else fin()};
    const fin=()=>{anim=false;done()};const d=$('#ldd');if(d){d.classList.remove('roll');void d.offsetWidth;d.classList.add('roll')}sfx.pop();setTimeout(step,500)}
 
   function start(){sfx.pop();endShown=false;ctx.reset({phase:'play',turn:0,pos:[0,0],roll:null,card:null,used:[]})}

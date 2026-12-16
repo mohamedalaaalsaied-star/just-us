@@ -141,8 +141,10 @@ Game.register({
    animN=null;setRot(sp.rot);W.classList.remove('wh-spin');
    const s=ctx.state;
    if(s.spin&&s.spin.n===sp.n&&pendingOf(s)){
-    W.classList.add('wh-won');const h=segEls()[sp.seg];if(h){h.classList.remove('on');void h.getBoundingClientRect();h.classList.add('on')}
-    if(celebrated!==sp.n){celebrated=sp.n;sfx.win();const r=W.getBoundingClientRect();confetti(130,(r.left+r.width/2)/innerWidth,(r.top+r.height*.25)/innerHeight);try{navigator.vibrate&&navigator.vibrate([30,40,60])}catch(e){}}
+    /* hit-stop: the wheel rests for a beat, then the winning slice lights up */
+    const glow=()=>{W.classList.add('wh-won');const h=segEls()[sp.seg];if(h){h.classList.remove('on');void h.getBoundingClientRect();h.classList.add('on')}
+     if(celebrated!==sp.n){celebrated=sp.n;sfx.win();const r=W.getBoundingClientRect();confetti(130,(r.left+r.width/2)/innerWidth,(r.top+r.height*.25)/innerHeight);ctx.ui.burst({x:r.left+r.width/2,y:r.top+r.height*.3},14)}};
+    if(celebrated!==sp.n){ctx.ui.tone(220,.08,'sine',.08);setTimeout(()=>{if(ctx.el.isConnected){glow();render(ctx.state)}},420)}else glow();
    }
    render(s);
   }

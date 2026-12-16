@@ -316,7 +316,7 @@ Game.register({
    inp.oninput=()=>{const t=Date.now();if(t-tyT>1200){tyT=t;ctx.emit('ty',1)}};
    $('#trf').onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v)return;const c=ctx.state;if((c.i||0)!==i||(c.done||0)>i)return;
     if(st.h.includes(hash(key(v)))){inp.blur();ctx.set({done:i+1,lastOk:v.slice(0,40)})}
-    else{sfx.bad();inp.value='';ctx.set({wrong:(c.wrong||0)+1,tries:(c.tries||[]).concat(v.slice(0,40)).slice(-12)})}};
+    else{sfx.bad();inp.value='';const f=$('#trf');if(f){f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}ctx.set({wrong:(c.wrong||0)+1,tries:(c.tries||[]).concat(v.slice(0,40)).slice(-12)})}};
   }
 
   /* ----- maker: live watch ----- */

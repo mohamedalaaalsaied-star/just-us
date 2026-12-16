@@ -127,7 +127,7 @@ function soloPick(){if(!room)return;const L=games.filter(g=>soloOK(g)&&!hooks.hi
   <p class="mute" style="font-size:13px;margin:10px 0 0">النقط والقلوب بتتحسب في «قصتنا» عادي.</p>`,[{t:'إلغاء',c:'ghost'}]);
  document.querySelector('.solo-l').onclick=e=>{const b=e.target.closest('[data-sg]');if(!b)return;sfx.pop();closeModal();soloStart(b.dataset.sg)}}
 
-function closeGame(swap){$('#peer')&&$('#peer').classList.remove('on');if(!active)return;try{active.def.unmount&&active.def.unmount(active.ctx)}catch(e){console.error(e)}active.ctx._cl.forEach(u=>u());$('#pbody').innerHTML='';active=null;if(!swap){closeModal();if(room)room.setPresence({at:'home'})}}
+function closeGame(swap){UI.say('');$('#peer')&&$('#peer').classList.remove('on');if(!active)return;try{active.def.unmount&&active.def.unmount(active.ctx)}catch(e){console.error(e)}active.ctx._cl.forEach(u=>u());$('#pbody').innerHTML='';active=null;if(!swap){closeModal();if(room)room.setPresence({at:'home'})}}
 
 /* ---------------- shell screens ---------------- */
 function renderCouple(){if(!room)return;const n=room.names();

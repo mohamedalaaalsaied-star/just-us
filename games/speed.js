@@ -60,7 +60,7 @@ Game.register({
     <p class="mute">${[0,1].map(i=>`${nm(i)}: ${pr(s,i).c.toLocaleString('ar-EG')} صح في ${(Math.round(pr(s,i).t/100)/10).toLocaleString('ar-EG')} ثانية`).join('<br>')}</p>
     <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="spa">نلعب تاني</button><button class="btn ghost" id="spx">القائمة</button></div></div>`;
    ctx.el.querySelector('#spa').onclick=()=>{sfx.tap();start()};ctx.el.querySelector('#spx').onclick=()=>ctx.exit();
-   if(!endShown){endShown=true;sfx.win();confetti(150)}
+   if(!endShown){endShown=true;sfx.win();confetti(150);ctx.ui.burst(ctx.el.querySelector('.crown, h3'),18);ctx.ui.say('خلصت الدقيقة! ⏱️')}
    ctx.done({id:'speed.'+ctx.hash([s.qs,s.seed]),w,sc:[a.c,b.c]})}
   ctx.watch(s=>{if(s.phase==='play'&&!over(s))view=view==='end'?'':view;render(s)});
   ctx.cleanup(stop);

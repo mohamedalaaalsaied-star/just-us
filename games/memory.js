@@ -307,7 +307,7 @@ Game.register({
     sfx.good();
     const c=V.querySelector(`.mm-c[data-i="${r.a}"]`);let ox=.5,oy=.45;
     if(c){const b=c.getBoundingClientRect();ox=(b.left+b.width/2)/innerWidth;oy=(b.top+b.height/2)/innerHeight}
-    later(()=>confetti(60,ox,oy),550);
+    later(()=>{confetti(60,ox,oy);[r.a,r.b].forEach(k=>{const e=V.querySelector(`.mm-c[data-i="${k}"]`);if(e)ctx.ui.burst(e,10)})},550);
     later(()=>showReveal(r),1050)}
    if(ph==='end'){const k=(s.deck||[]).join(',')+'|'+(s.mv||0);
     if(endKey!==k){endKey=k;if(boardKey)later(()=>{if(ctx.state.phase==='end')renderEnd(ctx.state)},1100);else renderEnd(s)}}

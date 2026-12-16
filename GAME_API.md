@@ -44,6 +44,9 @@ Game.register({
 });
 ```
 
+### Show moments (shared helpers in `ctx.ui`)
+`countdown(n)` big 3-2-1 (Promise) · `revealGate()` → `gate(key, rerender)`: false the first time (plays the countdown, then rerenders), true after; use it before showing both answers · `burst(el|{x,y}|null, n)` hearts fly out · `say(text, 'no'?)` one host line under the title · `line([...])` random pick · `scoreBar` counts a raised score up by itself · `sfx.good/bad/win` vibrate on Android and pulse the screen on iPhone (no web vibration there). Motion: `--t-fast/--t-mid/--t-slow` + `--spring`.
+
 ### One phone, two players («موبايل واحد»)
 
 `Game.solo()` opens a picker; the chosen game runs in a room that lives only on this phone (`Net.solo`). Game scopes stay local, `p.*` scopes (hearts, story log, bucket list) and images go to the couple's real room. `ctx.me` is whoever holds the phone. Passing the phone (bottom bar) remounts the game for the other seat behind a curtain, so secrets stay hidden; with `soloTurn` the game passes by itself (no curtain) when that key changes. Nothing changes in a game: render from state for `ctx.me`, as always. Each mount gets a fresh host element, so timers left from a previous mount can't touch the new screen.

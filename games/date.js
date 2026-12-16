@@ -44,7 +44,7 @@ Game.register({
    const mine=V(s,me),left=(s.deck||[]).filter(id=>mine[id]==null),M=matches(s);
    if(seen===null)seen=new Set(M);
    const fresh=M.filter(id=>!seen.has(id));fresh.forEach(id=>seen.add(id));
-   if(fresh.length){const x=byId[fresh[0]]||{e:'💚',t:''};sfx.win();confetti(120);const o=document.createElement('div');o.className='dt-big';o.innerHTML=`<div class="e">${esc(x.e)}</div><h3>اتفقنا! 💚</h3><b style="font-size:22px">${esc(x.t)}</b>`;document.body.appendChild(o);o.onclick=()=>o.remove();setTimeout(()=>o.remove(),2200)}
+   if(fresh.length){const x=byId[fresh[0]]||{e:'💚',t:''};sfx.win();confetti(120);ctx.ui.burst(null,22);ctx.ui.say('عندكم خروجة جديدة 💚');const o=document.createElement('div');o.className='dt-big';o.innerHTML=`<div class="e">${esc(x.e)}</div><h3>اتفقنا! 💚</h3><b style="font-size:22px">${esc(x.t)}</b>`;document.body.appendChild(o);o.onclick=()=>o.remove();setTimeout(()=>o.remove(),2200)}
    const k=left[0]||'done';
    if(view!==k){view=k;
     el.innerHTML=left.length?`<div class="center"><span class="chip">فاضل ${left.length.toLocaleString('ar-EG')} فكرة</span></div><div class="dt-stack">${left.slice(0,2).reverse().map((id,j,a)=>{const x=byId[id]||I[0];return`<div class="dt-c ${j<a.length-1?'back':''}" ${j===a.length-1?'id="dtc"':''}><span class="st y">LIKE</span><span class="st n">NOPE</span><span class="e">${esc(x.e)}</span><b>${esc(x.t)}</b></div>`}).join('')}</div>

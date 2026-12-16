@@ -24,7 +24,7 @@ Game.register({
  mount(ctx){
   const {esc,heart,sfx,confetti,toast}=ctx.ui;
   const me=ctx.me,ot=ctx.other,nm=i=>esc(ctx.name(i));
-  let view='',shownRev=-1,endShown=false,lie=null;
+  let view='',shownRev=-1,endShown=false,lie=null;const gate=ctx.ui.revealGate();
   const st=()=>ctx.state;
   function start(total){sfx.pop();endShown=false;ctx.reset({phase:'play',i:0,total,sc:[0,0],w0:null,w1:null,g0:null,g1:null,hist:[]})}
   function render(s){const el=ctx.el;
@@ -39,15 +39,16 @@ Game.register({
     el.querySelector('.li-w').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;sfx.tap();lie=+b.dataset.l;el.querySelectorAll('.li-lie').forEach(x=>x.classList.toggle('on',x===b))};
     el.querySelector('#lis').onclick=()=>{const v=[...el.querySelectorAll('[data-k]')].map(i=>i.value.trim());if(v.some(x=>!x))return toast('اكتب التلات حاجات');if(lie==null)return toast('علّم على الكدبة');sfx.pop();ctx.set({['w'+me]:{s:v,l:lie}})}}
    else if(!w[ot]){view='wait'+s.i;el.innerHTML=`${sb}<div class="waitp pop"><div class="pulse">${heart('#fff')}</div><h3 style="font-size:24px">${nm(ot)} ${ctx.g('{بيكتب|بتكتب}',ot)} حاجاته...</h3><p class="mute">جهّز نفسك تكشف الكدبة</p></div>`}
-   else{const both=g[0]!=null&&g[1]!=null,key=(both?'rev':'guess')+s.i+(g[me]!=null?'d':'');if(view===key)return;view=key;
+   else{const both=g[0]!=null&&g[1]!=null&&gate('l'+s.i,()=>{view='';render(ctx.state)}),key=(both?'rev':'guess')+s.i+(g[me]!=null?'d':'');if(view===key)return;view=key;
     const ws=w[ot];
     el.innerHTML=`${sb}<h3 class="center" style="font-size:24px;margin:6px 0 12px">${both?'النتيجة':`أنهي واحدة كدبة ${nm(ot)}؟`}</h3>
-     ${both?[ot,me].map(i=>`<div class="card" style="margin-bottom:12px"><b style="color:${ctx.color(i)}">حاجات ${nm(i)}</b><div class="li-o" style="margin-top:8px">${w[i].s.map((t,k)=>`<div class="opt ${k===w[i].l?'lie':'tru'}">${esc(t)}${g[1-i]===k?`<span class="gs">${nm(1-i)} ${ctx.g('{اختارها|اختارتها}',1-i)}</span>`:''}${k===w[i].l?'<span class="tag">كدبة</span>':''}</div>`).join('')}</div></div>`).join('')
+     ${both?[ot,me].map((i,n)=>`<div class="card flipin" style="margin-bottom:12px;animation-delay:${n*.15}s"><b style="color:${ctx.color(i)}">حاجات ${nm(i)}</b><div class="li-o" style="margin-top:8px">${w[i].s.map((t,k)=>`<div class="opt ${k===w[i].l?'lie':'tru'}">${esc(t)}${g[1-i]===k?`<span class="gs">${nm(1-i)} ${ctx.g('{اختارها|اختارتها}',1-i)}</span>`:''}${k===w[i].l?'<span class="tag">كدبة</span>':''}</div>`).join('')}</div></div>`).join('')
       +`<div class="li-v disp" id="liv"></div><button class="btn wide" id="lin">${s.i+1<s.total?'الجولة اللي بعدها':'النتيجة'}</button>`
      :`<div class="li-o">${ws.s.map((t,k)=>`<button class="opt ${g[me]===k?'sel':''}" data-g="${k}" ${g[me]!=null?'disabled':''}><span class="n">${k+1}</span>${esc(t)}</button>`).join('')}</div>${g[me]!=null?`<p class="center mute">مستنيين ${nm(ot)} ${ctx.g('{يختار|تختار}',ot)}...</p>`:''}`}`;
     if(!both)el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{if(ctx.state['g'+me]!=null)return;sfx.pop();ctx.set({['g'+me]:+b.dataset.g})});
     else{const caught=i=>g[i]===w[1-i].l;el.querySelector('#liv').innerHTML=caught(me)?'كشفت الكدبة! 🕵️':'الكدبة عدّت عليك 😅';el.querySelector('#liv').className='li-v disp '+(caught(me)?'ok':'no');
-     if(shownRev!==s.i){shownRev=s.i;caught(me)?(sfx.good(),confetti(70)):sfx.bad()}
+     if(shownRev!==s.i){shownRev=s.i;if(caught(me)){sfx.good();confetti(70);ctx.ui.burst(el.querySelector('#liv'))}else sfx.bad();
+      const c0=caught(0),c1=caught(1);ctx.ui.say(c0&&c1?'انتو الاتنين مكشوفين لبعض 😂':!c0&&!c1?'كدابين محترفين الاتنين 😏':`${ctx.name(c0?0:1)} ${ctx.g('{عرف|عرفت}',c0?0:1)} يضحك على التاني 😎`,c0&&c1?'':'no')}
      el.querySelector('#lin').onclick=()=>{const c=st();if(c.i!==s.i||c.w0==null)return;sfx.tap();const sc=(c.sc||[0,0]).slice();
       [0,1].forEach(i=>{if(c['g'+i]===c['w'+(1-i)].l)sc[i]++;else sc[1-i]++});
       const hist=(c.hist||[]).concat({w:[c.w0,c.w1],g:[c.g0,c.g1]});
