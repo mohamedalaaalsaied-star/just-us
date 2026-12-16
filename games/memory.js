@@ -10,7 +10,7 @@
    (the other phone resolves it after 4 s if the first went offline). Every write re-checks the current
    state, so a double resolve is harmless. */
 Game.register({
- id:'memory',order:3,title:'ذكرياتنا',desc:'طابقوا الكروت بصوركم، وكل كارتين يفتحوا ذكرى',
+ id:'memory',soloTurn:'turn',order:3,title:'ذكرياتنا',desc:'طابقوا الكروت بصوركم، وكل كارتين يفتحوا ذكرى',
  colors:['#e64980','#862e9c'],content:'memories',
  icon:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"><rect x="5" y="10" width="20" height="28" rx="4" transform="rotate(-10 15 24)"/><rect x="23" y="10" width="20" height="28" rx="4" transform="rotate(8 33 24)" fill="rgba(255,255,255,.25)"/></svg>',
  css:`

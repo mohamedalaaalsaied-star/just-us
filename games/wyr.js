@@ -45,7 +45,7 @@ Game.register({
    el.innerHTML=`<div class="center"><span class="chip">${s.i+1} من ${s.total}</span></div>
     <h3 class="wy-q">${esc(ctx.g((ctx.content&&ctx.content.prompt)||'لو خيّروك…',me))}</h3>
     <div class="wy-o ${mine?'wy-lock':''}"><button class="wy-b ${mine==='a'?'me':''}" data-k="a"><div class="tg">${tag('a')}</div>${esc(q.a)}</button><div class="wy-or">ولا</div><button class="wy-b ${mine==='b'?'me':''}" data-k="b"><div class="tg">${tag('b')}</div>${esc(q.b)}</button></div>
-    <div class="wy-st">${[me,ot].map(i=>`<span class="chip" style="border-color:${ctx.color(i)}">${p[i]?'<svg width="14" viewBox="0 0 24 24" fill="none" stroke="#7dffb0" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>':'<span class="dot '+(ctx.online(i)?'on':'')+'"></span>'}${esc(ctx.name(i))} ${p[i]?'اختار':'بيفكر...'}</span>`).join('')}</div>
+    <div class="wy-st">${[me,ot].map(i=>`<span class="chip" style="border-color:${ctx.color(i)}">${p[i]?'<svg width="14" viewBox="0 0 24 24" fill="none" stroke="#7dffb0" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>':'<span class="dot '+(ctx.online(i)?'on':'')+'"></span>'}${esc(ctx.name(i))} ${ctx.g(p[i]?'{اختار|اختارت}':'{بيفكر|بتفكر}...',i)}</span>`).join('')}</div>
     <div id="wyv"></div>`;
    if(!mine)el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sfx.tap();ctx.set({['pick'+me]:b.dataset.k})});
    if(both){const same=p[0]===p[1];$v(`<div class="wy-v disp ${same?'ok':'no'} pop">${same?'نفس الاختيار!':'مختلفين'}</div><button class="btn wide pop" style="animation-delay:.4s" id="wyn">${s.i+1<s.total?'السؤال اللي بعده':'النتيجة'}</button>`);

@@ -169,3 +169,4 @@
 .story{margin-bottom:18px}
 .story p{margin:6px 0 0;font-size:17px;line-height:1.8}
 .row.nw input[maxlength="4"]{flex:none;width:64px}
+.seg.s6{grid-template-columns:repeat(3,1fr);border-radius:20px}.seg.s6 button{font-size:13px;min-height:38px}

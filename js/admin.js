@@ -87,14 +87,18 @@ let qsig=null;
 function registerQuizzes(){const qs=(D()&&D().quizzes)||[],sig=JSON.stringify(qs);if(sig===qsig)return;qsig=sig;
  const ids=new Set(qs.map(q=>'q_'+q.id));
  Game.list.filter(x=>x.custom&&!ids.has(x.id)&&Game.active!==x.id).forEach(x=>Game.unregister(x.id));
- qs.forEach((q,i)=>{const def=Game.make('quiz',{...q,order:10+i});if(def)Game.register(def)})}
+ qs.forEach((q,i)=>{const def=Game.make('quiz',{...q,order:30+i});if(def)Game.register(def)})}
 async function mergeContent(name,c){const d=D();if(!d)return c;const x=d.extra||{};
  if(name==='who-knows'&&x.know&&x.know.length){c=c||{questions:[],forfeits:[]};c.questions=x.know.map(q=>({id:'v_'+q.id,topic:q.topic,category:'us',type:q.type,options:q.options})).concat(c.questions||[])}
  if(name==='wheel'&&x.wheel&&x.wheel.length){c=c||{categories:[]};c.categories=c.categories||[];
   for(const it of x.wheel){let k=c.categories.find(z=>z.id===it.cat);if(!k){k={id:it.cat,name:WCAT[it.cat]||'تحديات',items:[]};c.categories.push(k)}k.items.unshift({id:'v_'+it.id,text:it.text})}}
  if(name==='draw-words'&&x.draw&&x.draw.length){c=c||{words:[]};c.words=x.draw.map(q=>({id:'v_'+q.id,w:q.w})).concat(c.words||[])}
+ if(name==='talk'&&x.talk&&x.talk.length){c=c||{cats:[],questions:[]};c.questions=x.talk.map(q=>({id:'v_'+q.id,c:q.c,q:q.q})).concat(c.questions||[])}
  if(name==='sentences'&&x.sent&&x.sent.length){c=c||{sentences:[]};c.sentences=x.sent.map(q=>({id:'v_'+q.id,s:q.s})).concat(c.sentences||[])}
  if(name==='ladder'&&x.ladder&&x.ladder.length){c=c||{cards:[]};c.cards=x.ladder.map(q=>({id:'v_'+q.id,k:q.k,t:q.t})).concat(c.cards||[])}
+ if(name==='emoji'&&x.emoji&&x.emoji.length){c=c||{puzzles:[]};c.puzzles=x.emoji.map(q=>({id:'v_'+q.id,e:q.e,a:q.a,k:q.k||'بتاعنا'})).concat(c.puzzles||[])}
+ if(name==='speed'&&x.speed&&x.speed.length){c=c||{questions:[]};c.questions=x.speed.map(q=>({id:'v_'+q.id,q:q.q,o:q.o})).concat(c.questions||[])}
+ if(name==='date-ideas'&&x.date&&x.date.length){c=c||{ideas:[]};c.ideas=x.date.map(q=>({id:'v_'+q.id,e:q.e,t:q.t})).concat(c.ideas||[])}
  if(name==='daily'&&x.daily&&x.daily.length){c=c||{questions:[]};c.questions=x.daily.map(q=>({id:'v_'+q.id,q:q.q})).concat(c.questions||[])}
  if(name==='would-you-rather'&&x.wyr&&x.wyr.length){c=c||{questions:[]};c.questions=x.wyr.map(q=>({id:'v_'+q.id,tag:q.tag||'fun',a:q.a,b:q.b})).concat(c.questions||[])}
  if(name==='memories'){const ms=(d.memories||[]).filter(m=>m.game!==false&&m.ph&&m.ph.length).slice(0,12);
@@ -273,13 +277,19 @@ function tRw(el,d){const L=(d.rewards||[]).slice().reverse(),TO=[[2,'الاتن�
 
 /* --- أسئلة الألعاب --- */
 function tQ(el,d){const x=d.extra;
- const SUBS=[['daily','سؤال اليوم'],['know','مين يعرف التاني'],['wheel','عجلة الحظ'],['wyr','لو خيّروك'],['draw','ارسم وخمّن'],['sent','كمّل الجملة'],['ladder','سلم الحب']];
+ const SUBS=[['daily','سؤال اليوم'],['talk','أسئلة نتكلم فيها'],['know','مين يعرف التاني'],['wheel','عجلة الحظ'],['wyr','لو خيّروك'],['draw','ارسم وخمّن'],['sent','كمّل الجملة'],['ladder','سلم الحب'],['emoji','إيموجي فيلم'],['speed','تحدي السرعة'],['date','خطة خروجة'],['song','أغنيتنا']];
  const LK={q:'سؤال',c:'تحدي',r:'رومانسي'};
  const list=(x[qsub]||[]).slice().reverse();
- const row=q=>qsub==='draw'?`<div><b>${esc(q.w)}</b><small>كلمة للرسم</small></div>`:qsub==='sent'?`<div><b class="clamp">${esc(q.s)}</b><small>جملة</small></div>`:qsub==='ladder'?`<div><b class="clamp">${esc(q.t)}</b><small>${LK[q.k]||''}</small></div>`:qsub==='daily'?`<div><b class="clamp">${esc(q.q)}</b><small>سؤال يوم</small></div>`:qsub==='know'?`<div><b>${esc(q.topic)}</b><small>${q.type==='choice'?esc(q.options.join(' · ')):'إجابة مكتوبة'}</small></div>`
+ const TKC={light:'😄 خفيفة',us:'💞 احنا الاتنين',mem:'📸 ذكرياتنا',deep:'💭 عميقة',future:'🔮 المستقبل',if:'🤔 لو...'};
+ const row=q=>qsub==='talk'?`<div><b class="clamp">${esc(q.q)}</b><small>${esc(TKC[q.c]||'')}</small></div>`:qsub==='emoji'?`<div><b>${esc(q.e)}</b><small>${esc(q.a.join(' · '))}</small></div>`:qsub==='speed'?`<div><b class="clamp">${esc(q.q)}</b><small>✓ ${esc(q.o[0])}</small></div>`:qsub==='date'?`<div><b>${esc(q.e)} ${esc(q.t)}</b><small>فكرة خروجة</small></div>`:qsub==='song'?`<div><b>🎵 ${esc(q.t)}</b><small>${q.m?esc(q.m):'من ثانية '+AR(q.s||0)}</small></div>`:qsub==='draw'?`<div><b>${esc(q.w)}</b><small>كلمة للرسم</small></div>`:qsub==='sent'?`<div><b class="clamp">${esc(q.s)}</b><small>جملة</small></div>`:qsub==='ladder'?`<div><b class="clamp">${esc(q.t)}</b><small>${LK[q.k]||''}</small></div>`:qsub==='daily'?`<div><b class="clamp">${esc(q.q)}</b><small>سؤال يوم</small></div>`:qsub==='know'?`<div><b>${esc(q.topic)}</b><small>${q.type==='choice'?esc(q.options.join(' · ')):'إجابة مكتوبة'}</small></div>`
   :qsub==='wheel'?`<div><b class="clamp">${esc(q.text)}</b><small>${esc(WCAT[q.cat]||'')}</small></div>`
   :`<div><b>${esc(q.a)} <span class="mute">ولا</span> ${esc(q.b)}</b></div>`;
- const form=qsub==='draw'?`<input id="qt" maxlength="24" placeholder="كلمة سهلة ترسموها: مثلاً اسم مكان بتحبوه">`
+ const form=qsub==='talk'?`${seg('qk',Object.entries(TKC),'us')}<textarea id="qt" maxlength="160" placeholder="إيه أكتر حاجة فاكرها من أول خروجة لينا؟"></textarea><small class="mute">ممكن تكتب {كلمة للولد|كلمة للبنت} والكلمة الصح تظهر حسب اللي بيجاوب.</small>`
+  :qsub==='emoji'?`<input id="qe" maxlength="24" placeholder="🍕🌙🚗" style="font-size:26px;text-align:center"><input id="qt" maxlength="80" placeholder="الإجابة (لو أكتر من اسم افصل بـ |)">`
+  :qsub==='speed'?`<input id="qt" maxlength="90" placeholder="السؤال"><div class="opts4">${[0,1,2,3].map(i=>`<input data-o="${i}" maxlength="30" placeholder="${i?'اختيار غلط':'الإجابة الصح'}">`).join('')}</div>`
+  :qsub==='date'?`<div class="row nw"><input id="qe" maxlength="4" value="💡"><input id="qt" maxlength="60" placeholder="نروح المكان اللي اتقابلنا فيه أول مرة"></div>`
+  :qsub==='song'?`<input id="qu" placeholder="لينك يوتيوب" inputmode="url"><input id="qt" maxlength="60" placeholder="اسم الأغنية"><input id="qa" maxlength="80" placeholder="أسماء تانية تتقبل (اختياري، افصل بـ ,)"><div class="row nw"><span class="lbl" style="margin:0">تبدأ من ثانية</span><input id="qs" type="number" min="0" value="30" style="width:100px"></div><textarea id="qm" maxlength="300" placeholder="الأغنية دي بتفكرني بـ..."></textarea>`
+  :qsub==='draw'?`<input id="qt" maxlength="24" placeholder="كلمة سهلة ترسموها: مثلاً اسم مكان بتحبوه">`
   :qsub==='sent'?`<input id="qt" maxlength="120" placeholder="أكتر حاجة بتفكرني بيك هي ..."><small class="mute">حط «...» مكان الجزء اللي هيتكمّل.</small>`
   :qsub==='ladder'?`${seg('qk',[['q','سؤال'],['c','تحدي'],['r','رومانسي']],'r')}<textarea id="qt" maxlength="160" placeholder="ابعت فويس تقول فيه..."></textarea>`
   :qsub==='daily'?`<textarea id="qt" maxlength="160" placeholder="إيه أكتر حاجة نفسك نعملها سوا السنة دي؟"></textarea><small class="mute">ممكن تكتب {كلمة للولد|كلمة للبنت} والكلمة الصح تظهر لكل واحد.</small>`:qsub==='know'?`<div class="lbl">السؤال عن اللي هيجاوب</div><input id="qt" maxlength="80" placeholder="أكتر مكان نفسه يسافره">${seg('qty',[['choice','اختيارات'],['open','إجابة مكتوبة']],'choice')}<div class="opts4" id="qo">${[0,1,2,3].map(i=>`<input data-o="${i}" maxlength="30" placeholder="اختيار ${AR(i+1)}">`).join('')}</div>`
@@ -292,6 +302,11 @@ function tQ(el,d){const x=d.extra;
  const ty=el.querySelector('[data-seg="qty"]');if(ty)ty.addEventListener('click',()=>setTimeout(()=>{$('#qo').hidden=segv(el,'qty')!=='choice'}));
  $('#qadd').onclick=()=>{let o;
   if(qsub==='daily'){const q=$('#qt').value.trim();if(!q)return toast('اكتب السؤال');o={id:nid(),q}}
+  else if(qsub==='talk'){const q=$('#qt').value.trim();if(!q)return toast('اكتب السؤال');o={id:nid(),c:segv(el,'qk'),q}}
+  else if(qsub==='emoji'){const e=$('#qe').value.trim(),a=$('#qt').value.split('|').map(x=>x.trim()).filter(Boolean);if(!e||!a.length)return toast('اكتب الإيموجي والإجابة');o={id:nid(),e,a}}
+  else if(qsub==='speed'){const q=$('#qt').value.trim(),op=[...el.querySelectorAll('[data-o]')].map(i=>i.value.trim());if(!q||!op[0]||op.filter(Boolean).length<2)return toast('اكتب السؤال والإجابة الصح واختيار غلط على الأقل');o={id:nid(),q,o:op.filter(Boolean)}}
+  else if(qsub==='date'){const t=$('#qt').value.trim();if(!t)return toast('اكتب الفكرة');o={id:nid(),e:$('#qe').value.trim()||'💡',t}}
+  else if(qsub==='song'){const url=$('#qu').value.trim(),t=$('#qt').value.trim();if(!/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)[\w-]{11}/.test(url))return toast('حط لينك يوتيوب صح');if(!t)return toast('اكتب اسم الأغنية');o={id:nid(),url,t,alt:$('#qa').value.trim(),s:Math.max(0,+$('#qs').value||0),m:$('#qm').value.trim(),by:meSeat()??0}}
   else if(qsub==='draw'){const w=$('#qt').value.trim();if(!w)return toast('اكتب الكلمة');o={id:nid(),w}}
   else if(qsub==='sent'){let s=$('#qt').value.trim();if(!s)return toast('اكتب الجملة');if(!/\.\.\.|…/.test(s))s+=' ...';o={id:nid(),s}}
   else if(qsub==='ladder'){const t=$('#qt').value.trim();if(!t)return toast('اكتب الكارت');o={id:nid(),k:segv(el,'qk'),t}}

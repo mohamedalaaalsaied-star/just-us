@@ -14,7 +14,7 @@ const CARDS=[2,6,10,12,15,18,23,26];
 const END=30;
 const cpos=c=>{const r=Math.floor((c-1)/5),k=(c-1)%5,col=r%2?k:4-k;return{x:col*20+10,y:(5-r)*20+10}};
 Game.register({
- id:'ladder',order:8,title:'سلم الحب',desc:'زهر مشترك وخانات فيها أسئلة وتحديات',isNew:true,
+ id:'ladder',soloTurn:'turn',order:8,title:'سلم الحب',desc:'زهر مشترك وخانات فيها أسئلة وتحديات',isNew:true,
  colors:['#2f9e44','#1864ab'],content:'ladder',
  icon:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 42V6M30 42V6M14 14h16M14 24h16M14 34h16"/><path d="M40 10c-3-3-7 0-4 3l4 4 4-4c3-3-1-6-4-3z" fill="#fff" stroke="none"/></svg>',
  css:`

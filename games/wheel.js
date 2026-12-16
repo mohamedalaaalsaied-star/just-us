@@ -21,7 +21,7 @@ const R=170,P=a=>[Math.sin(a*Math.PI/180),-Math.cos(a*Math.PI/180)];
 let stop=null;
 
 Game.register({
- id:'wheel',order:2,title:'عجلة الحظ',desc:'لفّوا العجلة: جريء، تحدي مضحك، رومانسي، أو تحدياتكم',
+ id:'wheel',soloTurn:'turn',order:2,title:'عجلة الحظ',desc:'لفّوا العجلة: جريء، تحدي مضحك، رومانسي، أو تحدياتكم',
  colors:['#f59e0b','#d9480f'],content:'wheel',
  icon:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><circle cx="24" cy="26" r="17"/><path d="M24 9v34M7 26h34M12 14l24 24M36 14L12 38" stroke-width="2"/><circle cx="24" cy="26" r="4" fill="#fff"/><path d="M20 3h8l-4 6z" fill="#fff"/></svg>',
  css:`

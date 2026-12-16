@@ -188,5 +188,33 @@ async function open({code,name,create,sex,seat:fixed,key,raw}){
  };
  return room}
 
-window.Net={open,newCode,cleanCode,bus,uid};
+/* one phone, two players: a room that lives only in this tab. Game scopes (app, g.*) stay here;
+   durable scopes (p.*: hearts, story log, bucket list...) and images go to the couple's real room.
+   The seat is whoever holds the phone now; the shell switches it with setSeat(). */
+function solo(main,seat0,names,sexes){
+ let seat=seat0||0,clock=0;const state={},watchers={},evh={};
+ const local=sc=>sc.slice(0,2)!=='p.';
+ const get=sc=>{if(!local(sc))return main.get(sc);const s=state[sc]||{},o={};for(const k in s)if(s[k]!==null&&s[k]!==undefined)o[k]=JSON.parse(JSON.stringify(s[k]));return o};
+ const room={
+  code:main.code,mode:'solo',solo:true,
+  get seat(){return seat},get other(){return 1-seat},setSeat(i){seat=i?1:0},
+  names:()=>[0,1].map(i=>(names&&names[i])||main.names()[i]||''),
+  online:()=>true,
+  presence:i=>({name:room.names()[i],sex:(sexes&&sexes[i])||(i?'f':'m'),on:true,at:'solo'}),
+  connected:()=>true,setPresence(){},
+  onPresence:()=>()=>{},onStatus:()=>()=>{},
+  get,
+  set(sc,patch){if(!local(sc))return main.set(sc,patch);const s=state[sc]||(state[sc]={}),keys=[];++clock;
+   for(const k in patch){s[k]=patch[k]===undefined?null:JSON.parse(JSON.stringify(patch[k]));keys.push(k)}
+   const w=watchers[sc];if(w&&keys.length){const snap=get(sc);w.forEach(f=>{try{f(snap,keys,true)}catch(e){console.error(e)}})}},
+  reset(sc,obj={}){const cur=get(sc),p={};for(const k in cur)p[k]=null;Object.assign(p,obj);room.set(sc,p)},
+  watch(sc,f){if(!local(sc))return main.watch(sc,f);(watchers[sc]||(watchers[sc]=new Set())).add(f);return()=>watchers[sc].delete(f)},
+  emit(sc,type,data){const f=evh[sc+'|'+type];if(f)f.forEach(fn=>{try{fn(data,{from:seat,mine:true})}catch(e){console.error(e)}})},
+  on(sc,type,f){const k=sc+'|'+type;(evh[k]||(evh[k]=new Set())).add(f);return()=>evh[k].delete(f)},
+  putAsset:d=>main.putAsset(d),getAsset:(id,t)=>main.getAsset(id,t),
+  leave(){}
+ };
+ return room}
+
+window.Net={open,newCode,cleanCode,bus,uid,solo};
 })();

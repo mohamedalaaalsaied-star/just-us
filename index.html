@@ -71,6 +71,7 @@
   <div class="hero sm"><svg class="logo beat" viewBox="0 0 100 100"><path fill="url(#lg)" d="M50 88C20 66 6 50 6 32 6 18 17 8 30 8c9 0 16 5 20 12 4-7 11-12 20-12 13 0 24 10 24 24 0 18-14 34-44 56z"/><path fill="#fff" opacity=".35" d="M24 22c-6 2-9 8-8 14 1-6 5-10 10-11z"/></svg>
   <h1>لعبتنا</h1><div class="couple" id="couple"></div></div>
   <div id="homex"></div>
+  <div class="paths rise" style="--i:9"><button class="path" id="pTalk"><span class="pe">🗣️</span><b>أسئلة نتكلم فيها</b><small>كروت جاهزة، من غير كتابة</small></button><button class="path" id="pSolo"><span class="pe">📱</span><b>موبايل واحد</b><small>جنب بعض؟ العبوا على موبايل واحد</small></button></div>
   <h3 class="sec-t">ألعابنا <small>اللي تختاروها تتفتح عندكم انتو الاتنين</small></h3>
   <div class="games" id="games"></div>
   <div class="foot"><button class="btn ghost sm" id="setBtn">الإعدادات</button><button class="btn ghost sm" id="admBtn">لوحة التحكم</button><button class="btn ghost sm" id="sndBtn"></button></div>
@@ -135,6 +136,8 @@
 <div class="net" id="net"></div>
 <div class="net peer" id="peer"></div>
 <div id="sheet"></div>
+<div id="pass"></div>
+<div id="solobar" hidden></div>
 <div id="modal"><div class="mbox"><div class="mcn"></div><div class="mb"></div></div></div>
 <div id="toast"></div>
 <canvas id="fx"></canvas>
@@ -147,6 +150,7 @@
 <script src="js/story.js"></script>
 <script src="js/admin.js"></script>
 <!-- game modules: each file only calls Game.register({...}). See GAME_API.md -->
+<script src="games/talk.js"></script>
 <script src="games/know.js"></script>
 <script src="games/wheel.js"></script>
 <script src="games/memory.js"></script>
@@ -155,6 +159,11 @@
 <script src="games/draw.js"></script>
 <script src="games/sent.js"></script>
 <script src="games/ladder.js"></script>
+<script src="games/lie.js"></script>
+<script src="games/emoji.js"></script>
+<script src="games/speed.js"></script>
+<script src="games/date.js"></script>
+<script src="games/song.js"></script>
 <script src="games/quiz.js"></script>
 <script>Game.boot()</script>
 </body>

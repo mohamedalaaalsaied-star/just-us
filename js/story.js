@@ -84,12 +84,12 @@ function checkBadges(){clearTimeout(badgeT);badgeT=setTimeout(()=>{if(Date.now()
  modal(`<div class="st-bm"><div class="st-bdg big">${b[1]}</div><small class="mute">وسام جديد</small><h3>${b[2]}</h3><p class="mute">${b[3]}</p></div>`,[{t:'❤',f:()=>{}},{t:'كل الأوسمة',c:'ghost',f:()=>openStory('badges')}])},2500)}
 
 /* ================= results (ctx.done) ================= */
-const GH={know:15,wyr:12,memory:15,treasure:40,quiz:10,draw:12,sent:10,ladder:20};
+const GH={talk:5,know:15,wyr:12,memory:15,treasure:40,quiz:10,draw:12,sent:10,ladder:20,lie:12,emoji:10,speed:10,date:10,song:12};
 function record(def,r){const room=R();if(!room||!r)return;const id=(r.id||def.id+'.'+Date.now()).replace(/[\/\s]/g,'_').slice(0,60);
  const g0=def.custom?'quiz':def.id;
  if(!st('p.log')[id]){const h=r.h!=null?r.h:(GH[g0]||10)+(r.pct>=80?5:0);
   room.set('p.log',{[id]:{g:g0,t:r.title||def.title,at:Date.now(),w:r.w??null,sc:r.sc||null,pct:r.pct??null,note:r.note||'',h,q:r.quiet?1:0,gt:def.title}})}
- if(!r.quiet&&!LS.get('sheet.'+id,0)){LS.set('sheet.'+id,1);hold=Date.now()+(r.delay??2600)+800;setTimeout(()=>sheet(def,r,id),r.delay??2600)}}
+ if(!r.quiet&&!LS.get('sheet.'+id,0)){LS.set('sheet.'+id,1);hold=Date.now()+(r.delay??2600)+800;setTimeout(()=>{if(Game.active===def.id)sheet(def,r,id)},r.delay??2600)}}
 function sheet(def,r,id){const x=st('p.log')[id]||{h:0};const w=r.w,sc=r.sc;
  const head=r.title||(w===0||w===1?`${nm(w)} ${male(w)?'كسب':'كسبت'}`:r.pct!=null?`توافقكم ${AR(r.pct)}٪`:'خلّصتوا!');
  const el=$('#sheet');el.innerHTML=`<div class="st-sh"><i class="grab"></i><div class="st-shg" style="--c1:${def.colors?.[0]||'#ff4d6d'};--c2:${def.colors?.[1]||'#b5174a'}">${def.icon||heart('#fff')}</div>
@@ -151,7 +151,7 @@ function tTimeline(el){const d=D(),T=[],today=dkey();
  el.onclick=e=>{const m=e.target.closest('[data-mem]');if(m){sfx.tap();Admin.openMemo()}}}
 function tBadges(el){const got=new Set(earnedBadges());
  el.innerHTML=`<p class="mute center sm0" style="margin-bottom:12px">${AR(got.size)} من ${AR(BADGES.length)} وسام</p><div class="st-bg">${BADGES.map((b,i)=>`<div class="st-b rise ${got.has(b[0])?'on':''}" style="--i:${Math.min(i,10)}"><div class="st-bdg">${got.has(b[0])?b[1]:'🔒'}</div><b>${b[2]}</b><small>${b[3]}</small></div>`).join('')}</div>`}
-function tStats(el,s){const GN={know:'مين يعرف التاني',wyr:'لو خيّروك',memory:'ذكرياتنا',treasure:'رحلة الكنز',quiz:'ألعابك',wheel:'تحديات العجلة',draw:'ارسم وخمّن',sent:'كمّل الجملة',ladder:'سلم الحب'};
+function tStats(el,s){const GN={talk:'أسئلة نتكلم فيها',know:'مين يعرف التاني',wyr:'لو خيّروك',memory:'ذكرياتنا',treasure:'رحلة الكنز',quiz:'ألعابك',wheel:'تحديات العجلة',draw:'ارسم وخمّن',sent:'كمّل الجملة',ladder:'سلم الحب',lie:'صح ولا غلط',emoji:'إيموجي فيلم',speed:'تحدي السرعة',date:'خطة خروجة',song:'أغنيتنا'};
  const by=Object.entries(s.by).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...by.map(x=>x[1]));
  const wy=s.wyr.slice(-12);
  el.innerHTML=`<div class="card stack rise"><h3 class="at">مين بيكسب أكتر</h3><div class="st-vs"><div style="--pc:var(--p0)"><b>${AR(s.wins[0])}</b><span>${esc(nm(0))}</span></div><div style="--pc:var(--p1)"><b>${AR(s.wins[1])}</b><span>${esc(nm(1))}</span></div></div>

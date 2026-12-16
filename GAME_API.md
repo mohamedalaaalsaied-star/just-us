@@ -38,9 +38,15 @@ Game.register({
   content: 'would-you-rather',      // loads content/<name>.json into ctx.content (null if missing)
   css: `.wy-q{…}`,           // injected once; prefix every class with your own 2-3 letters
   mount(ctx) { … },          // called when the game opens on this phone
-  unmount(ctx) { … }         // optional; listeners made through ctx are removed for you
+  unmount(ctx) { … },        // optional; listeners made through ctx are removed for you
+  solo: false,               // optional; hide from «موبايل واحد» (races, live drawing, audio)
+  soloTurn: 'turn'           // optional; turn-based games: state key holding the seat whose turn it is
 });
 ```
+
+### One phone, two players («موبايل واحد»)
+
+`Game.solo()` opens a picker; the chosen game runs in a room that lives only on this phone (`Net.solo`). Game scopes stay local, `p.*` scopes (hearts, story log, bucket list) and images go to the couple's real room. `ctx.me` is whoever holds the phone. Passing the phone (bottom bar) remounts the game for the other seat behind a curtain, so secrets stay hidden; with `soloTurn` the game passes by itself (no curtain) when that key changes. Nothing changes in a game: render from state for `ctx.me`, as always. Each mount gets a fresh host element, so timers left from a previous mount can't touch the new screen.
 
 Opening/closing is synced: tapping a menu card opens the game on both phones; the back arrow (or `ctx.exit()`) returns both to the menu. `mount` runs on each phone separately and must render from the shared state, because the other phone may already be mid-game (or may join late, or reload).
 
@@ -94,11 +100,12 @@ Room scopes whose name starts with `p.` are kept on every phone (localStorage) a
 | `p.daily` | `q.<day>` the fixed question `{id,q}`, `a.<day>.<seat>` an answer `{t,at}` |
 | `p.mood` | `<seat>`: `{e, at}` |
 | `p.act` | `<day>`: 1 when you opened a game together (streak) |
-| `p.prefs` | `theme`: `rose`/`sky`/`gold`/`night` |
+| `p.prefs` | `theme`: `rose`/`sky`/`gold`/`night`/`day` |
 | `p.log` | `<resultId>`: one finished game (from `ctx.done`) |
 | `p.letters` | `<id>`: `{by,to,t,open,at}`, `o.<id>`: opened at (receiver only) |
 | `p.bucket` | `<id>`: `{t,by,at,done,doneBy}` |
 | `p.coupons` | `b.<id>`: a bought coupon `{r,by,at,cost,t,e,used}` (buyer only) |
+| `p.talk` | `f.<questionId>`: 1 = saved in «أسئلة نتكلم فيها» favourites |
 
 Hearts are counted, never stored: results + 5 per day you both answered + 10 per dream done, minus coupons bought. Rewards on sale = dashboard «الجوايز» (`Vault.doc.rewards`) + built-in ones.
 
