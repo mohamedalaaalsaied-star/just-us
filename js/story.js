@@ -252,6 +252,13 @@ function extraRoom(r){let first=true;
  const u=[r.watch('p.log',refresh),r.watch('p.bucket',(s,k,mine)=>{refresh();if(!mine&&!first)toast(`⭐ ${nm(ot())} ${male(ot())?'حدّث':'حدّثت'} قايمة أحلامنا`)}),r.watch('p.coupons',refresh),r.watch('p.letters',onL),r.on('app','coupon',onCoupon)];
  setTimeout(()=>{first=false;letterWatch();checkBadges()},2500);return u}
 
+
+/* one live line for a game's home tile: last score, compatibility, or how many times */
+function gameStat(id){const L=logs().filter(x=>x.g===id&&!x.q);if(!L.length)return'';const x=L[L.length-1];
+ if(x.pct!=null)return`توافقكم ${AR(x.pct)}٪`;
+ if(x.sc&&x.sc.length===2&&id!=='ladder')return`آخر نتيجة: ${AR(x.sc[0])} - ${AR(x.sc[1])}`;
+ return`لعبتوها ${AR(L.length)} ${L.length>2&&L.length<11?'مرات':'مرة'}`}
+Game.hooks.stat=gameStat;
 Us.extraTiles=extraTiles;Us.extraRoom=extraRoom;Us.openTile=openTile;
 window.Story={record,sheet,shareImg,openStory,openLetters,openBucket,openCoupons,hearts,stats,BADGES,earnedBadges,unreadLetters,rewards,BASE_REWARDS};
 })();

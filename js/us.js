@@ -67,7 +67,7 @@ function partnerCard(){const r=R(),o=ot(),p=r&&r.presence(o),on=r&&r.online(o);
   <div class="us-av" style="--pc:var(--p${o})">${esc(nm(o).slice(0,1))}<span class="dot ${on?'on':''}"></span>${moodToday(mood)?`<span class="us-md pop">${esc(mood.e)}</span>`:''}</div>
   <div class="us-pi"><b>${esc(nm(o))}</b><small class="${on?'ok':''}">${esc(status)}</small>
    <button class="us-mymood" id="usmood">${moodToday(myMood)?`مودك: <span>${esc(myMood.e)}</span>`:'مودك النهارده إيه؟'}</button></div>
-  <button class="btn sm us-ping" id="usping">${on?heart('#fff'):'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2z"/></svg>'}${g(on?'{تعالى|تعالي} العب':'{ابعتله|ابعتلها}',o)}</button></div>`}
+  <button class="btn sm us-ping" id="usping">${on?heart('#fff'):'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2z"/></svg>'}${g(on?'{ناديله|نادي عليها}':'{ابعتله|ابعتلها}',o)}</button></div>`}
 function statsRow(){const d=D(),since=d&&d.couple.since&&new Date(d.couple.since+'T00:00:00'),t=new Date(dkey()+'T00:00:00');
  const s=streak();let h='<div class="us-st">';
  if(since&&since<=t){const n=Math.round((t-since)/DAY);h+=`<div class="us-sc rise" style="--i:1"><span class="hx-n" data-n="${n}">${AR(counted?n:0)}</span><small>يوم مع بعض</small></div>`}
@@ -76,7 +76,8 @@ function statsRow(){const d=D(),since=d&&d.couple.since&&new Date(d.couple.since
 function dailyCard(){const day=dkey(),q=todayQ(day),a=[ans(day,0),ans(day,1)],m=me(),o=ot();
  const both=a[0]&&a[1];
  const chip=i=>`<span class="us-ch ${a[i]?'ok':''}" style="--pc:var(--p${i})">${a[i]?'✓':'…'} ${esc(nm(i))}</span>`;
- return`<button class="us-dq card rise" style="--i:3" id="usdq"><div class="us-dl">${heart('#ffc857')} سؤال النهارده</div>
+ const sk=streak();
+ return`<button class="us-dq card rise" style="--i:3" id="usdq"><div class="us-dl">سؤال النهارده${sk.n?`<span class="us-sk">🔥 ${AR(sk.n)} يوم ورا بعض</span>`:''}</div>
   <p class="us-dt">${esc(g(q.q,m))}</p>
   <div class="us-dr">${chip(m)}${chip(o)}<span class="us-go">${both?'شوفوا الإجابات':a[m]?g('مستني {رده|ردها}',o):'جاوب'} ←</span></div></button>`}
 function datesStrip(){const L=nextDates().slice(0,4);if(!L.length)return'';

@@ -1,6 +1,6 @@
 
-:root{color-scheme:dark;--bg:#16070d;--bg2:#2a0d1a;--rose:#ff4d6d;--rose2:#ff8fa3;--blush:#ffd6de;--gold:#ffc857;--ink:#fff4f6;--mute:#e0aab8;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.13);--p0:#ffc857;--p1:#ff6b8b;--ease:cubic-bezier(.22,1.2,.36,1);--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
-:root{--b1:#ff6b88;--b2:#e8365c;--glow1:#5c1330;--glow2:#4a1026;--panel1:#3a1124;--panel2:#22091a;--z:1}
+:root{color-scheme:dark;--bg:#1b0a14;--bg2:#2a1220;--rose:#e0264f;--rose2:#ff8fa3;--blush:#ffd6de;--gold:#ffc857;--ink:#fff3f6;--mute:#c9a7b4;--card:rgba(255,215,230,.075);--line:#3a1a2b;--line2:#4a2236;--surf:#2a1220;--on:#3ddc84;--p0:#ffc857;--p1:#ff6b8b;--ease:cubic-bezier(.22,1.2,.36,1);--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
+:root{--b1:#e0264f;--b2:#c2163e;--glow1:#4a0f26;--glow2:#33091b;--panel1:#2a1220;--panel2:#24101c;--z:1}
 :root[data-theme=sky]{--bg:#07121c;--bg2:#0d2236;--rose:#339af0;--rose2:#a5d8ff;--blush:#d0ebff;--ink:#f1f8ff;--mute:#9fbcd4;--b1:#4dabf7;--b2:#1971c2;--glow1:#0f3a5c;--glow2:#0b2a45;--panel1:#12304a;--panel2:#0a1a2a;--p1:#74c0fc}
 :root[data-theme=gold]{--bg:#140d05;--bg2:#2a1a0a;--rose:#ff922b;--rose2:#ffc078;--blush:#ffe8cc;--ink:#fff8f0;--mute:#d9b48a;--b1:#ffa94d;--b2:#e8590c;--glow1:#5c3410;--glow2:#45260b;--panel1:#3a2410;--panel2:#22150a;--p1:#ff8787}
 :root[data-theme=night]{--bg:#0b0a14;--bg2:#17142a;--rose:#9775fa;--rose2:#d0bfff;--blush:#e5dbff;--ink:#f6f3ff;--mute:#ada3cf;--b1:#9775fa;--b2:#6741d9;--glow1:#2b1f5c;--glow2:#1f1645;--panel1:#241c40;--panel2:#141026;--p1:#f783ac}
@@ -128,7 +128,7 @@ body.rxon .screen{padding-bottom:calc(var(--bot) + 92px)}
 .seg button{min-height:44px;border-radius:999px;font-weight:800;color:var(--mute);transition:.25s}
 .seg button.on{background:linear-gradient(180deg,var(--b1),var(--b2));color:#fff}
 .dot{width:10px;height:10px;border-radius:50%;background:#777;display:inline-block;flex:none;transition:.3s}
-.dot.on{background:#7dffb0;box-shadow:0 0 10px #7dffb0}
+.dot.on{background:var(--on,#3ddc84);box-shadow:0 0 10px var(--on,#3ddc84)}
 .pres{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:700;color:var(--mute);margin-top:8px}
 .pres b{color:var(--ink)}
 .waitp{display:grid;place-items:center;gap:10px;text-align:center;padding:30px 10px}
@@ -240,3 +240,23 @@ body.solo #play:not(.on)~#solobar{display:none}
 .sp b.bump{animation:bump .6s var(--spring)}
 @keyframes bump{40%{transform:scale(1.5)}}
 @media (prefers-reduced-motion:reduce){.flipin,.hb,.sp b.bump,.jolt{animation:none}}
+
+/* ---------- direction A «ليل وردي» ---------- */
+.card{background:var(--surf,var(--card))}
+:root:not([data-theme]) .card,[data-theme=rose] .card{border-color:var(--line)}
+.btn{box-shadow:0 12px 26px -14px var(--b1)}
+.btn.ghost{border-color:var(--line2,var(--line))}
+.g{background:var(--c1);min-height:118px;border-radius:20px;box-shadow:0 14px 30px -18px var(--c1)}
+.g .gi{width:42px;height:42px;border-radius:13px}.g .gi svg{width:28px;height:28px}
+.g h3{font:800 16px/1.25 Cairo,sans-serif;text-shadow:none}
+.g p{font-size:11.5px;opacity:.9;text-shadow:none}
+.g p.live{font-weight:800;opacity:1}
+/* floating bottom nav (home) */
+#nav{position:fixed;left:12px;right:12px;bottom:calc(var(--bot) + 12px);z-index:45;height:64px;border-radius:22px;background:var(--surf,var(--bg2));border:1px solid var(--line);display:none;justify-content:space-around;align-items:center;box-shadow:0 18px 40px -16px rgba(0,0,0,.7)}
+body[data-scr=home] #nav{display:flex}
+#nav button{width:56px;height:48px;border-radius:14px;display:grid;place-items:center;color:var(--mute)}
+#nav button svg{width:22px;height:22px}
+#nav button.on{background:var(--b1);color:#fff}
+body[data-scr=home] #rx .rt{display:none}
+body[data-scr=home] #rx{bottom:calc(var(--bot) + 86px);inset-inline-start:auto;left:50%;transform:translateX(-50%)}
+body[data-scr=home] #home{padding-bottom:calc(var(--bot) + 100px)}

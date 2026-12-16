@@ -8,7 +8,7 @@ const games=[];             // registered modules, in menu order
 let room=null,active=null;  // active = {def, ctx, cleanups}
 const contentCache={};
 /* hooks filled in by admin.js: extra content from the dashboard, hidden games, home extras */
-const hooks={content:async(name,c)=>c,hidden:()=>false,home:()=>{},room:()=>{},opened:()=>{}};
+const hooks={stat:()=>'',content:async(name,c)=>c,hidden:()=>false,home:()=>{},room:()=>{},opened:()=>{}};
 const templates={};
 
 /* ---------------- registry ---------------- */
@@ -137,7 +137,7 @@ function renderCouple(){if(!room)return;const n=room.names();
 }
 function renderHome(){
  const cur=room&&room.get('app').game;
- $('#games').innerHTML=games.filter(g=>!hooks.hidden(g.id)).map((g,i)=>`<button class="g rise ${cur===g.id?'live':''}" style="--i:${i};--c1:${g.colors?.[0]||'#ff4d6d'};--c2:${g.colors?.[1]||'#b5174a'}" data-g="${g.id}">${g.isNew?'<span class="badge">جديد</span>':''}<div class="gi">${g.icon||heart('#fff')}</div><h3>${esc(g.title)}</h3><p>${esc(g.desc||'')}</p></button>`).join('');
+ $('#games').innerHTML=games.filter(g=>!hooks.hidden(g.id)).map((g,i)=>`<button class="g rise ${cur===g.id?'live':''}" style="--i:${i};--c1:${g.colors?.[0]||'#ff4d6d'};--c2:${g.colors?.[1]||'#b5174a'}" data-g="${g.id}">${g.isNew?'<span class="badge">جديد</span>':''}<div class="gi">${g.icon||heart('#fff')}</div><h3>${esc(g.title)}</h3>${(()=>{const st=hooks.stat(g.id);return st?`<p class="live">${esc(st)}</p>`:`<p>${esc(g.desc||'')}</p>`})()}</button>`).join('');
  renderCouple();
  try{hooks.home()}catch(e){console.error(e)}
  $('#sndBtn').textContent=LS.get('sound',true)?'الصوت: شغال':'الصوت: مقفول';
@@ -185,6 +185,8 @@ function boot(){
  document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){sfx.tap();go(g.dataset.go)}});
  $('#games').onclick=e=>{const b=e.target.closest('[data-g]');if(!b||!room)return;sfx.pop();zoomFrom(b);room.set('app',{game:b.dataset.g})};
  $('#pback').onclick=()=>{sfx.tap();if(solo)return soloExit();room&&room.set('app',{game:null})};
+ $('#nav').onclick=e=>{const b=e.target.closest('[data-nv]');if(!b)return;const v=b.dataset.nv;sfx.tap();
+  if(v==='rx'){$('#rx').classList.toggle('open');return}if(v==='story'){window.Us&&Us.openTile?Us.openTile('story'):go('story');return}if(v==='settings'){$('#setBtn').click();return}go('home')};
  $('#pTalk').onclick=()=>{if(!room)return;sfx.pop();room.set('app',{game:'talk'})};
  $('#pSolo').onclick=()=>{sfx.tap();soloPick()};
  $('#sndBtn').onclick=()=>{LS.set('sound',!LS.get('sound',true));renderHome();sfx.tap()};

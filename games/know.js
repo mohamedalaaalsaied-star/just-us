@@ -56,6 +56,14 @@ Game.register({
 .kn-fc.good .bk{box-shadow:0 0 0 3px #7dffb0,0 0 34px -4px #7dffb0}
 .kn-fc.bad.open .bk{animation:shake .5s 1.5s}
 .kn-vd{position:relative;text-align:center;margin:18px 0 4px}
+.kn-rv{position:relative;padding:6px 4px 18px}
+.kn-fc{transition:transform .6s var(--spring,var(--ease)) .9s}
+.kn-fc.open:first-child{transform:rotate(6deg)}.kn-fc.open:last-child{transform:rotate(-6deg) translateY(10px)}
+.kn-ck{position:absolute;left:50%;bottom:-6px;width:60px;height:60px;margin-left:-30px;border-radius:50%;background:var(--bg);border:3px solid var(--gold);display:grid;place-items:center;z-index:2;animation:pop .5s var(--ease) both;animation-delay:var(--d,1.4s)}
+.kn-ck svg{width:28px}
+.kn-ck.no{border-color:var(--rose2)}
+.kn-stamp.ok{border:0;font-size:50px;transform:none;color:#fff;padding:0}
+.kn-pt.ok{display:table;margin:10px auto 0;padding:7px 16px;border-radius:999px;background:var(--gold);color:#1b0a14}
 .kn-stamp{display:inline-block;font:34px Lalezar,sans-serif;padding:6px 22px;border-radius:16px;border:3px solid currentColor;transform:rotate(-5deg)}
 .kn-stamp.an{animation:kn-stamp .6s var(--ease) both;animation-delay:var(--d,0s)}
 @keyframes kn-stamp{0%{opacity:0;transform:scale(2.6) rotate(-14deg)}65%{opacity:1;transform:scale(.92) rotate(-4deg)}100%{transform:scale(1) rotate(-5deg)}}
@@ -205,13 +213,13 @@ Game.register({
    const anim=flipped!==s.i,dl=anim?1.55:0.1;
    const card=(seat,label,v,cls)=>`<div class="kn-fc ${anim?'':'open'} ${cls}" style="--pc:${col(seat)}"><div class="in"><div class="f fr">؟</div><div class="f bk"><small>${label}</small><b>${valText(q,v,sub)}</b></div></div></div>`;
    const gc=ok===true?'good':ok===false?'bad':'';
-   let h=`<div class="kn-rv">${card(sub,'إجابة '+nm(sub),s.ans,'')}${card(gu,'تخمين '+nm(gu),s.gs,gc)}</div>`;
+   let h=`<div class="kn-rv">${card(sub,'إجابة '+nm(sub),s.ans,'')}${card(gu,'تخمين '+nm(gu),s.gs,gc)}${ok===null?'':`<span class="kn-ck ${ok?'':'no'}" style="--d:${anim?1.4:0}s">${ok?'<svg viewBox="0 0 24 24" fill="none" stroke="#ffc857" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17l9-10"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="#ff8fa3" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</span>`}</div>`;
    if(ok===null){
     h+=me===sub?`<div class="kn-late" style="--d:${dl}s"><p class="center" style="font-weight:800;margin:16px 0 0">${ctx.g('{إنت|إنتي} الحَكَم',me)}: ${nm(gu)} ${ctx.g('{عرف|عرفت}',gu)}؟</p><div class="kn-jd"><button class="btn" data-j="1">صح، ${ctx.g('{عرفني|عرفتني}',gu)}</button><button class="btn ghost" data-j="0">لأ، غلط</button></div></div>`
                 :`<div class="kn-wait kn-late" style="--d:${dl}s"><span>${nm(sub)} ${ctx.g('{بيحكم|بتحكم}',sub)} على تخمينك</span><span class="kn-dots"><i></i><i></i><i></i></span></div>`;
    }else{
     const done=cheered===s.i,vd=done?0:(anim?1.55:0.15);
-    h+=`<div class="kn-vd"><span class="kn-stamp ${done?'':'an'} ${ok?'ok':'no'}" style="--d:${vd}s">${ok?ctx.g('{عرف|عرفت}!',gu):'غلط!'}</span><span class="kn-pt ${done?'':'kn-late'}" style="--d:${vd+.3}s">${ok?`+١ لـ ${nm(gu)}`:ctx.g(`${nm(gu)} {محتاج يركّز|محتاجة تركّز} أكتر`,gu)}</span></div>
+    h+=`<div class="kn-vd"><span class="kn-stamp ${done?'':'an'} ${ok?'ok':'no'}" style="--d:${vd}s">${ok?'صح!':'غلط!'}</span><span class="kn-pt ${ok?'ok':''} ${done?'':'kn-late'}" style="--d:${vd+.3}s">${ok?`+١ لـ ${nm(gu)}`:ctx.g(`${nm(gu)} {محتاج يركّز|محتاجة تركّز} أكتر`,gu)}</span></div>
      <button class="btn wide ${done?'':'kn-late'}" style="--d:${vd+.6}s;margin-top:14px" id="kn-next">${s.i+1<s.total?'الجولة اللي بعدها':'النتيجة'}</button>`;
    }
    return h}

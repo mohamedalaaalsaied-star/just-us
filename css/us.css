@@ -116,3 +116,13 @@
 .us-sl{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px;font-weight:700;font-size:15px;min-height:44px}
 .us-sl input{padding:0;border:0;background:none;accent-color:var(--rose);height:30px}
 #settings .card.stack:not(.center){text-align:start}
+
+/* direction A: rose daily card with a streak pill */
+.us-dq{background:var(--b1)!important;border:0!important;color:#fff;box-shadow:0 18px 40px -18px var(--b1)}
+.us-dq::before{display:none}
+.us-dq .us-dl{display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:700}
+.us-sk{background:var(--bg);color:var(--gold);border-radius:999px;padding:3px 10px;font-weight:800;font-size:12.5px}
+.us-dq .us-dt{color:#fff}
+.us-dq .us-ch{background:rgba(0,0,0,.18);border-color:transparent;color:#fff}
+.us-dq .us-go{background:#fff;color:#c2163e;padding:6px 14px;border-radius:12px;font-weight:800}
+.us-dq .us-ch.ok{background:var(--pc);color:#2a0d1a}
