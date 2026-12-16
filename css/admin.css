@@ -168,3 +168,4 @@
 .steps{margin:0 0 10px;padding-inline-start:20px;line-height:2}
 .story{margin-bottom:18px}
 .story p{margin:6px 0 0;font-size:17px;line-height:1.8}
+.row.nw input[maxlength="4"]{flex:none;width:64px}

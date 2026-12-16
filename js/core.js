@@ -54,7 +54,7 @@ function setZoom(z){LS.set('zoom',z);document.documentElement.style.setProperty(
 setTheme(LS.get('theme','rose'));setZoom(LS.get('zoom',1));
 
 /* screens */
-function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));const el=$('#'+id);if(el)el.scrollTop=0}
+function go(id){const sh=document.getElementById('sheet');if(sh&&id!=='play')sh.classList.remove('on');document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));const el=$('#'+id);if(el)el.scrollTop=0}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
 /* modal(html, [{t:'label', c:'gold|ghost', f:fn, keep:true}]) */
 function modal(html,btns=[{t:'تمام'}]){const m=$('#modal');m.querySelector('.mcn').innerHTML=html;const b=m.querySelector('.mb');b.innerHTML='';btns.forEach(x=>{const e=document.createElement('button');e.className='btn '+(x.c||'');e.textContent=x.t;e.onclick=()=>{sfx.tap();if(x.keep){x.f&&x.f();return}closeModal();x.f&&x.f()};b.appendChild(e)});m.classList.add('on')}
