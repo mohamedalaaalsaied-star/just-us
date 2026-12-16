@@ -9,6 +9,8 @@
      s/<scope>/<key>   shared state, retained, per-key last-writer-wins {v, by, val}
      e                 events, not retained {id, by, scope, type, data}
      a/<id>            shared images, retained {d: dataURL}
+   Scopes that start with "p." (daily answers, moods, letters, story log...) are durable:
+   every phone keeps a local copy and puts back anything a broker forgot when it reconnects.
    Exposes window.Net. */
 (function(){
 const NS='lobtna1';
@@ -113,6 +115,9 @@ async function open({code,name,create,sex,seat:fixed,key,raw}){
  const assets={},assetW={};
  const seen=new Set();let clock=0,connected=false,myPres={name,sex,on:true,at:'home'};
  const newer=(a,b)=>!b||a.v>b.v||(a.v===b.v&&a.by>b.by);
+ /* durable scopes ("p.*"): local copy on this phone, republished after a broker wipe */
+ const DK='dur.'+code,durable=sc=>sc.slice(0,2)==='p.';let dtimer=null;
+ const saveDur=()=>{dtimer=null;const o={};for(const sc in state)if(durable(sc))o[sc]=state[sc];UI.LS.set(DK,o)};
 
  const pending={};let ptimer=null;
  function notify(scope,keys,mine){const w=watchers[scope];if(!w)return;const snap=get(scope);w.forEach(f=>{try{f(snap,keys,mine)}catch(e){console.error(e)}})}
@@ -122,6 +127,7 @@ async function open({code,name,create,sex,seat:fixed,key,raw}){
   if(rec.v>clock)clock=rec.v;
   if(!newer(rec,s[key]))return false;
   s[key]=rec;
+  if(durable(scope)&&!dtimer)dtimer=setTimeout(saveDur,400);
   if(!quiet){const p=pending[scope]||(pending[scope]={keys:[],mine:rec.by===seat});p.keys.push(key);if(!ptimer)ptimer=setTimeout(flush,40)}
   return true}
  function get(scope){const s=state[scope]||{},o={};for(const k in s)if(s[k].val!==null&&s[k].val!==undefined)o[k]=s[k].val;return o}
@@ -146,6 +152,9 @@ async function open({code,name,create,sex,seat:fixed,key,raw}){
  }
  if(fixed==null&&!create&&!pres[0]&&!pres[1]){T.close();throw new Error('no_room')}
  UI.LS.set('seat.'+code,seat);
+ /* put back durable records the brokers no longer have (or have older) */
+ const heal=()=>{const c=UI.LS.get(DK,{});for(const sc in c)for(const k in c[sc]){const r=c[sc][k];if(r&&typeof r.v==='number'&&apply(sc,k,r,true))T.pub(`s/${sc}/${k}`,r,true)}};
+ heal();
  const pub=()=>T.pub('p/'+seat,{...myPres,on:true,t:Date.now()},true);
  pub();
  /* the will was registered on seat chosen before settling; re-register cheaply by publishing presence regularly */
@@ -179,5 +188,33 @@ async function open({code,name,create,sex,seat:fixed,key,raw}){
  };
  return room}
 
-window.Net={open,newCode,cleanCode,bus,uid};
+/* one phone, two players: a room that lives only in this tab. Game scopes (app, g.*) stay here;
+   durable scopes (p.*: hearts, story log, bucket list...) and images go to the couple's real room.
+   The seat is whoever holds the phone now; the shell switches it with setSeat(). */
+function solo(main,seat0,names,sexes){
+ let seat=seat0||0,clock=0;const state={},watchers={},evh={};
+ const local=sc=>sc.slice(0,2)!=='p.';
+ const get=sc=>{if(!local(sc))return main.get(sc);const s=state[sc]||{},o={};for(const k in s)if(s[k]!==null&&s[k]!==undefined)o[k]=JSON.parse(JSON.stringify(s[k]));return o};
+ const room={
+  code:main.code,mode:'solo',solo:true,
+  get seat(){return seat},get other(){return 1-seat},setSeat(i){seat=i?1:0},
+  names:()=>[0,1].map(i=>(names&&names[i])||main.names()[i]||''),
+  online:()=>true,
+  presence:i=>({name:room.names()[i],sex:(sexes&&sexes[i])||(i?'f':'m'),on:true,at:'solo'}),
+  connected:()=>true,setPresence(){},
+  onPresence:()=>()=>{},onStatus:()=>()=>{},
+  get,
+  set(sc,patch){if(!local(sc))return main.set(sc,patch);const s=state[sc]||(state[sc]={}),keys=[];++clock;
+   for(const k in patch){s[k]=patch[k]===undefined?null:JSON.parse(JSON.stringify(patch[k]));keys.push(k)}
+   const w=watchers[sc];if(w&&keys.length){const snap=get(sc);w.forEach(f=>{try{f(snap,keys,true)}catch(e){console.error(e)}})}},
+  reset(sc,obj={}){const cur=get(sc),p={};for(const k in cur)p[k]=null;Object.assign(p,obj);room.set(sc,p)},
+  watch(sc,f){if(!local(sc))return main.watch(sc,f);(watchers[sc]||(watchers[sc]=new Set())).add(f);return()=>watchers[sc].delete(f)},
+  emit(sc,type,data){const f=evh[sc+'|'+type];if(f)f.forEach(fn=>{try{fn(data,{from:seat,mine:true})}catch(e){console.error(e)}})},
+  on(sc,type,f){const k=sc+'|'+type;(evh[k]||(evh[k]=new Set())).add(f);return()=>evh[k].delete(f)},
+  putAsset:d=>main.putAsset(d),getAsset:(id,t)=>main.getAsset(id,t),
+  leave(){}
+ };
+ return room}
+
+window.Net={open,newCode,cleanCode,bus,uid,solo};
 })();

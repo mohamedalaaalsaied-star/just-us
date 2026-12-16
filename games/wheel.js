@@ -21,7 +21,7 @@ const R=170,P=a=>[Math.sin(a*Math.PI/180),-Math.cos(a*Math.PI/180)];
 let stop=null;
 
 Game.register({
- id:'wheel',order:2,title:'عجلة الحظ',desc:'لفّوا العجلة: جريء، تحدي مضحك، رومانسي، أو تحدياتكم',
+ id:'wheel',soloTurn:'turn',order:2,title:'عجلة الحظ',desc:'لفّوا العجلة: جريء، تحدي مضحك، رومانسي، أو تحدياتكم',
  colors:['#f59e0b','#d9480f'],content:'wheel',
  icon:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><circle cx="24" cy="26" r="17"/><path d="M24 9v34M7 26h34M12 14l24 24M36 14L12 38" stroke-width="2"/><circle cx="24" cy="26" r="4" fill="#fff"/><path d="M20 3h8l-4 6z" fill="#fff"/></svg>',
  css:`
@@ -141,8 +141,10 @@ Game.register({
    animN=null;setRot(sp.rot);W.classList.remove('wh-spin');
    const s=ctx.state;
    if(s.spin&&s.spin.n===sp.n&&pendingOf(s)){
-    W.classList.add('wh-won');const h=segEls()[sp.seg];if(h){h.classList.remove('on');void h.getBoundingClientRect();h.classList.add('on')}
-    if(celebrated!==sp.n){celebrated=sp.n;sfx.win();const r=W.getBoundingClientRect();confetti(130,(r.left+r.width/2)/innerWidth,(r.top+r.height*.25)/innerHeight);try{navigator.vibrate&&navigator.vibrate([30,40,60])}catch(e){}}
+    /* hit-stop: the wheel rests for a beat, then the winning slice lights up */
+    const glow=()=>{W.classList.add('wh-won');const h=segEls()[sp.seg];if(h){h.classList.remove('on');void h.getBoundingClientRect();h.classList.add('on')}
+     if(celebrated!==sp.n){celebrated=sp.n;sfx.win();const r=W.getBoundingClientRect();confetti(130,(r.left+r.width/2)/innerWidth,(r.top+r.height*.25)/innerHeight);ctx.ui.burst({x:r.left+r.width/2,y:r.top+r.height*.3},14)}};
+    if(celebrated!==sp.n){ctx.ui.tone(220,.08,'sine',.08);setTimeout(()=>{if(ctx.el.isConnected){glow();render(ctx.state)}},420)}else glow();
    }
    render(s);
   }
@@ -169,6 +171,7 @@ Game.register({
   function resolve(ok){
    const s=ctx.state,sp=s.spin;if(!sp||!pendingOf(s)||animN!=null)return;
    const p={resolved:sp.n,turn:1-sp.by};if(ok)p['done'+sp.by]=(s['done'+sp.by]||0)+1;
+   if(ok)ctx.done({id:'wheel.'+sp.n+'.'+sp.at,quiet:true,h:3});
    sfx.tap();ctx.set(p);
   }
 

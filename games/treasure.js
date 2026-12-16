@@ -1,5 +1,5 @@
 /* games/treasure.js — "رحلة الكنز" online.
-   One player (the maker, default: the male seat) prepares riddles about the relationship on his phone,
+   Either player (the maker, whoever taps «أنا هجهّز») prepares riddles about the relationship for the other,
    the other (the solver) solves them one by one on hers while he watches live, then opens the treasure chest.
    Answers never travel in plain text: only a hash of the normalized answer goes into the shared state.
    Shared state keys (scope g.treasure):
@@ -138,8 +138,14 @@ Game.register({
   const G=(str,s)=>ctx.g(str,solverSeat(s||ctx.state));   // text addressed to / about the solver
 
   /* ---------- the maker's draft (this phone only, survives new rooms) ---------- */
-  const DK='treasure.draft',AK='treasure.sent';
+  const DK='treasure.draft.'+me,AK='treasure.sent';
+  const A=t=>ctx.g(String(t||''),me);   // v2 content: {male|female} = the author's gender
+  const SUG=(C.stage_suggestions||[]).filter(x=>x.id!=='custom');
+  const fromSug=x=>({sid:x.id,title:A(x.title),todo:A(x.ask_author||''),riddle:A(x.riddle||''),rph:'',answer:'',aph:A(x.ask_author||''),accept:'',hint:'',hph:'',success:A(x.success)||'صح ❤️',image:null});
   function fromContent(){
+   if(C.version>=2){const E=C.editor||{},I=C.intro_default||{},F=C.final_default||{},n=Math.max(3,Math.min(E.max_stages||8,E.min_stages||3));
+    return{intro:{title:A(I.title)||'رحلة الكنز 🗝️',text:A(I.text)},stages:SUG.slice(0,n).map(fromSug),
+     final:{type:'invite',title:A(F.title)||'الكنز ❤️',message:'',mph:'اكتب من قلبك',photo:null,photoData:null,invite:{what:'',where:'',when:'',button:A(F.invite_button)||'موافقة 😍'},signature:ctx.name(me)}}}
    const st=(C.stages&&C.stages.length?C.stages:[{title:'البداية',riddle:'',answer:'',accept:[],hint:'',success:'صح ❤️'}]);
    const f=C.final||{},iv=f.invite||{};
    return{
@@ -148,7 +154,7 @@ Game.register({
     final:{type:['message','photo','invite'].includes(f.type)?f.type:'invite',title:clean(f.title)||'الكنز ❤️',message:clean(f.message),mph:hintOf(f.message),photo:isPH(f.photo)?null:(f.photo||null),photoData:null,
      invite:{what:clean(iv.what),where:clean(iv.where),when:clean(iv.when),button:clean(iv.button)||'موافقة 😍'},signature:clean(f.signature)||ctx.name(me)}
    }}
-  let draft=LS.get(DK,null)||fromContent();
+  let draft=LS.get(DK,null)||LS.get('treasure.draft',null)||fromContent();
   const saveDraft=()=>{try{LS.set(DK,draft)}catch(e){draft.final.photoData=null;try{LS.set(DK,draft)}catch(_){}toast('الصورة كبيرة، اختار غيرها')}};
   const stageOk=s=>!!(s.riddle.trim()&&key(s.answer));
 
@@ -201,6 +207,7 @@ Game.register({
 
   /* ---------- render ---------- */
   function render(s){
+   if(s.maker==null&&!s.hunt){if(view!=='pick'){view='pick';renderPick()}return}
    const ph=s.phase||'setup',mk=iAmMaker(s);
    if(ph==='setup'){if(mk){if(view!=='setup'){view='setup';renderSetup(s)}}else{view='wait';renderWait(s)}return}
    const h=s.hunt;if(!h){ctx.el.innerHTML='';return}
@@ -208,6 +215,13 @@ Game.register({
    if(ph==='play'){view='play';return mk?renderWatch(s,h):renderSolve(s,h)}
    if(ph==='final'){if(view!=='final'){view='final';renderFinal(s,h,mk)}else updateFinal(s,h,mk)}
   }
+
+  /* ----- who prepares? each one builds a hunt for the other ----- */
+  function renderPick(){
+   ctx.el.innerHTML=`<div class="tr-wait pop">${CHEST('cst')}<h3>مين ${ctx.g('{هيجهّز|هتجهّز}',me)} رحلة للتاني؟</h3>
+    <p class="mute" style="margin:0 0 16px">كل واحد يقدر يعمل رحلة ألغاز للتاني بنفسه. اللي يجهّز يكتب الألغاز وإجاباتها، والتاني يحلها. ولما تخلص، التاني يجهّز رحلته.</p>
+    <button class="btn gold wide" id="trme">أنا ${ctx.g('{هجهّز|هجهّز}',me)} رحلة لـ${esc(ctx.name(ot))} ✨</button></div>`;
+   $('#trme').onclick=()=>{sfx.pop();view='';ctx.set({maker:me,phase:'setup'})}}
 
   /* ----- solver waits while the maker prepares ----- */
   function renderWait(s){const m=makerSeat(s),on=ctx.online(m);
@@ -219,22 +233,21 @@ Game.register({
 
   /* ----- maker: setup editor ----- */
   function renderSetup(s){
-   const d=draft,f=d.final;
+   const d=draft,f=d.final,sv=solverSeat(s);
    const stageHTML=(st,k)=>`<details data-k="${k}" ${k===0&&!stageOk(st)?'open':''}><summary><span class="n">${k+1}</span><span class="tl">${esc(st.title||'لغز '+(k+1))}</span><span class="s ${stageOk(st)?'ok':'no'}">${stageOk(st)?'جاهز':'ناقص'}</span></summary><div class="bd">
      ${st.todo?`<div class="todo">${esc(st.todo)}</div>`:''}
      <label>اسم المرحلة</label><input data-f="title" value="${esc(st.title)}" placeholder="مثلاً: البداية">
-     <label>اللغز (هي هتشوفه)</label><textarea data-f="riddle" placeholder="${esc(st.rph||'اكتب السؤال أو اللغز')}">${esc(st.riddle)}</textarea>
-     <label>الإجابة (سر، مش بتتبعت لموبايلها)</label><input data-f="answer" value="${esc(st.answer)}" placeholder="${esc(st.aph||'الإجابة')}">
+     <label>اللغز (${esc(ctx.name(sv))} ${G('{هيشوفه|هتشوفه}',s)})</label><textarea data-f="riddle" placeholder="${esc(st.rph||'اكتب السؤال أو اللغز')}">${esc(st.riddle)}</textarea>
+     <label>الإجابة (سر، مش بتتبعت لموبايل ${esc(ctx.name(sv))})</label><input data-f="answer" value="${esc(st.answer)}" placeholder="${esc(st.aph||'الإجابة')}">
      <label>إجابات تانية مقبولة (افصل بينهم بفاصلة)</label><input data-f="accept" value="${esc(st.accept)}" placeholder="اختياري">
      <label>تلميح (يظهر لوحده بعد غلطتين)</label><input data-f="hint" value="${esc(st.hint)}" placeholder="${esc(st.hph||'اختياري')}">
      <label>رسالة لما تحلّه</label><input data-f="success" value="${esc(st.success)}">
      ${d.stages.length>1?`<button class="del" data-del="${k}">احذف اللغز ده</button>`:''}</div></details>`;
-   const sv=solverSeat(s);
    ctx.el.innerHTML=`<div class="tr-set">
     <div class="card pop"><h4>جهّز الرحلة 🗝️</h4><p class="mute" style="margin:0;font-size:14px">اكتب ألغاز عن قصتكم. ${esc(ctx.name(sv))} مش ${G('هيشوف',s)} أي حاجة غير لما تدوس "ابعت"، والإجابات بتفضل سر على موبايلك. اللي بتكتبه بيتحفظ لوحده.</p>
      <label>العنوان</label><input data-i="title" value="${esc(d.intro.title)}"><label>كلمة البداية</label><textarea data-i="text">${esc(d.intro.text)}</textarea></div>
     <div id="trst">${d.stages.map(stageHTML).join('')}</div>
-    ${d.stages.length<10?'<button class="btn ghost sm wide" id="tradd" style="margin-bottom:12px">+ لغز جديد</button>':''}
+    ${d.stages.length<10?`<div class="row" style="margin-bottom:12px">${SUG.length?'<button class="btn ghost sm" id="trsug" style="flex:1">💡 لغز من الاقتراحات</button>':''}<button class="btn ghost sm" id="tradd" style="flex:1">+ لغز من عندك</button></div>`:''}
     <div class="card"><h4>الكنز</h4>
      <div class="seg" id="trtp" style="grid-template-columns:1fr 1fr 1fr">${[['message','رسالة'],['photo','صورة'],['invite','دعوة خروجة']].map(([v,t])=>`<button data-t="${v}" class="${f.type===v?'on':''}">${t}</button>`).join('')}</div>
      <label>عنوان</label><input data-x="title" value="${esc(f.title)}">
@@ -244,7 +257,7 @@ Game.register({
      <label>التوقيع</label><input data-x="signature" value="${esc(f.signature)}"></div>
     <div class="tr-send"><button class="btn gold wide" id="trgo">ابعت الرحلة ✨</button></div>
     <button class="tr-swap" id="trsw">لا، أنا اللي هحل</button>
-    <button class="tr-swap" id="trrs">رجّع الألغاز الأصلية</button></div>`;
+    <button class="tr-swap" id="trrs">رجّع الاقتراحات</button></div>`;
    const el=ctx.el,stEl=el.querySelector('#trst');
    const status=k=>{const sm=el.querySelector(`details[data-k="${k}"] .s`),ok=stageOk(d.stages[k]);if(sm){sm.className='s '+(ok?'ok':'no');sm.textContent=ok?'جاهز':'ناقص'}};
    stEl.addEventListener('input',e=>{const t=e.target,dt=t.closest('details');if(!dt||!t.dataset.f)return;const k=+dt.dataset.k;d.stages[k][t.dataset.f]=t.value;t.classList.remove('bad');if(t.dataset.f==='title')dt.querySelector('.tl').textContent=t.value||'لغز '+(k+1);status(k);saveDraft()});
@@ -254,10 +267,13 @@ Game.register({
    el.querySelectorAll('[data-v]').forEach(i=>i.oninput=()=>{f.invite[i.dataset.v]=i.value;i.classList.remove('bad');saveDraft()});
    el.querySelector('#trtp').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;sfx.tap();f.type=b.dataset.t;saveDraft();keepScroll(()=>renderSetup(ctx.state))};
    const add=el.querySelector('#tradd');if(add)add.onclick=()=>{sfx.pop();d.stages.push({title:'لغز '+(d.stages.length+1),todo:'',riddle:'',answer:'',accept:'',hint:'',success:'صح ❤️',image:null});saveDraft();keepScroll(()=>renderSetup(ctx.state));const l=el.querySelectorAll('#trst details'),last=l[l.length-1];last.open=true;last.scrollIntoView({behavior:'smooth',block:'center'})};
+   const sg=el.querySelector('#trsug');if(sg)sg.onclick=()=>{const used=new Set(d.stages.map(x=>x.sid)),L=SUG.filter(x=>!used.has(x.id));if(!L.length)return toast('استخدمت كل الاقتراحات');
+    modal(`<h3 class="mt">اختار لغز</h3><div class="stack">${L.map(x=>`<button class="opt" data-sg="${esc(x.id)}"><b>${esc(A(x.title))}</b><small class="mute" style="margin-inline-start:auto">${esc(A(x.ask_author||''))}</small></button>`).join('')}</div>`,[{t:'إلغاء',c:'ghost'}]);
+    document.querySelectorAll('#modal [data-sg]').forEach(b=>b.onclick=()=>{const x=SUG.find(y=>y.id===b.dataset.sg);ctx.ui.closeModal();sfx.pop();d.stages.push(fromSug(x));saveDraft();keepScroll(()=>renderSetup(ctx.state));const l=el.querySelectorAll('#trst details'),last=l[l.length-1];if(last){last.open=true;last.scrollIntoView({behavior:'smooth',block:'center'})}})};
    const fi=el.querySelector('#trfile');if(fi)fi.onchange=async()=>{const file=fi.files[0];if(!file)return;try{f.photoData=await shrink(file,640);saveDraft();sfx.good();keepScroll(()=>renderSetup(ctx.state))}catch(e){toast('مش قادر أفتح الصورة دي')}};
    const px=el.querySelector('#trphx');if(px)px.onclick=()=>{f.photoData=null;saveDraft();keepScroll(()=>renderSetup(ctx.state))};
    el.querySelector('#trsw').onclick=()=>{sfx.tap();view='';ctx.set({maker:ot})};
-   el.querySelector('#trrs').onclick=()=>modal('<h3 class="center" style="font-size:24px">ترجّع الألغاز الأصلية؟</h3><p class="center mute">اللي كتبته هيتمسح.</p>',[{t:'رجّعها',f:()=>{draft=fromContent();saveDraft();renderSetup(ctx.state)}},{t:'لا',c:'ghost'}]);
+   el.querySelector('#trrs').onclick=()=>modal('<h3 class="center" style="font-size:24px">ترجّع الاقتراحات؟</h3><p class="center mute">اللي كتبته هيتمسح.</p>',[{t:'رجّعها',f:()=>{draft=fromContent();saveDraft();renderSetup(ctx.state)}},{t:'لا',c:'ghost'}]);
    el.querySelector('#trgo').onclick=send;
   }
   function keepScroll(fn){const sc=ctx.el.closest('.screen'),y=sc?sc.scrollTop:0,open=[...ctx.el.querySelectorAll('details')].map(x=>x.open);fn();ctx.el.querySelectorAll('details').forEach((x,k)=>{if(open[k])x.open=true});if(sc)sc.scrollTop=y}
@@ -316,7 +332,7 @@ Game.register({
    inp.oninput=()=>{const t=Date.now();if(t-tyT>1200){tyT=t;ctx.emit('ty',1)}};
    $('#trf').onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v)return;const c=ctx.state;if((c.i||0)!==i||(c.done||0)>i)return;
     if(st.h.includes(hash(key(v)))){inp.blur();ctx.set({done:i+1,lastOk:v.slice(0,40)})}
-    else{sfx.bad();inp.value='';ctx.set({wrong:(c.wrong||0)+1,tries:(c.tries||[]).concat(v.slice(0,40)).slice(-12)})}};
+    else{sfx.bad();inp.value='';const f=$('#trf');if(f){f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}ctx.set({wrong:(c.wrong||0)+1,tries:(c.tries||[]).concat(v.slice(0,40)).slice(-12)})}};
   }
 
   /* ----- maker: live watch ----- */
@@ -350,6 +366,7 @@ Game.register({
   }
   function updateFinal(s,h,mk){
    const ch=$('#trch');if(!ch){view='';return render(s)}
+   if(s.opened)ctx.done({id:'treasure.'+ctx.hash(h),title:'وصلنا للكنز!',note:(h.final&&h.final.title)||'',delay:5000});
    if(s.opened&&!openedAnim){openedAnim=true;ch.classList.remove('shut');sfx.flip();
     setTimeout(()=>{ch.classList.add('open');sfx.win();const r=ch.getBoundingClientRect();burst(30,r.left+r.width/2,r.top+r.height*.45,'coin');confetti(140)},250);
     $('#trft').textContent=h.final.title;$('#trfs').textContent='';setTimeout(()=>showFin(h,mk,true),1300);return}
@@ -359,8 +376,9 @@ Game.register({
    const f=h.final,iv=f.invite,box=$('#trfin');if(!box||box.innerHTML)return;
    box.innerHTML=`<div class="card tr-fin pop"><div id="trimg"></div><div class="tr-letter" id="trlt"></div><div class="tr-sig" id="trsg" style="opacity:0;transition:opacity .8s">${f.signature?'— '+esc(f.signature):''}</div>
     ${iv?`<div class="tr-inv" id="triv" style="opacity:0;transform:translateY(20px);transition:opacity .7s,transform .7s var(--ease)"><span class="tk">دعوة لـ${esc(ctx.name(solverSeat(ctx.state)))}</span><div class="w">${esc(iv.what)}</div>${iv.where?`<div class="r">${ICO.pin}${esc(iv.where)}</div>`:''}${iv.when?`<div class="r">${ICO.clock}${esc(iv.when)}</div>`:''}<div class="bt" id="trbt"></div></div>`:''}</div>
-    <div class="row" style="justify-content:center;margin-top:14px">${mk?'<button class="btn ghost sm" id="trnew">رحلة جديدة</button>':''}<button class="btn ghost sm" id="trmn">القائمة</button></div>`;
+    <div class="row" style="justify-content:center;margin-top:14px">${mk?'<button class="btn ghost sm" id="trnew">رحلة جديدة</button>':`<button class="btn sm" id="trmine">دورك! ${ctx.g('{جهّز|جهّزي}',me)} رحلة لـ${esc(ctx.name(ot))}</button>`}<button class="btn ghost sm" id="trmn">القائمة</button></div>`;
    $('#trmn').onclick=()=>ctx.exit();
+   const mi=$('#trmine');if(mi)mi.onclick=()=>{sfx.pop();view='';openedAnim=yesShown=false;shownOk=-1;lastDone=lastPin=null;ctx.reset({maker:me,phase:'setup'})};
    const nw=$('#trnew');if(nw)nw.onclick=()=>modal('<h3 class="center" style="font-size:24px">تجهّز رحلة جديدة؟</h3><p class="center mute">ألغازك القديمة هتفضل محفوظة تعدّل عليها.</p>',[{t:'يلا',f:()=>{view='';openedAnim=yesShown=false;shownOk=-1;lastDone=lastPin=null;ctx.reset({maker:me,phase:'setup'})}},{t:'لا',c:'ghost'}]);
    const lt=$('#trlt'),txt=f.message||'';
    const tail=()=>{const sg=$('#trsg');if(sg)sg.style.opacity=1;const v=$('#triv');if(v){v.style.opacity=1;v.style.transform='none'}updReply(ctx.state,h,mk)};

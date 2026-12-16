@@ -25,6 +25,7 @@ Game.register({
 .kn-meta{display:flex;justify-content:center;gap:8px;margin-bottom:10px;position:relative}
 .kn-role{position:relative;display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;padding:5px 14px;border-radius:999px;margin-bottom:10px;color:#2a0d1a}
 .kn-role svg{width:16px}
+.kn-ring{position:absolute;top:10px;inset-inline-end:10px;width:34px;height:34px;transform:rotate(-90deg)}.kn-ring circle{fill:none;stroke:rgba(255,255,255,.12);stroke-width:4}.kn-ring .f{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset .25s linear,stroke .3s}.kn-ring.late .f{stroke:var(--rose)}
 .kn-q{position:relative;font:26px/1.3 Lalezar,sans-serif;margin:0}
 .kn-q b{font-weight:400}
 .kn-body{margin-top:16px;min-height:150px}
@@ -55,6 +56,14 @@ Game.register({
 .kn-fc.good .bk{box-shadow:0 0 0 3px #7dffb0,0 0 34px -4px #7dffb0}
 .kn-fc.bad.open .bk{animation:shake .5s 1.5s}
 .kn-vd{position:relative;text-align:center;margin:18px 0 4px}
+.kn-rv{position:relative;padding:6px 4px 18px}
+.kn-fc{transition:transform .6s var(--spring,var(--ease)) .9s}
+.kn-fc.open:first-child{transform:rotate(6deg)}.kn-fc.open:last-child{transform:rotate(-6deg) translateY(10px)}
+.kn-ck{position:absolute;left:50%;bottom:-6px;width:60px;height:60px;margin-left:-30px;border-radius:50%;background:var(--bg);border:3px solid var(--gold);display:grid;place-items:center;z-index:2;animation:pop .5s var(--ease) both;animation-delay:var(--d,1.4s)}
+.kn-ck svg{width:28px}
+.kn-ck.no{border-color:var(--rose2)}
+.kn-stamp.ok{border:0;font-size:50px;transform:none;color:#fff;padding:0}
+.kn-pt.ok{display:table;margin:10px auto 0;padding:7px 16px;border-radius:999px;background:var(--gold);color:#1b0a14}
 .kn-stamp{display:inline-block;font:34px Lalezar,sans-serif;padding:6px 22px;border-radius:16px;border:3px solid currentColor;transform:rotate(-5deg)}
 .kn-stamp.an{animation:kn-stamp .6s var(--ease) both;animation-delay:var(--d,0s)}
 @keyframes kn-stamp{0%{opacity:0;transform:scale(2.6) rotate(-14deg)}65%{opacity:1;transform:scale(.92) rotate(-4deg)}100%{transform:scale(1) rotate(-5deg)}}
@@ -99,7 +108,7 @@ Game.register({
   const me=ctx.me,ot=ctx.other,nm=i=>esc(ctx.name(i)),col=i=>ctx.color(i);
   const subj=i=>i%2;
   const has=v=>v!==null&&v!==undefined;
-  let view='',flipped=-1,cheered=-1,endShown=false,bumpSeat=-1;
+  let view='',flipped=-1,cheered=-1,endShown=false,bumpSeat=-1;const gate=ctx.ui.revealGate();let tmr=null;ctx.cleanup(()=>clearInterval(tmr));
 
   const ICO={
    check:'<svg width="14" viewBox="0 0 24 24" fill="none" stroke="#7dffb0" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>',
@@ -141,7 +150,7 @@ Game.register({
    const ph=s.phase||'intro';
    if(ph==='intro'){if(view!=='intro'){view='intro';renderIntro()}return}
    if(ph==='end'){const k='end|'+(s.fz||[]).join(',')+'|'+!!s.fo;if(view!==k){const first=!view.startsWith('end|');view=k;renderEnd(s,first)}return}
-   const q=QB[(s.qs||[])[s.i]]||Q[0],sub=subj(s.i),gu=1-sub,mine=has(me===sub?s.ans:s.gs),both=has(s.ans)&&has(s.gs),ok=isOk(q,s);
+   const q=QB[(s.qs||[])[s.i]]||Q[0],sub=subj(s.i),gu=1-sub,mine=has(me===sub?s.ans:s.gs),both=has(s.ans)&&has(s.gs)&&gate('k'+s.i,()=>{view='';render(ctx.state)}),ok=isOk(q,s);
    const k=['play',s.i,mine,both,ok].join('|');
    if(k!==view){const fresh=!view.startsWith('play|'+s.i+'|');view=k;renderPlay(s,q,sub,gu,mine,both,ok,fresh)}
    else{paintStatus(s,sub);paintScore(s)}
@@ -164,7 +173,7 @@ Game.register({
    const role=iSub?`<span class="kn-role" style="background:${col(me)}">${ICO.lock}${ctx.g('{جاوب|جاوبي} عن نفسك بصراحة',me)}</span>`
                   :`<span class="kn-role" style="background:${col(me)}">${ICO.eye}${ctx.g('{خمّن|خمّني}',me)} ${nm(sub)} ${ctx.g('{هيقول|هتقول}',sub)} إيه</span>`;
    return `<div id="kn-sb"></div><div class="kn-pg"><i style="width:${(s.i/s.total)*100}%"></i></div>
-    <div class="card kn-qc ${fresh?'pop':''}">
+    <div class="card kn-qc ${fresh?'pop':''}"><svg class="kn-ring" viewBox="0 0 40 40" id="kn-ring" hidden><circle cx="20" cy="20" r="17"/><circle class="f" cx="20" cy="20" r="17"/></svg>
      <div class="kn-meta"><span class="chip">جولة ${s.i+1} من ${s.total}</span>${CAT[q.category]?`<span class="chip">${CAT[q.category]}</span>`:''}</div>
      ${role}
      <h3 class="kn-q"><b style="color:${col(sub)}">${iSub?ctx.g('{إنت|إنتي}',me):nm(sub)}</b>: ${esc(ctx.g(q.topic,sub))}؟</h3>
@@ -192,31 +201,36 @@ Game.register({
      box.classList.add('kn-lock');setTimeout(()=>ctx.set({[key]:+b.dataset.o}),280)});
    }
    if(both)wireReveal(s,q,sub,gu,ok);
+   ring(!both&&!mine,s.i);
   }
+  /* a gentle 30 s ring while it's your move: no penalty, the host just nudges you at the end */
+  function ring(on,i){clearInterval(tmr);const r=ctx.el.querySelector('#kn-ring');if(!r)return;r.hidden=!on;if(!on)return;
+   const f=r.querySelector('.f'),C=2*Math.PI*17,T=30000,t0=Date.now();f.style.strokeDasharray=C;
+   tmr=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/T);f.style.strokeDashoffset=C*k;r.classList.toggle('late',k>.75);
+    if(k>=1){clearInterval(tmr);r.hidden=true;ctx.ui.say(ctx.g('يلا يا {بطل|بطلة}، التاني مستني 😄',me))}},250)}
 
   function reveal(s,q,sub,gu,ok){
    const anim=flipped!==s.i,dl=anim?1.55:0.1;
    const card=(seat,label,v,cls)=>`<div class="kn-fc ${anim?'':'open'} ${cls}" style="--pc:${col(seat)}"><div class="in"><div class="f fr">؟</div><div class="f bk"><small>${label}</small><b>${valText(q,v,sub)}</b></div></div></div>`;
    const gc=ok===true?'good':ok===false?'bad':'';
-   let h=`<div class="kn-rv">${card(sub,'إجابة '+nm(sub),s.ans,'')}${card(gu,'تخمين '+nm(gu),s.gs,gc)}</div>`;
+   let h=`<div class="kn-rv">${card(sub,'إجابة '+nm(sub),s.ans,'')}${card(gu,'تخمين '+nm(gu),s.gs,gc)}${ok===null?'':`<span class="kn-ck ${ok?'':'no'}" style="--d:${anim?1.4:0}s">${ok?'<svg viewBox="0 0 24 24" fill="none" stroke="#ffc857" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17l9-10"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="#ff8fa3" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</span>`}</div>`;
    if(ok===null){
     h+=me===sub?`<div class="kn-late" style="--d:${dl}s"><p class="center" style="font-weight:800;margin:16px 0 0">${ctx.g('{إنت|إنتي} الحَكَم',me)}: ${nm(gu)} ${ctx.g('{عرف|عرفت}',gu)}؟</p><div class="kn-jd"><button class="btn" data-j="1">صح، ${ctx.g('{عرفني|عرفتني}',gu)}</button><button class="btn ghost" data-j="0">لأ، غلط</button></div></div>`
                 :`<div class="kn-wait kn-late" style="--d:${dl}s"><span>${nm(sub)} ${ctx.g('{بيحكم|بتحكم}',sub)} على تخمينك</span><span class="kn-dots"><i></i><i></i><i></i></span></div>`;
    }else{
     const done=cheered===s.i,vd=done?0:(anim?1.55:0.15);
-    h+=`<div class="kn-vd"><span class="kn-stamp ${done?'':'an'} ${ok?'ok':'no'}" style="--d:${vd}s">${ok?ctx.g('{عرف|عرفت}!',gu):'غلط!'}</span><span class="kn-pt ${done?'':'kn-late'}" style="--d:${vd+.3}s">${ok?`+١ لـ ${nm(gu)}`:ctx.g(`${nm(gu)} {محتاج يركّز|محتاجة تركّز} أكتر`,gu)}</span></div>
+    h+=`<div class="kn-vd"><span class="kn-stamp ${done?'':'an'} ${ok?'ok':'no'}" style="--d:${vd}s">${ok?'صح!':'غلط!'}</span><span class="kn-pt ${ok?'ok':''} ${done?'':'kn-late'}" style="--d:${vd+.3}s">${ok?`+١ لـ ${nm(gu)}`:ctx.g(`${nm(gu)} {محتاج يركّز|محتاجة تركّز} أكتر`,gu)}</span></div>
      <button class="btn wide ${done?'':'kn-late'}" style="--d:${vd+.6}s;margin-top:14px" id="kn-next">${s.i+1<s.total?'الجولة اللي بعدها':'النتيجة'}</button>`;
    }
    return h}
 
   function wireReveal(s,q,sub,gu,ok){const el=ctx.el;
    if(flipped!==s.i){flipped=s.i;const cs=el.querySelectorAll('.kn-fc');
-    setTimeout(()=>{cs[0]&&cs[0].classList.add('open');sfx.flip()},250);
-    setTimeout(()=>{cs[1]&&cs[1].classList.add('open');sfx.flip()},850);}
+    setTimeout(()=>{cs.forEach(c=>c.classList.add('open'));sfx.flip()},250);}
    el.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const cur=ctx.state;if(cur.i!==s.i||has(cur.ok))return;sfx.tap();ctx.set({ok:b.dataset.j==='1'})});
    const nb=el.querySelector('#kn-next');if(nb)nb.onclick=()=>next(s.i);
    if(ok!==null&&cheered!==s.i){cheered=s.i;const st=el.querySelector('.kn-stamp.an'),d=st?parseFloat(st.style.getPropertyValue('--d'))*1000+250:0,i=s.i;
-    setTimeout(()=>{if(ctx.state.i!==i||ctx.state.phase!=='play')return;if(ok){sfx.good();confetti(me===gu?110:60);bumpSeat=gu;paintScore(ctx.state)}else sfx.bad()},d)}
+    setTimeout(()=>{if(ctx.state.i!==i||ctx.state.phase!=='play')return;if(ok){sfx.good();confetti(me===gu?110:60);bumpSeat=gu;paintScore(ctx.state);ctx.ui.burst(ctx.el.querySelector('.kn-fc.good'));ctx.ui.say(ctx.ui.line([`${ctx.name(gu)} ${ctx.g('{حافظك|حافظاك}',gu)} صم 😍`,'إيه الفهم ده! 🧠',ctx.g('{عرف|عرفت}',gu)+' من أول مرة 👏']))}else{sfx.bad();ctx.ui.say(ctx.ui.line(['قربت... بس لأ 😅','محتاجين قعدة تعارف تانية 😂','ولا قريب حتى 🙈']),'no')}},d)}
   }
 
   function paintScore(s){const box=ctx.el.querySelector('#kn-sb');if(!box)return;const sub=subj(s.i);
@@ -231,6 +245,7 @@ Game.register({
    const H=s.hist||[],sc=[0,0];H.forEach(h=>{if(h.ok)sc[1-h.s]++});
    const tie=sc[0]===sc[1],w=sc[0]>sc[1]?0:1,l=1-w,fz=s.fz||[null,null];
    const title=tie?'تعادل! الاتنين عارفين بعض قد بعض':`${nm(w)} ${ctx.g('{بيعرف|بتعرف}',w)} ${nm(l)} أكتر`;
+   ctx.done({id:'know.'+ctx.hash([s.qs,s.seed,s.total]),w:tie?-1:w,sc,title:title.replace(/<[^>]+>/g,'')});
    const fcard=i=>{const f=FB[fz[i]]||F[0];return`<div class="kn-fz ${first?'pop':''}" style="animation-delay:1.6s"><div class="flipc ${s.fo?'open':''}" data-fl="1"><div class="in">
      <div class="f fr">${ICO.gavel}<span>حُكم ${nm(i)}</span><small style="font:600 14px Cairo,sans-serif;opacity:.85">اضغط عشان يتكشف</small></div>
      <div class="f bk" style="border-color:${col(i)}"><div><span class="chip" style="background:${col(i)};color:#2a0d1a;border:0">حُكم ${nm(i)}</span><p>${esc(ctx.g(f.text,i))}</p></div></div></div></div></div>`};

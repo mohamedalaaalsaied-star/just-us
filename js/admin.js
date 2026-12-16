@@ -31,7 +31,9 @@ async function boot(){
  wireAuth();wireHome();wireViewer();
  Game.hooks.content=mergeContent;
  Game.hooks.hidden=id=>!!(D()&&(D().hidden||[]).includes(id));
- Game.hooks.home=renderHomeX;
+ Game.hooks.home=()=>Us.renderHome();
+ Game.hooks.room=r=>Us.onRoom(r);
+ Game.hooks.opened=id=>Us.onGameOpen(id);
  Vault.onChange(onDoc);
  try{const r=await fetch('lock.json',{cache:'no-cache'});if(r.ok){const j=await r.json();lockVid=j&&j.vid||null}}catch(e){}
  $('#anew').hidden=!!lockVid;
@@ -85,52 +87,41 @@ let qsig=null;
 function registerQuizzes(){const qs=(D()&&D().quizzes)||[],sig=JSON.stringify(qs);if(sig===qsig)return;qsig=sig;
  const ids=new Set(qs.map(q=>'q_'+q.id));
  Game.list.filter(x=>x.custom&&!ids.has(x.id)&&Game.active!==x.id).forEach(x=>Game.unregister(x.id));
- qs.forEach((q,i)=>{const def=Game.make('quiz',{...q,order:10+i});if(def)Game.register(def)})}
+ qs.forEach((q,i)=>{const def=Game.make('quiz',{...q,order:30+i});if(def)Game.register(def)})}
 async function mergeContent(name,c){const d=D();if(!d)return c;const x=d.extra||{};
  if(name==='who-knows'&&x.know&&x.know.length){c=c||{questions:[],forfeits:[]};c.questions=x.know.map(q=>({id:'v_'+q.id,topic:q.topic,category:'us',type:q.type,options:q.options})).concat(c.questions||[])}
  if(name==='wheel'&&x.wheel&&x.wheel.length){c=c||{categories:[]};c.categories=c.categories||[];
   for(const it of x.wheel){let k=c.categories.find(z=>z.id===it.cat);if(!k){k={id:it.cat,name:WCAT[it.cat]||'تحديات',items:[]};c.categories.push(k)}k.items.unshift({id:'v_'+it.id,text:it.text})}}
+ if(name==='draw-words'&&x.draw&&x.draw.length){c=c||{words:[]};c.words=x.draw.map(q=>({id:'v_'+q.id,w:q.w})).concat(c.words||[])}
+ if(name==='talk'&&x.talk&&x.talk.length){c=c||{cats:[],questions:[]};c.questions=x.talk.map(q=>({id:'v_'+q.id,c:q.c,q:q.q})).concat(c.questions||[])}
+ if(name==='sentences'&&x.sent&&x.sent.length){c=c||{sentences:[]};c.sentences=x.sent.map(q=>({id:'v_'+q.id,s:q.s})).concat(c.sentences||[])}
+ if(name==='ladder'&&x.ladder&&x.ladder.length){c=c||{cards:[]};c.cards=x.ladder.map(q=>({id:'v_'+q.id,k:q.k,t:q.t})).concat(c.cards||[])}
+ if(name==='emoji'&&x.emoji&&x.emoji.length){c=c||{puzzles:[]};c.puzzles=x.emoji.map(q=>({id:'v_'+q.id,e:q.e,a:q.a,k:q.k||'بتاعنا'})).concat(c.puzzles||[])}
+ if(name==='speed'&&x.speed&&x.speed.length){c=c||{questions:[]};c.questions=x.speed.map(q=>({id:'v_'+q.id,q:q.q,o:q.o})).concat(c.questions||[])}
+ if(name==='date-ideas'&&x.date&&x.date.length){c=c||{ideas:[]};c.ideas=x.date.map(q=>({id:'v_'+q.id,e:q.e,t:q.t})).concat(c.ideas||[])}
+ if(name==='daily'&&x.daily&&x.daily.length){c=c||{questions:[]};c.questions=x.daily.map(q=>({id:'v_'+q.id,q:q.q})).concat(c.questions||[])}
  if(name==='would-you-rather'&&x.wyr&&x.wyr.length){c=c||{questions:[]};c.questions=x.wyr.map(q=>({id:'v_'+q.id,tag:q.tag||'fun',a:q.a,b:q.b})).concat(c.questions||[])}
- if(name==='memories'){const ms=(d.memories||[]).filter(m=>m.game!==false&&m.ph&&m.ph.length).slice(0,12);
-  if(ms.length){c=c||{};const mine=(await Promise.all(ms.map(async m=>({id:'v_'+m.id,photo:await Vault.photo(m.ph[0]),title:m.t,date:fdate(m.d),message:m.m||'❤'})))).filter(p=>p.photo);
+ if(name==='memories'){const per=(c&&c.editor&&c.editor.per_player_max)||6,cnt={};
+  const ms=(d.memories||[]).filter(m=>m.game!==false&&m.ph&&m.ph.length).filter(m=>{const k=m.by??'x';cnt[k]=(cnt[k]||0)+1;return k==='x'||cnt[k]<=per}).slice(0,12);
+  if(ms.length){c=c||{};const mine=(await Promise.all(ms.map(async m=>({id:'v_'+m.id,photo:await Vault.photo(m.ph[0]),title:m.t,date:fdate(m.d),message:m.m||'❤',by:m.by})))).filter(p=>p.photo);
    const rest=(c.pairs||[]).filter(p=>!/✏️/.test(p.message||'')&&!p.optional);
    c.pairs=mine.length>=4?mine:mine.concat(rest).slice(0,Math.max(6,mine.length))}}
  return c}
 
 /* ================= home extras ================= */
-let counted=false,celebrated='';
-function nextDates(){const d=D(),t=today(),out=[];
- const add=(title,s,yearly,emoji)=>{const o=pdate(s);if(!o)return;let n=new Date(o);if(yearly){n.setFullYear(t.getFullYear());if(n<t)n.setFullYear(t.getFullYear()+1)}if(n<t)return;out.push({title,emoji,days:Math.round((n-t)/DAY),years:yearly?n.getFullYear()-o.getFullYear():0})};
- if(d.couple.since)add('عيد حبنا',d.couple.since,true,'💞');
- (d.dates||[]).forEach(x=>add(x.t,x.d,x.y!==false,x.e||'🎉'));
- return out.sort((a,b)=>a.days-b.days)}
-function renderHomeX(){const d=D(),el=$('#homex');if(!d||!el)return;const me=meSeat();let h='';
- const since=pdate(d.couple.since);
- if(since&&since<=today()){const n=Math.round((today()-since)/DAY);h+=`<div class="hx-days rise" style="--i:0"><span class="hx-n" data-n="${n}">${AR(counted?n:0)}</span><span>يوم مع بعض</span></div>`}
- const nx=nextDates()[0];
- if(nx){const yrs=nx.years>0&&nx.title==='عيد حبنا'?` (${AR(nx.years)} ${nx.years>10||nx.years<3?'سنين':'سنين'})`:'';
-  h+=`<div class="hx-next rise ${nx.days===0?'today':''}" style="--i:1"><span class="em">${esc(nx.emoji)}</span>${nx.days===0?`النهارده ${esc(nx.title)}${yrs}!`:nx.days===1?`بكرة ${esc(nx.title)}${yrs}`:`فاضل ${AR(nx.days)} يوم على ${esc(nx.title)}${yrs}`}</div>`;
-  if(nx.days===0&&celebrated!==nx.title){celebrated=nx.title;setTimeout(()=>confetti(160),600)}}
- const notes=(d.notes||[]).filter(n=>n.to==null||n.to===2||n.to===me);
- if(notes.length){const n=notes[Math.floor(Date.now()/DAY)%notes.length];
-  h+=`<div class="hx-note card rise" style="--i:2"><div class="hx-nl">${heart('#ff4d6d')} رسالة النهارده</div><p>${esc(g(n.t,me==null?0:me))}</p></div>`}
- const mc=(d.memories||[]).length,pc=(d.photos||[]).length;
- h+=`<div class="hx-tiles"><button class="tile rise" style="--i:3" data-to="memo"><span class="ti">${ICON.book}</span><b>ذكرياتنا</b><small>${mc?AR(mc)+' ذكرى':'لسه فاضية'}</small></button><button class="tile rise" style="--i:4" data-to="album"><span class="ti tph" id="tph">${ICON.cam}</span><b>صورنا</b><small>${pc?AR(pc)+' صورة':'لسه فاضية'}</small></button></div>`;
- el.innerHTML=h;
- const cn=el.querySelector('.hx-n');if(cn&&!counted){counted=true;const N=+cn.dataset.n,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1600);cn.textContent=AR(Math.round(N*(1-Math.pow(1-k,3))));if(k<1&&cn.isConnected)requestAnimationFrame(f)};requestAnimationFrame(f)}
- const last=(d.photos||[]).slice(-1)[0];if(last)Vault.photo(last.id).then(u=>{const t=$('#tph');if(u&&t){t.style.backgroundImage=`url('${u}')`;t.classList.add('has')}});
- $('#admBtn').innerHTML=(Vault.hasAdmin()&&!adminOk?ICON.lock:'')+'لوحة التحكم';
-}
+/* the home dashboard itself lives in us.js; this keeps the dashboard button's lock icon right */
+function adminLabel(){$('#admBtn').innerHTML=(Vault.hasAdmin()&&!adminOk?ICON.lock:'')+'لوحة التحكم'}
 function wireHome(){
- $('#homex').onclick=e=>{const b=e.target.closest('[data-to]');if(!b)return;sfx.tap();b.dataset.to==='memo'?openMemo():openAlbum()};
  $('#setBtn').onclick=()=>{sfx.tap();$('#sme').textContent=nm(meSeat()??0);go('settings')};
  $('#sswap').onclick=()=>{Game.leave(true);LS.del('vseat');showWho()};
  $('#sshare').onclick=()=>{const u=location.origin+location.pathname;open('https://wa.me/?text='+encodeURIComponent('تعالي نلعب سوا ❤ '+u),'_blank','noopener')};
  $('#slogout').onclick=()=>modal('<h3 class="center" style="font-size:26px">تسجيل خروج؟</h3><p class="center mute">هتحتاج الباسورد عشان تدخل تاني من الموبايل ده.</p>',[{t:'اخرج',f:()=>{Game.leave(true);Vault.logout();adminOk=false;qsig=null;go('auth')}},{t:'لا',c:'ghost'}]);
  $('#admBtn').onclick=()=>{sfx.tap();openAdmin()};
 }
+let dsig='';
 function onDoc(d){
  registerQuizzes();
+ const ds=JSON.stringify((d.extra||{}).daily||[]);if(ds!==dsig){dsig=ds;Us.loadDaily().then(()=>Us.renderHome())}
  const me=meSeat();
  if(me!=null&&Game.room){const n=d.couple.names[me];if(n&&n!==LS.get('name','')){LS.set('name',n);Game.room.setPresence({name:n})}}
  const on=id=>$('#'+id).classList.contains('on');
@@ -143,10 +134,12 @@ function onDoc(d){
 /* ================= memories + album + viewer ================= */
 function fillPhotos(root){root.querySelectorAll('[data-pid]').forEach(n=>{if(n.dataset.done)return;n.dataset.done=1;Vault.photo(n.dataset.pid).then(u=>{if(u&&n.isConnected){n.style.backgroundImage=`url('${u}')`;n.classList.add('ld')}})})}
 function openMemo(stay){const d=D(),L=(d.memories||[]).slice().sort((a,b)=>(a.d||'9').localeCompare(b.d||'9'));
- $('#memol').innerHTML=L.length?`<div class="tl">${L.map((m,i)=>`<article class="tl-i rise" style="--i:${Math.min(i,8)}"><span class="tl-dot"></span>${m.d?`<div class="tl-d">${esc(fdate(m.d))}</div>`:''}<div class="card tl-c"><h3>${esc(m.t)}</h3>${(m.ph||[]).length?`<div class="tl-ph n${Math.min(3,m.ph.length)}">${m.ph.slice(0,3).map((p,j)=>`<button class="ph" data-pid="${p}" data-m="${m.id}" data-j="${j}">${j===2&&m.ph.length>3?`<span class="more">+${AR(m.ph.length-3)}</span>`:''}</button>`).join('')}</div>`:''}${m.m?`<p>${esc(m.m).replace(/\n/g,'<br>')}</p>`:''}</div></article>`).join('')}</div>`
-  :empty('لسه مفيش ذكريات','ضيف أول ذكرى من لوحة التحكم: صورة وتاريخ وكلمتين.');
+ $('#memol').innerHTML=L.length?`<div class="tl">${L.map((m,i)=>`<article class="tl-i rise" style="--i:${Math.min(i,8)}"><span class="tl-dot"></span>${m.d?`<div class="tl-d">${esc(fdate(m.d))}</div>`:''}<div class="card tl-c"><h3>${esc(m.t)}</h3>${m.by!=null?`<small class="tl-by" style="color:var(--p${m.by})">من ${esc(nm(m.by))}</small>`:''}${(m.ph||[]).length?`<div class="tl-ph n${Math.min(3,m.ph.length)}">${m.ph.slice(0,3).map((p,j)=>`<button class="ph" data-pid="${p}" data-m="${m.id}" data-j="${j}">${j===2&&m.ph.length>3?`<span class="more">+${AR(m.ph.length-3)}</span>`:''}</button>`).join('')}</div>`:''}${m.m?`<p>${esc(m.m).replace(/\n/g,'<br>')}</p>`:''}</div></article>`).join('')}</div>`
+  :empty('لسه مفيش ذكريات','كل واحد فيكم يقدر يضيف ذكرى: صورة وتاريخ وكلمتين.');
+ $('#memol').insertAdjacentHTML('afterbegin',`<button class="btn wide gold rise" id="memadd" style="margin-bottom:14px">${ICON.plus} ضيف ذكرى</button>`);
  if(d.couple.story)$('#memol').insertAdjacentHTML('afterbegin',`<div class="card story pop"><div class="hx-nl">${heart('#ff4d6d')} حكايتنا</div><p>${esc(d.couple.story).replace(/\n/g,'<br>')}</p></div>`);
  $('#memol').onclick=e=>{const b=e.target.closest('[data-m]');if(b){const m=D().memories.find(x=>x.id===b.dataset.m);if(m)view(m.ph.map(id=>({id,cap:m.t})),+b.dataset.j)}
+  if(e.target.closest('#memadd'))memForm();
   if(e.target.closest('[data-adm]'))openAdmin('mem')};
  fillPhotos($('#memol'));if(!stay)go('memo')}
 function openAlbum(stay){const P=((D().photos)||[]).slice().reverse();
@@ -171,8 +164,8 @@ function wireViewer(){const v=$('#viewer');const close=()=>{v.classList.remove('
  addEventListener('keydown',e=>{if(!v.classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')step(1);if(e.key==='ArrowRight')step(-1)})}
 
 /* ================= dashboard ================= */
-let adminOk=false,tab='info',editing=null,qsub='know';
-const TABS=[['info','معلوماتنا'],['mem','الذكريات'],['pho','الصور'],['note','رسايل'],['q','أسئلة'],['games','الألعاب'],['sec','الأمان']];
+let adminOk=false,tab='info',editing=null,qsub='daily';
+const TABS=[['info','معلوماتنا'],['mem','الذكريات'],['pho','الصور'],['note','رسايل'],['q','أسئلة'],['rw','الجوايز'],['games','الألعاب'],['sec','الأمان']];
 const WCAT={bold:'سؤال جريء',fun:'تحدي مضحك',romantic:'مهمة رومانسية'};
 function openAdmin(t){
  const go2=()=>{if(t)tab=t;editing=null;renderTabs();renderTab();go('admin')};
@@ -188,7 +181,7 @@ function wireSegs(root){root.querySelectorAll('[data-seg]').forEach(s=>s.onclick
 const segv=(root,name)=>{const b=root.querySelector(`[data-seg="${name}"] .on`);return b?b.dataset.v:null};
 
 function renderTab(){const el=$('#abody'),d=D();if(!d)return;
- ({info:tInfo,mem:tMem,pho:tPho,note:tNote,q:tQ,games:tGames,sec:tSec})[tab](el,d);wireSegs(el);eyes(el)}
+ ({info:tInfo,mem:tMem,pho:tPho,note:tNote,q:tQ,rw:tRw,games:tGames,sec:tSec})[tab](el,d);wireSegs(el);eyes(el)}
 
 /* --- معلوماتنا --- */
 function tInfo(el,d){const c=d.couple;
@@ -234,7 +227,7 @@ function memForm(x={}){let ph=(x.ph||[]).slice();const added=[];editing='mem';
   <div class="lbl">الصور</div><div class="phs" id="mph"></div>
   <label class="ck"><input type="checkbox" id="mg" ${x.game!==false?'checked':''}> تظهر في لعبة الذاكرة (أول صورة)</label></div>`,
   [{t:'احفظ',keep:true,f:async()=>{const t=$('#mt').value.trim();if(!t)return toast('اكتب عنوان للذكرى');closeModal();editing=null;
-   const o={id:x.id||nid(),t,d:$('#md').value,m:$('#mm').value.trim(),ph,game:$('#mg').checked};
+   const o={id:x.id||nid(),t,d:$('#md').value,m:$('#mm').value.trim(),ph,game:$('#mg').checked,by:x.by??(Game.room?Game.room.seat:(meSeat()??0))};
    await save(z=>{const i=z.memories.findIndex(q=>q.id===o.id);i<0?z.memories.push(o):z.memories[i]=o});
    (x.ph||[]).filter(p=>!ph.includes(p)&&!Vault.allPhotoIds().includes(p)).forEach(p=>Vault.delPhoto(p))}},
    {t:'إلغاء',c:'ghost',f:()=>{editing=null;added.forEach(p=>Vault.delPhoto(p))}}]);
@@ -259,20 +252,50 @@ function tPho(el,d){const P=(d.photos||[]).slice().reverse();
 function tNote(el,d){const TO=[[1,'ليها'],[0,'ليه'],[2,'للاتنين']].map(([v,t])=>[v,t.replace('ليها','لـ'+nm(1)).replace('ليه','لـ'+nm(0))]);
  el.innerHTML=`<div class="card stack rise"><h3 class="at">رسالة النهارده <small class="mute">كل يوم بتظهر رسالة واحدة منهم في أول صفحة</small></h3>
   <textarea id="nt" maxlength="300" placeholder="صباح الخير يا أحلى حاجة في يومي"></textarea>${seg('to',TO,1)}<button class="btn" id="nadd">${ICON.plus} ضيف الرسالة</button></div>
+  <button class="btn ghost wide rise" style="margin-top:12px" id="nlet">💌 رسالة تتفتح في وقت معين (عيد ميلاد، ١٢ بالليل...)</button>
   <div class="al" style="margin-top:14px">${(d.notes||[]).slice().reverse().map(n=>item(`<span class="em">💌</span><div><b class="clamp">${esc(n.t)}</b><small>${esc((TO.find(x=>x[0]===(n.to??2))||TO[2])[1])}</small></div>`,n.id)).join('')}</div>`;
+ $('#nlet').onclick=()=>{sfx.tap();Story.openLetters()};
  $('#nadd').onclick=()=>{const t=$('#nt').value.trim();if(!t)return toast('اكتب الرسالة');save(z=>{z.notes.push({id:nid(),t,to:+segv(el,'to')})},'اتضافت')};
  el.querySelector('.al').onclick=e=>{const a=e.target.closest('[data-ed]'),b=e.target.closest('[data-dl]');
   if(a){const n=d.notes.find(x=>x.id===a.dataset.ed);modal(`<h3 class="mt">تعديل الرسالة</h3><textarea id="ne" maxlength="300">${esc(n.t)}</textarea>`,[{t:'احفظ',f:()=>save(z=>{const q=z.notes.find(x=>x.id===n.id);if(q)q.t=$('#ne').value.trim()||q.t})},{t:'إلغاء',c:'ghost'}])}
   if(b)confirmDel(()=>save(z=>{z.notes=z.notes.filter(x=>x.id!==b.dataset.dl)},'اتمسحت'))}}
 
+/* --- الجوايز: coupons and surprises bought with hearts (story.js) --- */
+function tRw(el,d){const L=(d.rewards||[]).slice().reverse(),TO=[[2,'الاتنين'],[1,nm(1)],[0,nm(0)]];
+ el.innerHTML=`<div class="card stack rise"><h3 class="at">جايزة جديدة <small class="mute">كوبون أو مفاجأة تتفتح بالقلوب اللي بتكسبوها من الألعاب</small></h3>
+  <div class="row nw"><input id="rwe" maxlength="4" value="🎁" style="width:64px;text-align:center;font-size:22px"><input id="rwt" maxlength="40" placeholder="عشا في المكان اللي بتحبه"></div>
+  <div class="row nw"><span class="lbl" style="margin:0">التمن</span><input id="rwc" type="number" min="5" max="5000" value="100" style="width:110px"><span class="mute">قلب</span></div>
+  <div class="lbl">مين يقدر يشتريها</div>${seg('rwto',TO,2)}
+  <div class="lbl">مفاجأة مخبّية <small class="mute">(اختياري: تظهر بعد ما تتشترى)</small></div><textarea id="rwm" maxlength="400" placeholder="رسالة، أو مكان وتاريخ الخروجة..."></textarea>
+  <div class="phs" id="rwph"><button type="button" class="th add" id="rwpa" aria-label="صورة مخبّية">${ICON.cam}</button></div>
+  <button class="btn" id="rwadd">${ICON.plus} ضيف الجايزة</button></div>
+  <p class="mute center sm0" style="margin:10px 0">فيه كمان ${AR(Story.BASE_REWARDS.length)} كوبونات جاهزة (فيلم، أكلة، خروجة...) بتظهر لوحدها.</p>
+  <div class="al">${L.map(r=>item(`<span class="em">${esc(r.e||'🎁')}</span><div><b>${esc(r.t)}</b><small>${AR(r.cost)} قلب · ${esc((TO.find(x=>x[0]===(r.to??2))||TO[0])[1])}${r.m||r.ph?' · فيها مفاجأة':''}</small></div>`,r.id).replace(/<button class="ib sm" data-ed[^>]*>.*?<\/button>/,'')).join('')||'<p class="mute center">لسه مضفتش جوايز</p>'}</div>`;
+ let ph=null;
+ $('#rwpa').onclick=async()=>{const [f]=await pickFile('image/*');if(!f)return;const b=$('#rwpa');b.innerHTML='<span class="spin"></span>';const [id]=await uploadFiles([f]);ph=id||null;
+  b.outerHTML=`<span class="th" data-pid="${ph}"></span>`;fillPhotos(el)};
+ $('#rwadd').onclick=()=>{const t=$('#rwt').value.trim(),cost=Math.max(5,Math.round(+$('#rwc').value||0));if(!t)return toast('اكتب اسم الجايزة');
+  save(z=>{(z.rewards=z.rewards||[]).push({id:nid(),e:$('#rwe').value.trim()||'🎁',t,cost,to:+segv(el,'rwto'),m:$('#rwm').value.trim(),ph})},'اتضافت في الكوبونات')};
+ el.querySelector('.al').onclick=e=>{const b=e.target.closest('[data-dl]');if(b)confirmDel(async()=>{const r=d.rewards.find(x=>x.id===b.dataset.dl);await save(z=>{z.rewards=z.rewards.filter(x=>x.id!==b.dataset.dl)},'اتمسحت');if(r&&r.ph&&!Vault.allPhotoIds().includes(r.ph))Vault.delPhoto(r.ph)})}}
+
 /* --- أسئلة الألعاب --- */
 function tQ(el,d){const x=d.extra;
- const SUBS=[['know','مين يعرف التاني'],['wheel','عجلة الحظ'],['wyr','لو خيّروك']];
+ const SUBS=[['daily','سؤال اليوم'],['talk','أسئلة نتكلم فيها'],['know','مين يعرف التاني'],['wheel','عجلة الحظ'],['wyr','لو خيّروك'],['draw','ارسم وخمّن'],['sent','كمّل الجملة'],['ladder','سلم الحب'],['emoji','إيموجي فيلم'],['speed','تحدي السرعة'],['date','خطة خروجة'],['song','أغنيتنا']];
+ const LK={q:'سؤال',c:'تحدي',r:'رومانسي'};
  const list=(x[qsub]||[]).slice().reverse();
- const row=q=>qsub==='know'?`<div><b>${esc(q.topic)}</b><small>${q.type==='choice'?esc(q.options.join(' · ')):'إجابة مكتوبة'}</small></div>`
+ const TKC={light:'😄 خفيفة',us:'💞 احنا الاتنين',mem:'📸 ذكرياتنا',deep:'💭 عميقة',future:'🔮 المستقبل',if:'🤔 لو...'};
+ const row=q=>qsub==='talk'?`<div><b class="clamp">${esc(q.q)}</b><small>${esc(TKC[q.c]||'')}</small></div>`:qsub==='emoji'?`<div><b>${esc(q.e)}</b><small>${esc(q.a.join(' · '))}</small></div>`:qsub==='speed'?`<div><b class="clamp">${esc(q.q)}</b><small>✓ ${esc(q.o[0])}</small></div>`:qsub==='date'?`<div><b>${esc(q.e)} ${esc(q.t)}</b><small>فكرة خروجة</small></div>`:qsub==='song'?`<div><b>🎵 ${esc(q.t)}</b><small>${q.m?esc(q.m):'من ثانية '+AR(q.s||0)}</small></div>`:qsub==='draw'?`<div><b>${esc(q.w)}</b><small>كلمة للرسم</small></div>`:qsub==='sent'?`<div><b class="clamp">${esc(q.s)}</b><small>جملة</small></div>`:qsub==='ladder'?`<div><b class="clamp">${esc(q.t)}</b><small>${LK[q.k]||''}</small></div>`:qsub==='daily'?`<div><b class="clamp">${esc(q.q)}</b><small>سؤال يوم</small></div>`:qsub==='know'?`<div><b>${esc(q.topic)}</b><small>${q.type==='choice'?esc(q.options.join(' · ')):'إجابة مكتوبة'}</small></div>`
   :qsub==='wheel'?`<div><b class="clamp">${esc(q.text)}</b><small>${esc(WCAT[q.cat]||'')}</small></div>`
   :`<div><b>${esc(q.a)} <span class="mute">ولا</span> ${esc(q.b)}</b></div>`;
- const form=qsub==='know'?`<div class="lbl">السؤال عن اللي هيجاوب</div><input id="qt" maxlength="80" placeholder="أكتر مكان نفسه يسافره">${seg('qty',[['choice','اختيارات'],['open','إجابة مكتوبة']],'choice')}<div class="opts4" id="qo">${[0,1,2,3].map(i=>`<input data-o="${i}" maxlength="30" placeholder="اختيار ${AR(i+1)}">`).join('')}</div>`
+ const form=qsub==='talk'?`${seg('qk',Object.entries(TKC),'us')}<textarea id="qt" maxlength="160" placeholder="إيه أكتر حاجة فاكرها من أول خروجة لينا؟"></textarea><small class="mute">ممكن تكتب {كلمة للولد|كلمة للبنت} والكلمة الصح تظهر حسب اللي بيجاوب.</small>`
+  :qsub==='emoji'?`<input id="qe" maxlength="24" placeholder="🍕🌙🚗" style="font-size:26px;text-align:center"><input id="qt" maxlength="80" placeholder="الإجابة (لو أكتر من اسم افصل بـ |)">`
+  :qsub==='speed'?`<input id="qt" maxlength="90" placeholder="السؤال"><div class="opts4">${[0,1,2,3].map(i=>`<input data-o="${i}" maxlength="30" placeholder="${i?'اختيار غلط':'الإجابة الصح'}">`).join('')}</div>`
+  :qsub==='date'?`<div class="row nw"><input id="qe" maxlength="4" value="💡"><input id="qt" maxlength="60" placeholder="نروح المكان اللي اتقابلنا فيه أول مرة"></div>`
+  :qsub==='song'?`<input id="qu" placeholder="لينك يوتيوب" inputmode="url"><input id="qt" maxlength="60" placeholder="اسم الأغنية"><input id="qa" maxlength="80" placeholder="أسماء تانية تتقبل (اختياري، افصل بـ ,)"><div class="row nw"><span class="lbl" style="margin:0">تبدأ من ثانية</span><input id="qs" type="number" min="0" value="30" style="width:100px"></div><textarea id="qm" maxlength="300" placeholder="الأغنية دي بتفكرني بـ..."></textarea>`
+  :qsub==='draw'?`<input id="qt" maxlength="24" placeholder="كلمة سهلة ترسموها: مثلاً اسم مكان بتحبوه">`
+  :qsub==='sent'?`<input id="qt" maxlength="120" placeholder="أكتر حاجة بتفكرني بيك هي ..."><small class="mute">حط «...» مكان الجزء اللي هيتكمّل.</small>`
+  :qsub==='ladder'?`${seg('qk',[['q','سؤال'],['c','تحدي'],['r','رومانسي']],'r')}<textarea id="qt" maxlength="160" placeholder="ابعت فويس تقول فيه..."></textarea>`
+  :qsub==='daily'?`<textarea id="qt" maxlength="160" placeholder="إيه أكتر حاجة نفسك نعملها سوا السنة دي؟"></textarea><small class="mute">ممكن تكتب {كلمة للولد|كلمة للبنت} والكلمة الصح تظهر لكل واحد.</small>`:qsub==='know'?`<div class="lbl">السؤال عن اللي هيجاوب</div><input id="qt" maxlength="80" placeholder="أكتر مكان نفسه يسافره">${seg('qty',[['choice','اختيارات'],['open','إجابة مكتوبة']],'choice')}<div class="opts4" id="qo">${[0,1,2,3].map(i=>`<input data-o="${i}" maxlength="30" placeholder="اختيار ${AR(i+1)}">`).join('')}</div>`
   :qsub==='wheel'?`${seg('qc',[['bold','جريء'],['fun','مضحك'],['romantic','رومانسي']],'romantic')}<textarea id="qt" maxlength="200" placeholder="قول ٣ حاجات بتحبها فيّا"></textarea>`
   :`<input id="qa" maxlength="50" placeholder="الاختيار الأول"><div class="wy-or2">ولا</div><input id="qb" maxlength="50" placeholder="الاختيار التاني">${seg('qtg',[['fun','هزار'],['romantic','رومانسي'],['deep','عميق']],'romantic')}`;
  el.innerHTML=`<div class="tabs sub">${SUBS.map(([k,t])=>`<button class="${k===qsub?'on':''}" data-s="${k}">${t}</button>`).join('')}</div>
@@ -281,7 +304,16 @@ function tQ(el,d){const x=d.extra;
  el.querySelector('.tabs.sub').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;sfx.tap();qsub=b.dataset.s;renderTab()};
  const ty=el.querySelector('[data-seg="qty"]');if(ty)ty.addEventListener('click',()=>setTimeout(()=>{$('#qo').hidden=segv(el,'qty')!=='choice'}));
  $('#qadd').onclick=()=>{let o;
-  if(qsub==='know'){const topic=$('#qt').value.trim(),type=segv(el,'qty'),options=[...el.querySelectorAll('[data-o]')].map(i=>i.value.trim()).filter(Boolean);
+  if(qsub==='daily'){const q=$('#qt').value.trim();if(!q)return toast('اكتب السؤال');o={id:nid(),q}}
+  else if(qsub==='talk'){const q=$('#qt').value.trim();if(!q)return toast('اكتب السؤال');o={id:nid(),c:segv(el,'qk'),q}}
+  else if(qsub==='emoji'){const e=$('#qe').value.trim(),a=$('#qt').value.split('|').map(x=>x.trim()).filter(Boolean);if(!e||!a.length)return toast('اكتب الإيموجي والإجابة');o={id:nid(),e,a}}
+  else if(qsub==='speed'){const q=$('#qt').value.trim(),op=[...el.querySelectorAll('[data-o]')].map(i=>i.value.trim());if(!q||!op[0]||op.filter(Boolean).length<2)return toast('اكتب السؤال والإجابة الصح واختيار غلط على الأقل');o={id:nid(),q,o:op.filter(Boolean)}}
+  else if(qsub==='date'){const t=$('#qt').value.trim();if(!t)return toast('اكتب الفكرة');o={id:nid(),e:$('#qe').value.trim()||'💡',t}}
+  else if(qsub==='song'){const url=$('#qu').value.trim(),t=$('#qt').value.trim();if(!/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)[\w-]{11}/.test(url))return toast('حط لينك يوتيوب صح');if(!t)return toast('اكتب اسم الأغنية');o={id:nid(),url,t,alt:$('#qa').value.trim(),s:Math.max(0,+$('#qs').value||0),m:$('#qm').value.trim(),by:meSeat()??0}}
+  else if(qsub==='draw'){const w=$('#qt').value.trim();if(!w)return toast('اكتب الكلمة');o={id:nid(),w}}
+  else if(qsub==='sent'){let s=$('#qt').value.trim();if(!s)return toast('اكتب الجملة');if(!/\.\.\.|…/.test(s))s+=' ...';o={id:nid(),s}}
+  else if(qsub==='ladder'){const t=$('#qt').value.trim();if(!t)return toast('اكتب الكارت');o={id:nid(),k:segv(el,'qk'),t}}
+  else if(qsub==='know'){const topic=$('#qt').value.trim(),type=segv(el,'qty'),options=[...el.querySelectorAll('[data-o]')].map(i=>i.value.trim()).filter(Boolean);
    if(!topic)return toast('اكتب السؤال');if(type==='choice'&&options.length<2)return toast('اكتب اختيارين على الأقل');o={id:nid(),topic,type,options:type==='choice'?options:undefined}}
   else if(qsub==='wheel'){const text=$('#qt').value.trim();if(!text)return toast('اكتب التحدي');o={id:nid(),cat:segv(el,'qc'),text}}
   else{const a=$('#qa').value.trim(),b=$('#qb').value.trim();if(!a||!b)return toast('اكتب الاختيارين');o={id:nid(),a,b,tag:segv(el,'qtg')}}
@@ -349,5 +381,5 @@ function tSec(el,d){
  $('#slock').onclick=()=>{download('lock.json',Vault.lockFile());modal(`<h3 class="mt">ارفعه على GitHub</h3><ol class="steps"><li>افتح الريبو just-us على GitHub</li><li>Add file ثم Upload files</li><li>اختار lock.json اللي نزل دلوقتي وادوس Commit</li></ol><p class="mute">بعد دقيقة تقريباً الموقع يتقفل على باسوردكم.</p>`)};
  $('#slo').onclick=()=>$('#slogout').click()}
 
-window.Admin={boot,openAdmin,openMemo,openAlbum};
+window.Admin={boot,openAdmin,openMemo,openAlbum,adminLabel,ICON,fillPhotos,view,save,item,confirmDel,seg,segv,wireSegs,busy,pickFile,uploadFiles,empty,nid,get tab(){return tab},get adminOk(){return adminOk}};
 })();

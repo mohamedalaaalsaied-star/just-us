@@ -14,12 +14,15 @@ The app is static files. Two phones join one **room** (5-letter code or `#r-CODE
 | `js/vault.js` | `window.Vault`: password login, the couple's encrypted data, photos, backup | dashboard thread |
 | `js/admin.js` | `window.Admin`: login screens, home extras, memories/album, dashboard (لوحة التحكم) | dashboard thread |
 | `css/admin.css` | styles for the above | dashboard thread |
+| `js/us.js` + `css/us.css` | `window.Us`: home dashboard, question of the day, streak, moods, «تعالى العب», tour, install (PWA) | platform thread |
+| `js/story.js` + `css/story.css` | `window.Story`: قصتنا timeline, letters, bucket list, hearts + coupons, badges, stats, result sheet + share picture | platform thread |
+| `manifest.webmanifest`, `sw.js`, `icons/` | install as an app; service worker (network first for our files) | platform thread |
 | `games/quiz.js` | template for quizzes made in the dashboard (`Game.template('quiz', …)`) | dashboard thread |
 | `games/<id>.js` | ONE mini-game each; only calls `Game.register` | one thread per game |
 | `content/*.json` | all game text | content thread |
 | `legacy/offline.html` | old single-phone version, reference only | nobody |
 
-Game files: `know.js` (content `who-knows`), `wheel.js` (`wheel`), `memory.js` (`memories`), `treasure.js` (`treasure-hunt`), `wyr.js` (`would-you-rather`, finished, use it as the example).
+Game files: `know.js` (content `who-knows`), `wheel.js` (`wheel`), `memory.js` (`memories`), `treasure.js` (`treasure-hunt`), `wyr.js` (`would-you-rather`, finished, use it as the example), `draw.js` (`draw-words`, live drawing via events), `sent.js` (`sentences`), `ladder.js` (`ladder` cards).
 
 A game thread edits **only its own `games/<id>.js`**. Need something in core? Ask the core thread; don't patch core files.
 
@@ -35,9 +38,18 @@ Game.register({
   content: 'would-you-rather',      // loads content/<name>.json into ctx.content (null if missing)
   css: `.wy-q{…}`,           // injected once; prefix every class with your own 2-3 letters
   mount(ctx) { … },          // called when the game opens on this phone
-  unmount(ctx) { … }         // optional; listeners made through ctx are removed for you
+  unmount(ctx) { … },        // optional; listeners made through ctx are removed for you
+  solo: false,               // optional; hide from «موبايل واحد» (races, live drawing, audio)
+  soloTurn: 'turn'           // optional; turn-based games: state key holding the seat whose turn it is
 });
 ```
+
+### Show moments (shared helpers in `ctx.ui`)
+`countdown(n)` big 3-2-1 (Promise) · `revealGate()` → `gate(key, rerender)`: false the first time (plays the countdown, then rerenders), true after; use it before showing both answers · `burst(el|{x,y}|null, n)` hearts fly out · `say(text, 'no'?)` one host line under the title · `line([...])` random pick · `scoreBar` counts a raised score up by itself · `sfx.good/bad/win` vibrate on Android and pulse the screen on iPhone (no web vibration there). Motion: `--t-fast/--t-mid/--t-slow` + `--spring`.
+
+### One phone, two players («موبايل واحد»)
+
+`Game.solo()` opens a picker; the chosen game runs in a room that lives only on this phone (`Net.solo`). Game scopes stay local, `p.*` scopes (hearts, story log, bucket list) and images go to the couple's real room. `ctx.me` is whoever holds the phone. Passing the phone (bottom bar) remounts the game for the other seat behind a curtain, so secrets stay hidden; with `soloTurn` the game passes by itself (no curtain) when that key changes. Nothing changes in a game: render from state for `ctx.me`, as always. Each mount gets a fresh host element, so timers left from a previous mount can't touch the new screen.
 
 Opening/closing is synced: tapping a menu card opens the game on both phones; the back arrow (or `ctx.exit()`) returns both to the menu. `mount` runs on each phone separately and must render from the shared state, because the other phone may already be mid-game (or may join late, or reload).
 
@@ -60,6 +72,9 @@ Opening/closing is synced: tapping a menu card opens the game on both phones; th
 | `ctx.local.get(k, d)` / `ctx.local.set(k, v)` | this phone only (secrets, drafts) |
 | `ctx.rand(seed)` | seeded RNG: same seed → same numbers on both phones. Put the seed in state. |
 | `ctx.content` | parsed JSON or `null`. Always have a tiny built-in fallback. |
+| `ctx.done({id, w, sc, pct, title, note, quiet, h})` | the round is over: logs it in قصتنا, adds hearts, shows the shared result sheet (with "share picture") once per phone. `id` must be the same on both phones (e.g. `'wyr.'+ctx.hash(s.qs)`); calling it again is harmless. `w` winner seat or -1, `sc` `[a,b]`, `pct` 0-100, `quiet:true` = hearts only, no sheet. |
+| `ctx.cleanup(fn)` | run `fn` when the game closes (timers, window listeners) |
+| `ctx.hash(x)` | short stable hash of any value, for result ids |
 | `ctx.setTitle(t)`, `ctx.exit()` | header title; back to menu for both |
 | `ctx.ui` | `esc, rnd, shuffle, seeded, norm, sfx.{tap,tick,good,bad,win,flip,pop,ping}, toast, modal(html,[{t,c,f,keep}]), closeModal, confetti(n,x,y), heart(color), scoreBar([a,b],activeSeat,[n0,n1]), shrink, copy` |
 
@@ -79,11 +94,31 @@ Opening/closing is synced: tapping a menu card opens the game on both phones; th
 Serve the folder (`python3 -m http.server`) and open two tabs on one computer:
 `/?net=local` and `/?net=local&p=2` (log in with the same password). `net=local` syncs tabs through the browser instead of the internet; `p=2` gives the second tab its own name and seat. Without `net=local` the game uses two public MQTT brokers (EMQX and HiveMQ) at the same time.
 
+## Durable shared data (scopes `p.*`)
+
+Room scopes whose name starts with `p.` are kept on every phone (localStorage) and put back on the brokers after a wipe, so they work as the couple's long-term shared memory. Same rules as game state: one key per item, each seat writes only its own keys when both may write at once.
+
+| Scope | Keys |
+|---|---|
+| `p.daily` | `q.<day>` the fixed question `{id,q}`, `a.<day>.<seat>` an answer `{t,at}` |
+| `p.mood` | `<seat>`: `{e, at}` |
+| `p.act` | `<day>`: 1 when you opened a game together (streak) |
+| `p.prefs` | `theme`: `rose`/`sky`/`gold`/`night`/`day` |
+| `p.log` | `<resultId>`: one finished game (from `ctx.done`) |
+| `p.letters` | `<id>`: `{by,to,t,open,at}`, `o.<id>`: opened at (receiver only) |
+| `p.bucket` | `<id>`: `{t,by,at,done,doneBy}` |
+| `p.coupons` | `b.<id>`: a bought coupon `{r,by,at,cost,t,e,used}` (buyer only) |
+| `p.talk` | `f.<questionId>`: 1 = saved in «أسئلة نتكلم فيها» favourites |
+
+Hearts are counted, never stored: results + 5 per day you both answered + 10 per dream done, minus coupons bought. Rewards on sale = dashboard «الجوايز» (`Vault.doc.rewards`) + built-in ones.
+
+`<day>` = local `YYYY-MM-DD`. `Game.content(name)` loads `content/<name>.json` with the dashboard's additions merged (used for `daily`).
+
 ## Login, privacy and the dashboard
 
 - There is no lobby any more. The first visitor makes the couple's space (names + a login password + an optional dashboard password). Both phones log in with the login password and pick who they are; they always land in the same room.
 - `vault.js` derives a topic id and a wrapping key from the password (PBKDF2), so the password is never stored or sent. The couple's data (names, dates, memories, photos, notes, extra questions, custom quizzes) is AES-GCM encrypted on the phone before it reaches the brokers. Game rooms are encrypted with the same key (`Net.open({key})`), so the public brokers only ever see ciphertext.
 - It is still a static site: anyone can load the page and the game code, but without the password they can't read or join anything. The dashboard password is a soft lock (whoever has the login password could get around it with developer tools).
 - Optional `lock.json` (`{"vid": …}`, downloaded from the dashboard's الأمان tab) next to `index.html` hides "make a new space" and makes the login accept only that password.
-- Dashboard content reaches games through `Game.hooks.content`: extra questions are merged into `who-knows`, `wheel`, `would-you-rather`; memories with photos become the memory game's pairs. Hidden games: `Game.hooks.hidden`.
+- Dashboard content reaches games through `Game.hooks.content`: extra questions are merged into `who-knows`, `wheel`, `would-you-rather`, `daily`, `draw-words`, `sentences`, `ladder`; memories with photos become the memory game's pairs. Hidden games: `Game.hooks.hidden`.
 - Local test: `?net=local` (first tab creates the space) and `?net=local&p=2` (second tab logs in with the same password).

@@ -10,7 +10,7 @@
    (the other phone resolves it after 4 s if the first went offline). Every write re-checks the current
    state, so a double resolve is harmless. */
 Game.register({
- id:'memory',order:3,title:'ذكرياتنا',desc:'طابقوا الكروت بصوركم، وكل كارتين يفتحوا ذكرى',
+ id:'memory',soloTurn:'turn',order:3,title:'ذكرياتنا',desc:'طابقوا الكروت بصوركم، وكل كارتين يفتحوا ذكرى',
  colors:['#e64980','#862e9c'],content:'memories',
  icon:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"><rect x="5" y="10" width="20" height="28" rx="4" transform="rotate(-10 15 24)"/><rect x="23" y="10" width="20" height="28" rx="4" transform="rotate(8 33 24)" fill="rgba(255,255,255,.25)"/></svg>',
  css:`
@@ -72,6 +72,7 @@ Game.register({
 .mm-bc .im{aspect-ratio:4/3;border-radius:18px;background-color:hsl(var(--h) 60% 60%);background-image:linear-gradient(160deg,hsl(var(--h) 70% 72%),hsl(calc(var(--h) + 40) 60% 45%));background-size:cover;background-position:center;display:grid;place-items:center;font-size:76px}
 .mm-bc .tg{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 4px 4px}
 .mm-bc .tg span{font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px;background:rgba(58,13,28,.08)}
+.mm-bc .wb{font-size:12px;font-weight:800;opacity:.7;margin:0 4px 2px}
 .mm-bc .tg .by{background:var(--mc);color:#2a0d1a}
 .mm-bc h3{font-size:30px;margin:6px 4px 2px;color:#b5174a}
 .mm-bc .dt{font-size:13px;font-weight:700;color:#8a4a5e;margin:0 4px}
@@ -105,7 +106,8 @@ Game.register({
   const {esc,heart,sfx,confetti,shuffle,toast,scoreBar,shrink}=ctx.ui;
   const me=ctx.me,el=ctx.el;
   const C=ctx.content||{};
-  const RAW=(C.pairs&&C.pairs.length?C.pairs:[
+  const TS=(C.title_suggestions||[]).map(t=>ctx.g(t,me));
+  const RAW=(C.pairs&&C.pairs.length?C.pairs:TS.length>=4?TS.slice(0,6).map((t,i)=>({id:'m'+(i+1),title:t,message:''})):[
    {id:'m1',title:'أول صورة لينا',message:'فاكرة اليوم ده؟'},{id:'m2',title:'أول خروجة',message:'من ساعتها وأنا بستنى كل خروجة.'},
    {id:'m3',title:'ضحكتك',message:'أحلى حاجة في يومي.'},{id:'m4',title:'مكاننا',message:'المكان ده بقى بتاعنا.'},
    {id:'m5',title:'يوم مجنون',message:'لسه بضحك كل ما أفتكره.'},{id:'m6',title:'أحلى يوم',message:'لو ينفع يتعاد كل أسبوع.'}]);
@@ -120,7 +122,7 @@ Game.register({
   function pair(id,s=ctx.state){
    const i=Math.max(0,RAW.findIndex(p=>p.id===id)),p=RAW[i]||{},c=cfgOf(id,s)||{};
    const t=c.t?c.t:clean(p.title),d=c.d!=null?c.d:clean(p.date),m=c.m?c.m:clean(p.message);
-   return {id,i,icon:ICONS[i%ICONS.length],h:(i*47+330)%360,t:t||'ذكرى حلوة',d,m:m||'ذكرى من ذكرياتنا ❤️',img:c.img||null,photo:p.photo||null,ph:!c.m&&isPh(p.message)}}
+   return {id,i,by:c.by!=null?c.by:p.by,icon:ICONS[i%ICONS.length],h:(i*47+330)%360,t:t||'ذكرى حلوة',d,m:m||'ذكرى من ذكرياتنا ❤️',img:c.img||null,photo:p.photo||null,ph:!c.m&&isPh(p.message)}}
   const pool=(s=ctx.state)=>RAW.filter(p=>!(p.optional&&isPh(p.message)&&!(cfgOf(p.id,s)||{}).m)).map(p=>p.id);
   const keepCfg=s=>Object.fromEntries(Object.entries(s).filter(([k,v])=>k.startsWith('cfg_')&&v));
 
@@ -239,7 +241,7 @@ Game.register({
    const words=esc(p.m).split(/\s+/).map((w,k)=>`<span style="--d:${k*70}ms">${w}</span>`).join(' ');
    O.innerHTML=`<div class="mm-ov"><div class="mm-big" style="--mc:${ctx.color(r.by)}">${replay?'':burst()}
     <div class="mm-bc"><div class="im" data-ph="${r.id}" style="--h:${p.h};${bgStyle(r.id)}"><span class="em">${p.icon}</span></div>
-     <div class="tg"><span class="by">${replay?'':'لقاها '}${esc(ctx.name(r.by))}</span>${!replay&&s.n?`<span>ذكرى ${idx} من ${s.n}</span>`:''}</div>
+     <div class="tg"><span class="by">${replay?'':'لقاها '}${esc(ctx.name(r.by))}</span>${!replay&&s.n?`<span>ذكرى ${idx} من ${s.n}</span>`:''}</div>${p.by!=null?`<div class="wb">${ctx.g('{كتبها|كتبتها}',p.by)} ${esc(ctx.name(p.by))} ✍️</div>`:''}
      <h3>${esc(p.t)}</h3>${p.d?`<div class="dt">${esc(p.d)}</div>`:''}<p>${words}</p></div>
     <button class="btn wide" id="mmok">كمّل ❤</button></div></div>`;
    paint(O);
@@ -251,6 +253,7 @@ Game.register({
   /* ---------- end ---------- */
   function renderEnd(s){
    boardKey=null;const sc=s.sc||[0,0],w=sc[0]===sc[1]?-1:(sc[0]>sc[1]?0:1);
+   ctx.done({id:'memory.'+ctx.hash(s.deck||[]),w,sc,note:`${s.mv||0} محاولات`,delay:3800});
    const ids=[...new Set(s.deck||[])],W=C.win||{},mt=s.mt||{};
    V.innerHTML=`<div class="center mm-end"><div class="trophy">${heart(w<0?'#ff4d6d':ctx.color(w),'width="84" style="margin:auto" class="beat"')}</div>
     <h3 class="pop" style="animation-delay:.15s">${esc(clean(W.title)||'كل الذكريات اتجمعت ❤️')}</h3>
@@ -273,10 +276,10 @@ Game.register({
   function openEditor(){
    const s=ctx.state;
    O.innerHTML=`<div class="mm-ed"><div class="hd"><button class="ib" id="mmeb" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button><h3>صورنا ورسايلنا</h3></div>
-    <p class="mute center" style="max-width:520px;margin:-4px auto 14px;font-size:14px">اختار صورة لكل ذكرى واكتب رسالتها. اللي تحفظه بيوصل للموبايل التاني على طول.</p>
+    <p class="mute center" style="max-width:520px;margin:-4px auto 14px;font-size:14px">انتو الاتنين تقدروا تختاروا صورة لكل ذكرى وتكتبوا رسالتها، وكل ذكرى بيتكتب عليها مين كتبها. اللي تحفظه بيوصل للموبايل التاني على طول.</p>
     ${RAW.map(r=>{const p=pair(r.id,s),c=cfgOf(r.id,s)||{};
      return`<div class="mm-er" data-id="${r.id}"><label class="th" data-ph="${r.id}" style="--h:${p.h};${bgStyle(r.id)}"><span class="em">${p.icon}</span><small>${c.img?'غيّر الصورة':'+ صورة'}</small><input type="file" accept="image/*"></label>
-      <div class="fs"><input data-k="t" maxlength="40" placeholder="العنوان" value="${esc(c.t??clean(r.title))}"><input data-k="d" maxlength="40" placeholder="التاريخ (اختياري)" value="${esc(c.d??clean(r.date))}"><textarea data-k="m" maxlength="400" placeholder="الرسالة اللي هتظهر لما الكارتين يتطابقوا">${esc(c.m??(isPh(r.message)?'':clean(r.message)))}</textarea></div>
+      <div class="fs"><input data-k="t" maxlength="40" placeholder="العنوان" value="${esc(c.t??clean(r.title))}"><input data-k="d" maxlength="40" placeholder="التاريخ (اختياري)" value="${esc(c.d??clean(r.date))}"><textarea data-k="m" maxlength="400" placeholder="${esc(C.message_placeholder||'الرسالة اللي هتظهر لما الكارتين يتطابقوا')}">${esc(c.m??(isPh(r.message)?'':clean(r.message)))}</textarea></div>
       ${r.optional?'<div class="opt-l">ذكرى إضافية: بتدخل اللعب لما تكتب رسالتها (وبيها يبقى فيه ١٦ كارت)</div>':''}
       <div class="ac">${cfgOf(r.id,s)?'<button class="btn ghost sm" data-x>رجّع الأصلي</button>':''}<button class="btn sm" data-s>احفظ</button></div></div>`}).join('')}
    </div>`;
@@ -284,12 +287,12 @@ Game.register({
    O.querySelector('#mmeb').onclick=()=>{sfx.tap();O.innerHTML=''};
    O.querySelectorAll('.mm-er').forEach(row=>{const id=row.dataset.id;
     const vals=()=>{const o={};row.querySelectorAll('[data-k]').forEach(i=>o[i.dataset.k]=i.value.trim());return o};
-    row.querySelector('[data-s]').onclick=()=>{ctx.set({['cfg_'+id]:{...(cfgOf(id)||{}),...vals()}});sfx.good();toast('اتحفظت ❤')};
+    row.querySelector('[data-s]').onclick=()=>{ctx.set({['cfg_'+id]:{...(cfgOf(id)||{}),...vals(),by:me}});sfx.good();toast('اتحفظت ❤')};
     const x=row.querySelector('[data-x]');if(x)x.onclick=()=>{ctx.set({['cfg_'+id]:null});sfx.tap();toast('رجعت للأصلي');later(openEditor,60)};
     row.querySelector('input[type=file]').onchange=async e=>{const f=e.target.files[0];if(!f)return;
      const sm=row.querySelector('small');sm.textContent='بنرفع...';
      try{const d=await shrink(f,560);const aid=ctx.assets.put(d);imgCache[id]=d;imgSrc[id]='a:'+aid;
-      ctx.set({['cfg_'+id]:{...(cfgOf(id)||{}),...vals(),img:aid}});
+      ctx.set({['cfg_'+id]:{...(cfgOf(id)||{}),...vals(),img:aid,by:me}});
       const th=row.querySelector('.th');th.style.backgroundImage=`url('${d}')`;th.querySelector('.em').style.display='none';sm.textContent='غيّر الصورة';sfx.pop()}
      catch(err){sm.textContent='+ صورة';toast('الصورة دي مش راضية تفتح')}};
    });
@@ -306,7 +309,7 @@ Game.register({
     sfx.good();
     const c=V.querySelector(`.mm-c[data-i="${r.a}"]`);let ox=.5,oy=.45;
     if(c){const b=c.getBoundingClientRect();ox=(b.left+b.width/2)/innerWidth;oy=(b.top+b.height/2)/innerHeight}
-    later(()=>confetti(60,ox,oy),550);
+    later(()=>{confetti(60,ox,oy);[r.a,r.b].forEach(k=>{const e=V.querySelector(`.mm-c[data-i="${k}"]`);if(e)ctx.ui.burst(e,10)})},550);
     later(()=>showReveal(r),1050)}
    if(ph==='end'){const k=(s.deck||[]).join(',')+'|'+(s.mv||0);
     if(endKey!==k){endKey=k;if(boardKey)later(()=>{if(ctx.state.phase==='end')renderEnd(ctx.state)},1100);else renderEnd(s)}}

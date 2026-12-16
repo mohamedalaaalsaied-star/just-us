@@ -8,7 +8,7 @@ const games=[];             // registered modules, in menu order
 let room=null,active=null;  // active = {def, ctx, cleanups}
 const contentCache={};
 /* hooks filled in by admin.js: extra content from the dashboard, hidden games, home extras */
-const hooks={content:async(name,c)=>c,hidden:()=>false,home:()=>{}};
+const hooks={stat:()=>'',content:async(name,c)=>c,hidden:()=>false,home:()=>{},room:()=>{},opened:()=>{}};
 const templates={};
 
 /* ---------------- registry ---------------- */
@@ -24,10 +24,12 @@ async function loadContent(name){
  if(!name)return null;if(name in contentCache)return contentCache[name];
  try{const r=await fetch(`content/${name}.json`,{cache:'no-cache'});contentCache[name]=r.ok?await r.json():null}catch(e){contentCache[name]=null}
  return contentCache[name]}
+/* content for anything outside a game (question of the day...), with the dashboard's additions merged in */
+async function content(name){const c=await loadContent(name);try{return await hooks.content(name,c?JSON.parse(JSON.stringify(c)):null,null)}catch(e){console.error(e);return c}}
 
 /* ---------------- ctx handed to a game ---------------- */
-function makeCtx(def,el,content){
- const scope='g.'+def.id,cl=[];
+function makeCtx(def,el,content,rm){
+ const room=rm,scope='g.'+def.id,cl=[];
  const names=()=>room.names().map((n,i)=>n||(i===room.seat?'أنا':'التاني'));
  const ctx={
   id:def.id,el,content,
@@ -47,27 +49,85 @@ function makeCtx(def,el,content){
   rand:seed=>UI.seeded(seed),
   ui:UI,
   setTitle:t=>{$('#ptitle').textContent=t},
-  exit:()=>room.set('app',{game:null}),
+  exit:()=>room.solo?soloExit():room.set('app',{game:null}),
+  /* a round finished: logs it in "قصتنا", adds hearts, and shows the shared result sheet once per phone.
+     r = {id (same on both phones), title?, w: winner seat|-1, sc:[a,b]?, pct?, note?, quiet?, h?} */
+  done:r=>{try{window.Story&&Story.record(def,r)}catch(e){console.error(e)}},
+  cleanup:fn=>{cl.push(fn)},
+  hash:x=>{const s=typeof x==='string'?x:JSON.stringify(x);let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return(h>>>0).toString(36)},
   _cl:cl
  };
  return ctx}
 
 async function openGame(id){
- if(active&&active.def.id===id)return;
- closeGame();
+ if(active&&active.def.id===id&&!solo)return;
+ const sh=document.getElementById('sheet');if(sh)sh.classList.remove('on');
+ closeGame();soloOff();
  const def=games.find(g=>g.id===id);if(!def)return;
+ const content=await prepare(def);
+ if(!room)return;
+ mount(def,content,room);
+}
+/* shows the skeleton, goes to the game screen and loads the game's content (+ the dashboard's additions) */
+async function prepare(def){
  $('#ptitle').textContent=def.title;
- const el=$('#pbody');el.innerHTML='<div class="waitp"><div class="pulse">'+heart('#fff')+'</div></div>';
+ const el=$('#pbody');el.innerHTML='<div class="skel" aria-label="بنحمّل"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s3"></i><i class="s3"></i></div>';
  go('play');
  let content=await loadContent(def.content);
  try{content=await hooks.content(def.content,content?JSON.parse(JSON.stringify(content)):null,def.id)}catch(e){console.error(e)}
- if(!room)return;
- el.innerHTML='';
- const ctx=makeCtx(def,el,content);active={def,ctx};
- room.setPresence({at:id});
+ return content}
+function mount(def,content,rm){
+ /* a fresh host per mount: timers left over from a previous mount only touch their own, detached host */
+ const box=$('#pbody');box.innerHTML='';const el=document.createElement('div');el.className='gm-host';box.appendChild(el);
+ const ctx=makeCtx(def,el,content,rm);active={def,ctx,content};
+ if(!rm.solo)room.setPresence({at:def.id});
+ try{hooks.opened(def.id)}catch(e){}
  try{def.mount(ctx)}catch(e){console.error(e);el.innerHTML='<p class="center mute">حصلت مشكلة في اللعبة دي</p>'}
 }
-function closeGame(){if(!active)return;try{active.def.unmount&&active.def.unmount(active.ctx)}catch(e){console.error(e)}active.ctx._cl.forEach(u=>u());$('#pbody').innerHTML='';active=null;closeModal();if(room)room.setPresence({at:'home'})}
+
+/* ---------------- one phone, two players ----------------
+   The game runs in a room that lives only on this phone (Net.solo). Whoever holds the phone is "me";
+   passing the phone remounts the game for the other seat behind a curtain, so secrets stay hidden.
+   Games opt out with solo:false; turn-based games name their turn key (soloTurn) and switch by themselves. */
+let solo=null;   // {def, content, room, unT}
+const soloOK=def=>def.solo!==false;
+async function soloStart(id,seat){
+ const def=games.find(g=>g.id===id);if(!def||!room||!soloOK(def))return;
+ const sh=document.getElementById('sheet');if(sh)sh.classList.remove('on');
+ closeGame();soloOff();
+ const d=window.Vault&&Vault.doc,c=d&&d.couple;
+ const sr=Net.solo(room,seat??room.seat,c&&c.names,c&&c.sex);
+ solo={def,room:sr};
+ document.body.classList.add('solo');
+ const content=await prepare(def);if(!solo||solo.room!==sr)return;solo.content=content;
+ soloMount();
+ room.setPresence({at:def.id})}
+function soloMount(){if(!solo)return;mount(solo.def,solo.content,solo.room);soloBar();
+ const k=solo.def.soloTurn;if(k){const sr=solo.room;const u=sr.watch('g.'+solo.def.id,s=>{const t=s[k];if(typeof t==='number'&&t!==sr.seat&&s.phase!=='end'){clearTimeout(solo.tt);solo.tt=setTimeout(()=>{if(solo&&solo.room===sr&&sr.get('g.'+solo.def.id)[k]===t&&t!==sr.seat)soloPass(false)},2600)}});active.ctx._cl.push(u)}}
+function soloBar(){const b=$('#solobar');if(!b||!solo)return;const sr=solo.room,o=sr.other,n=sr.names()[o]||'التاني';
+ b.innerHTML=`<span class="sb-me" style="--pc:${color(sr.seat)}"><i>${esc((sr.names()[sr.seat]||'؟').slice(0,1))}</i>دلوقتي مع ${esc(sr.names()[sr.seat]||'')}</span><button class="btn sm" id="sbpass" style="--pc:${color(o)}">📱 سلّم الموبايل لـ${esc(n)}</button>`;
+ b.hidden=false;b.querySelector('#sbpass').onclick=()=>{sfx.tap();soloPass(true)}}
+/* curtain: hide the screen until the other player taps "أنا ..."; turn games pass without one */
+function soloPass(curtain){if(!solo)return;const sr=solo.room,to=sr.other,n=sr.names()[to]||'التاني';
+ const swap=()=>{if(!solo||solo.room!==sr)return;closeGame(true);sr.setSeat(to);soloMount()};
+ if(!curtain){swap();toast('دور '+n);return}
+ const P=$('#pass');P.style.setProperty('--pc',color(to));
+ const m=sr.presence(to).sex==='m';
+ P.innerHTML=`<div class="center"><svg class="phone" viewBox="0 0 40 64" fill="none" stroke="#fff" stroke-width="3"><rect x="3" y="3" width="34" height="58" rx="7"/><path d="M15 53h10"/></svg>
+  <div class="av" style="background:${color(to)}">${esc(n.slice(0,1))}</div><h2>${m?'هات':'هاتي'} الموبايل يا ${esc(n)}</h2>
+  <p class="mute" style="margin:0 0 22px">${m?'متبصش':'متبصيش'} على الشاشة غير لما الموبايل يبقى معاك${m?'':'ي'}</p>
+  <button class="btn" id="passok">أنا ${esc(n)}، يلا</button></div>`;
+ swap();P.classList.add('on');sfx.flip();
+ P.querySelector('#passok').onclick=()=>{sfx.pop();P.classList.remove('on')}}
+function soloOff(){if(!solo)return;clearTimeout(solo.tt);solo=null;document.body.classList.remove('solo');const b=$('#solobar');if(b)b.hidden=true;$('#pass').classList.remove('on')}
+function soloExit(){closeGame();soloOff();go('home');renderHome()}
+function soloPick(){if(!room)return;const L=games.filter(g=>soloOK(g)&&!hooks.hidden(g.id));
+ modal(`<h3 class="mt">نلعب من موبايل واحد 📱</h3><p class="mute" style="margin:-4px 0 12px">انتو الاتنين جنب بعض؟ اختاروا لعبة، ولما ييجي دور التاني سلّموا الموبايل لبعض.</p>
+  <div class="solo-l">${L.map(g=>`<button class="solo-g" data-sg="${g.id}" style="--c1:${g.colors?.[0]||'#ff4d6d'};--c2:${g.colors?.[1]||'#b5174a'}"><span class="gi">${g.icon||heart('#fff')}</span><b>${esc(g.title)}</b></button>`).join('')}</div>
+  <p class="mute" style="font-size:13px;margin:10px 0 0">النقط والقلوب بتتحسب في «قصتنا» عادي.</p>`,[{t:'إلغاء',c:'ghost'}]);
+ document.querySelector('.solo-l').onclick=e=>{const b=e.target.closest('[data-sg]');if(!b)return;sfx.pop();closeModal();soloStart(b.dataset.sg)}}
+
+function closeGame(swap){UI.say('');$('#peer')&&$('#peer').classList.remove('on');if(!active)return;try{active.def.unmount&&active.def.unmount(active.ctx)}catch(e){console.error(e)}active.ctx._cl.forEach(u=>u());$('#pbody').innerHTML='';active=null;if(!swap){closeModal();if(room)room.setPresence({at:'home'})}}
 
 /* ---------------- shell screens ---------------- */
 function renderCouple(){if(!room)return;const n=room.names();
@@ -77,45 +137,71 @@ function renderCouple(){if(!room)return;const n=room.names();
 }
 function renderHome(){
  const cur=room&&room.get('app').game;
- $('#games').innerHTML=games.filter(g=>!hooks.hidden(g.id)).map((g,i)=>`<button class="g rise" style="--i:${i};--c1:${g.colors?.[0]||'#ff4d6d'};--c2:${g.colors?.[1]||'#b5174a'}" data-g="${g.id}"><div class="gi">${g.icon||heart('#fff')}</div><div><h3>${esc(g.title)}</h3><p>${esc(g.desc||'')}</p></div><svg class="arr" width="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>`).join('');
+ $('#games').innerHTML=games.filter(g=>!hooks.hidden(g.id)).map((g,i)=>`<button class="g rise ${cur===g.id?'live':''}" style="--i:${i};--c1:${g.colors?.[0]||'#ff4d6d'};--c2:${g.colors?.[1]||'#b5174a'}" data-g="${g.id}">${g.isNew?'<span class="badge">جديد</span>':''}<div class="gi">${g.icon||heart('#fff')}</div><h3>${esc(g.title)}</h3>${(()=>{const st=hooks.stat(g.id);return st?`<p class="live">${esc(st)}</p>`:`<p>${esc(g.desc||'')}</p>`})()}</button>`).join('');
  renderCouple();
  try{hooks.home()}catch(e){console.error(e)}
  $('#sndBtn').textContent=LS.get('sound',true)?'الصوت: شغال':'الصوت: مقفول';
 }
 
 /* start({code, seat, name, sex, key}): join the couple's own room (called by admin.js after login) */
+/* card -> screen: the tapped card grows into the game screen */
+function zoomFrom(card){if(UI.RM||!card)return;const r=card.getBoundingClientRect(),z=document.createElement('div');z.className='gzoom';
+ z.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;background:${getComputedStyle(card).backgroundImage}`;
+ z.innerHTML=card.querySelector('.gi')?card.querySelector('.gi').outerHTML:'';document.body.appendChild(z);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{z.classList.add('big')}));
+ setTimeout(()=>z.classList.add('out'),420);setTimeout(()=>z.remove(),900)}
+
+let peerOn=null;
+function peerWatch(){const o=room.other,on=room.online(o),n=room.names()[o]||'التاني',p=$('#peer'),f=(room.presence(o)||{}).sex==='f';
+ if(peerOn!==null&&on!==peerOn){if(!on&&active){p.textContent=f?`${n} خرجت من اللعبة... مستنيينها ترجع`:`${n} خرج من اللعبة... مستنيينه يرجع`;p.classList.add('on')}
+  if(on){p.classList.remove('on');if(active)toast(`${n} ${f?'رجعت':'رجع'} ❤`)}}
+ if(!active)p.classList.remove('on');peerOn=on}
+
 async function start(o){
  if(room&&room.code===o.code&&room.seat===o.seat){go('home');renderHome();return room}
  if(room)leave(true);
- try{room=await Net.open({code:o.code,name:o.name,sex:o.sex,seat:o.seat,key:o.key,raw:true})}catch(e){toast('مش قادرين نوصل للنت، جرّب تاني');sfx.bad();throw e}
- room.onPresence(()=>renderCouple());
+ $('#net').textContent='بنوصل...';$('#net').classList.add('on');
+ try{room=await Net.open({code:o.code,name:o.name,sex:o.sex,seat:o.seat,key:o.key,raw:true})}catch(e){$('#net').classList.remove('on');toast('مش قادرين نوصل للنت، جرّب تاني');sfx.bad();throw e}
+ $('#net').classList.toggle('on',!room.connected());$('#net').textContent='النت فصل، بنحاول نوصل...';
+ room.onPresence(()=>{renderCouple();peerWatch()});peerOn=room.online(room.other);
  room.onStatus(c=>{$('#net').classList.toggle('on',!c);$('#net').textContent='النت فصل، بنحاول نوصل...'});
- room.watch('app',s=>{const g=s.game||null;if(g)openGame(g);else if(active){closeGame();go('home');renderHome()}});
+ room.watch('p.prefs',s=>{if(s.theme&&s.theme!==LS.get('theme','rose'))UI.setTheme(s.theme)});
+ {const t=room.get('p.prefs').theme;if(t)UI.setTheme(t)}
+ room.watch('app',s=>{const g=s.game||null;if(solo){if(g&&g!==solo.def.id){const d=games.find(x=>x.id===g);toast(`${room.names()[room.other]||'التاني'} فتح «${d?d.title:''}» عنده`)}return}
+  if(g)openGame(g);else if(active){closeGame();go('home');renderHome()}});
  room.on('app','rx',(d,m)=>{if(typeof d==='string'&&d.length<12){fly(d);if(!m.mine)sfx.pop()}});
  room.on('app','hi',(d,m)=>{if(!m.mine){toast(room.names()[m.from]+' دخل');sfx.ping()}});
  room.emit('app','hi',1);
- $('#rx').hidden=false;
+ $('#rx').hidden=false;document.body.classList.add('rxon');
+ try{hooks.room(room)}catch(e){console.error(e)}
  renderHome();
  const g=room.get('app').game;if(g)openGame(g);else go('home');
  return room}
-function leave(quiet){closeGame();if(room)room.leave();room=null;$('#rx').hidden=true;if(!quiet)go('auth')}
+function leave(quiet){closeGame();soloOff();if(room)room.leave();room=null;$('#rx').hidden=true;document.body.classList.remove('rxon');if(!quiet)go('auth')}
 
 /* ---------------- wiring ---------------- */
 function boot(){
  UI.startBg();
  document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){sfx.tap();go(g.dataset.go)}});
- $('#games').onclick=e=>{const b=e.target.closest('[data-g]');if(!b||!room)return;sfx.pop();room.set('app',{game:b.dataset.g})};
- $('#pback').onclick=()=>{sfx.tap();room&&room.set('app',{game:null})};
+ $('#games').onclick=e=>{const b=e.target.closest('[data-g]');if(!b||!room)return;sfx.pop();zoomFrom(b);room.set('app',{game:b.dataset.g})};
+ $('#pback').onclick=()=>{sfx.tap();if(solo)return soloExit();room&&room.set('app',{game:null})};
+ $('#nav').onclick=e=>{const b=e.target.closest('[data-nv]');if(!b)return;const v=b.dataset.nv;sfx.tap();
+  if(v==='rx'){$('#rx').classList.toggle('open');return}if(v==='story'){window.Us&&Us.openTile?Us.openTile('story'):go('story');return}if(v==='settings'){$('#setBtn').click();return}go('home')};
+ $('#pTalk').onclick=()=>{if(!room)return;sfx.pop();room.set('app',{game:'talk'})};
+ $('#pSolo').onclick=()=>{sfx.tap();soloPick()};
  $('#sndBtn').onclick=()=>{LS.set('sound',!LS.get('sound',true));renderHome();sfx.tap()};
  /* reactions */
  const RX=['❤️','😂','😘','🥺','🔥','👏'];
  $('#rx .rl').innerHTML=RX.map(r=>`<button data-r="${r}" aria-label="${r}">${r}</button>`).join('');
  $('#rx .rt').onclick=()=>{$('#rx').classList.toggle('open');sfx.tap()};
  $('#rx .rl').onclick=e=>{const b=e.target.closest('[data-r]');if(!b||!room)return;room.emit('app','rx',b.dataset.r)};
+ /* close the reactions list when tapping anywhere else */
+ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#rx'))$('#rx').classList.remove('open')});
+ if(window.Us)Us.boot();
  if(window.Admin)Admin.boot();
 }
 
-window.Game={register,unregister,boot,start,leave,hooks,renderHome,
+window.Game={register,unregister,boot,start,leave,hooks,renderHome,content,
  template(name,fn){templates[name]=fn},make(name,data){return templates[name]?templates[name](data):null},
- get room(){return room},get list(){return games.slice()},get active(){return active&&active.def.id}};
+ get room(){return room},solo:soloPick,soloStart,get soloRoom(){return solo&&solo.room},get list(){return games.slice()},get active(){return active&&active.def.id}};
 })();

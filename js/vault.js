@@ -139,7 +139,7 @@ const Vault={
    if(!c){delete photoMem[id];return null}
    try{const u='data:image/jpeg;base64,'+b64(await unseal(dek,c));photoMem[id]=u;return u}catch(e){delete photoMem[id];return null}})()},
  async delPhoto(id){delete photoMem[id];idb.del(sess.did+'/'+id);await B().pub(T.a(sess.did,id),null,true)},
- allPhotoIds(){const d=doc||BLANK(),s=new Set(d.photos.map(p=>p.id));d.memories.forEach(m=>(m.ph||[]).forEach(x=>s.add(x)));return[...s]},
+ allPhotoIds(){const d=doc||BLANK(),s=new Set(d.photos.map(p=>p.id));d.memories.forEach(m=>(m.ph||[]).forEach(x=>s.add(x)));(d.rewards||[]).forEach(r=>r.ph&&s.add(r.ph));return[...s]},
 
  /* republish everything this phone has (after a broker wipe) */
  async republish(){heal();if(doc.k)B().pub(T.k(sess.vid),{w:doc.k.w,d:sess.did},true);let n=0;
