@@ -5,57 +5,66 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16070d">
 <title>لعبتنا</title>
-<meta name="description" content="لعبة أونلاين لاتنين بس: خمس ألعاب حب وتحديات تلعبوها سوا كل واحد من موبايله.">
+<meta name="description" content="مساحة خاصة لاتنين بس: ألعاب وذكريات وصور، كل واحد من موبايله.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Lalezar&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
 <canvas id="bg"></canvas>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8fa3"/><stop offset="1" stop-color="#e8365c"/></linearGradient></defs></svg>
 
-<!-- 1. your name (once per phone) -->
-<section class="screen" id="setup"><div class="wrap">
+<!-- 1. login: one password for the two of you -->
+<section class="screen" id="auth"><div class="wrap">
   <div class="hero rise"><svg class="logo beat" viewBox="0 0 100 100"><path fill="url(#lg)" d="M50 88C20 66 6 50 6 32 6 18 17 8 30 8c9 0 16 5 20 12 4-7 11-12 20-12 13 0 24 10 24 24 0 18-14 34-44 56z"/><path fill="#fff" opacity=".35" d="M24 22c-6 2-9 8-8 14 1-6 5-10 10-11z"/></svg>
-  <h1>لعبتنا</h1><p class="mute" style="margin:4px 0 0">خمس ألعاب لينا إحنا الاتنين بس، كل واحد من موبايله</p></div>
-  <div class="card stack rise" style="--i:2;margin-top:18px">
-    <div class="lbl">اسمك</div><input id="myname" maxlength="14" placeholder="اسمك أو اسم الدلع">
-    <div class="seg" id="segsex" style="margin:4px 0 0"><button data-s="m" class="on">أنا ولد</button><button data-s="f">أنا بنت</button></div>
-    <button class="btn wide" id="saveName" style="margin-top:6px">يلا</button>
+  <h1>لعبتنا</h1><p class="mute" style="margin:4px 0 0">مساحتنا الخاصة، محدش يدخلها غيرنا</p></div>
+  <form class="card stack rise lock-card" style="--i:2;margin-top:18px" id="authf" autocomplete="on">
+    <div class="lk-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor"/></svg></div>
+    <input type="text" name="username" value="lobtna" autocomplete="username" hidden>
+    <div class="pw"><input id="apw" type="password" autocomplete="current-password" placeholder="الباسورد" aria-label="الباسورد"><button type="button" class="eye" aria-label="اظهر الباسورد"></button></div>
+    <button class="btn wide" id="alogin" type="submit">ادخل</button>
+    <p class="center mute" id="amsg" style="margin:0;min-height:1.6em"></p>
+  </form>
+  <div class="center stack" style="margin-top:14px;gap:6px">
+    <button class="btn ghost sm" id="anew">أول مرة؟ اعمل مساحتكم</button>
+    <button class="linkb" id="arestore">عندي نسخة احتياطية</button>
   </div>
 </div></section>
 
-<!-- 2. lobby: create or join a room -->
-<section class="screen" id="lobby"><div class="wrap">
-  <div class="hero"><svg class="logo beat" viewBox="0 0 100 100"><path fill="url(#lg)" d="M50 88C20 66 6 50 6 32 6 18 17 8 30 8c9 0 16 5 20 12 4-7 11-12 20-12 13 0 24 10 24 24 0 18-14 34-44 56z"/></svg>
-  <h1>لعبتنا</h1><p class="mute" id="hello" style="margin:4px 0 0"></p></div>
-  <div class="card rise" style="--i:1;margin-top:16px">
-    <div class="seg" id="segc"><button class="on" data-m="c">أعمل غرفة</button><button data-m="j">عندي كود</button></div>
-    <div id="lcreate" class="stack center"><p class="mute" style="margin:0">اعمل غرفة وابعت اللينك أو الكود للي بتحبه، وأول ما يدخل تبدأوا.</p><button class="btn gold wide" id="bcreate">اعمل غرفة جديدة</button></div>
-    <div id="ljoin" class="stack" hidden><input id="jcode" class="codein" maxlength="5" placeholder="ABCDE" autocomplete="off" autocapitalize="characters"><button class="btn wide" id="bjoin">ادخل</button></div>
-    <p class="center mute" id="lmsg" style="margin:12px 0 0;min-height:1.6em"></p>
-  </div>
-  <div class="center" style="margin-top:12px"><button class="btn ghost sm" id="rename">غيّر اسمي</button></div>
+<!-- 2. first time: make the space and the password -->
+<section class="screen" id="newv"><div class="wrap"><div class="top"><button class="ib" data-go="auth" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button><h2>مساحتنا</h2><span style="width:44px"></span></div>
+  <form class="card stack rise" id="newf">
+    <div class="lbl">انت</div><div class="row nw"><input id="n0" maxlength="14" placeholder="اسمك"><div class="seg sx" data-i="0"><button type="button" data-s="m" class="on">ولد</button><button type="button" data-s="f">بنت</button></div></div>
+    <div class="lbl">اللي بتحبه</div><div class="row nw"><input id="n1" maxlength="14" placeholder="اسمها"><div class="seg sx" data-i="1"><button type="button" data-s="m">ولد</button><button type="button" data-s="f" class="on">بنت</button></div></div>
+    <div class="lbl">بقالنا مع بعض من (اختياري)</div><input id="nsince" type="date">
+    <hr class="hr">
+    <div class="lbl">باسورد الدخول <small class="mute">(هتديه ليها عشان تدخل)</small></div>
+    <input type="text" name="username" value="lobtna" autocomplete="username" hidden>
+    <div class="pw"><input id="npw" type="password" autocomplete="new-password" placeholder="٦ حروف أو أكتر"><button type="button" class="eye" aria-label="اظهر الباسورد"></button></div>
+    <div class="pw"><input id="npw2" type="password" autocomplete="new-password" placeholder="اكتبه تاني"><button type="button" class="eye" aria-label="اظهر الباسورد"></button></div>
+    <div class="lbl">باسورد لوحة التحكم <small class="mute">(ليك انت بس، اختياري)</small></div>
+    <div class="pw"><input id="napw" type="password" autocomplete="new-password" placeholder="عشان تضيف صور وذكريات وأسئلة"><button type="button" class="eye" aria-label="اظهر الباسورد"></button></div>
+    <button class="btn gold wide" id="ncreate" type="submit">اعمل مساحتنا</button>
+    <p class="center mute" id="nmsg" style="margin:0;min-height:1.6em"></p>
+  </form>
 </div></section>
 
-<!-- 3. waiting for partner -->
-<section class="screen" id="wait"><div class="wrap">
-  <div class="waitp rise"><div class="pulse"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21C6 16.6 2 13.2 2 8.6 2 5.5 4.4 3 7.4 3c1.9 0 3.6 1 4.6 2.6C13 4 14.7 3 16.6 3 19.6 3 22 5.5 22 8.6c0 4.6-4 8-10 12.4z"/></svg></div><h2 style="font-size:30px">مستنيين التاني يدخل</h2><p class="mute" style="margin:0">ابعت اللينك، أو الكود ده</p></div>
-  <div class="card center rise" style="--i:1">
-    <div class="code" id="wcode"></div>
-    <p class="mute" id="wlink" style="direction:ltr;font-size:13px;overflow-wrap:anywhere;margin:0 0 14px;user-select:text"></p>
-    <div class="stack"><a class="btn gold wide" id="wwa" href="#" target="_blank" rel="noopener" style="text-decoration:none">ابعت على واتساب</a><button class="btn ghost wide" id="wcopy">انسخ اللينك</button><button class="btn ghost sm" id="wskip">ادخل القائمة لحد ما ييجي</button></div>
-  </div>
+<!-- 3. which of the two of us is on this phone -->
+<section class="screen" id="who"><div class="wrap">
+  <div class="hero rise"><svg class="logo beat" viewBox="0 0 100 100"><path fill="url(#lg)" d="M50 88C20 66 6 50 6 32 6 18 17 8 30 8c9 0 16 5 20 12 4-7 11-12 20-12 13 0 24 10 24 24 0 18-14 34-44 56z"/><path fill="#fff" opacity=".35" d="M24 22c-6 2-9 8-8 14 1-6 5-10 10-11z"/></svg><h1 style="font-size:40px">مين معانا؟</h1><p class="mute" style="margin:4px 0 0">الموبايل ده بتاع مين فيكم</p></div>
+  <div class="whos" id="whos"></div>
 </div></section>
 
 <!-- 4. home menu -->
 <section class="screen" id="home"><div class="wrap">
   <div class="hero"><svg class="logo beat" viewBox="0 0 100 100"><path fill="url(#lg)" d="M50 88C20 66 6 50 6 32 6 18 17 8 30 8c9 0 16 5 20 12 4-7 11-12 20-12 13 0 24 10 24 24 0 18-14 34-44 56z"/><path fill="#fff" opacity=".35" d="M24 22c-6 2-9 8-8 14 1-6 5-10 10-11z"/></svg>
   <h1>لعبتنا</h1><div class="couple" id="couple"></div></div>
-  <p class="center mute" style="margin:10px 0 0;font-size:14px">أي لعبة تختاروها بتتفتح عندكم انتو الاتنين</p>
+  <div id="homex"></div>
+  <h3 class="sec-t">ألعابنا <small>أي لعبة تختاروها بتتفتح عندكم انتو الاتنين</small></h3>
   <div class="games" id="games"></div>
-  <div class="foot"><button class="btn ghost sm" id="setBtn">الإعدادات</button><button class="btn ghost sm" id="sndBtn"></button></div>
+  <div class="foot"><button class="btn ghost sm" id="setBtn">الإعدادات</button><button class="btn ghost sm" id="admBtn">لوحة التحكم</button><button class="btn ghost sm" id="sndBtn"></button></div>
 </div></section>
 
 <!-- 5. the active game is mounted into #pbody -->
@@ -66,10 +75,27 @@
 
 <!-- 6. settings -->
 <section class="screen" id="settings"><div class="wrap"><div class="top"><button class="ib" data-go="home" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button><h2>الإعدادات</h2><span style="width:44px"></span></div>
-  <div class="card stack"><div class="lbl">اسمك</div><input id="sname" maxlength="14"><button class="btn" id="ssave">حفظ</button></div>
-  <div class="card stack center" style="margin-top:14px"><div class="lbl">كود الغرفة</div><div class="code" id="scode"></div><button class="btn ghost" id="sinvite">ابعت الدعوة تاني</button><button class="btn ghost" id="sleave">اخرج من الغرفة</button></div>
+  <div class="card stack center"><div class="lbl">الموبايل ده بتاع</div><div class="disp" id="sme" style="font-size:30px"></div><button class="btn ghost" id="sswap">مش أنا</button></div>
+  <div class="card stack center" style="margin-top:14px"><p class="mute" style="margin:0">ابعت اللينك ده للي بتحبه، وهي تدخل بنفس الباسورد</p><button class="btn ghost" id="sshare">ابعت اللينك على واتساب</button><button class="btn ghost" id="slogout">تسجيل خروج من الموبايل ده</button></div>
 </div></section>
 
+<!-- 7. our memories (timeline) -->
+<section class="screen" id="memo"><div class="wrap"><div class="top"><button class="ib" data-go="home" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button><h2>ذكرياتنا</h2><span style="width:44px"></span></div>
+  <div id="memol"></div>
+</div></section>
+
+<!-- 8. photo album -->
+<section class="screen" id="album"><div class="wrap"><div class="top"><button class="ib" data-go="home" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button><h2>صورنا</h2><span style="width:44px"></span></div>
+  <div id="albl"></div>
+</div></section>
+
+<!-- 9. dashboard -->
+<section class="screen" id="admin"><div class="wrap"><div class="top"><button class="ib" data-go="home" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button><h2>لوحة التحكم</h2><span style="width:44px"></span></div>
+  <div class="tabs" id="atabs"></div>
+  <div id="abody"></div>
+</div></section>
+
+<div id="viewer" aria-hidden="true"><button class="vx ib" aria-label="قفل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="vs"></div><div class="vc"></div><button class="vp ib" aria-label="اللي قبلها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button><button class="vn ib" aria-label="اللي بعدها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button></div>
 <div id="rx" hidden><button class="rt" aria-label="ريأكشن"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21C6 16.6 2 13.2 2 8.6 2 5.5 4.4 3 7.4 3c1.9 0 3.6 1 4.6 2.6C13 4 14.7 3 16.6 3 19.6 3 22 5.5 22 8.6c0 4.6-4 8-10 12.4z"/></svg></button><div class="rl"></div></div>
 <div class="net" id="net"></div>
 <div id="modal"><div class="mbox"><div class="mcn"></div><div class="mb"></div></div></div>
@@ -79,12 +105,15 @@
 <script src="js/core.js"></script>
 <script src="js/net.js"></script>
 <script src="js/app.js"></script>
+<script src="js/vault.js"></script>
+<script src="js/admin.js"></script>
 <!-- game modules: each file only calls Game.register({...}). See GAME_API.md -->
 <script src="games/know.js"></script>
 <script src="games/wheel.js"></script>
 <script src="games/memory.js"></script>
 <script src="games/treasure.js"></script>
 <script src="games/wyr.js"></script>
+<script src="games/quiz.js"></script>
 <script>Game.boot()</script>
 </body>
 </html>

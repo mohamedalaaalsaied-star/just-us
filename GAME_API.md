@@ -10,7 +10,11 @@ The app is static files. Two phones join one **room** (5-letter code or `#r-CODE
 | `css/base.css` | design tokens, shared components, animations | core thread |
 | `js/core.js` | `window.UI`: helpers, sound, toast, modal, confetti, reactions | core thread |
 | `js/net.js` | `window.Net`: rooms, presence, shared state, events, images | core thread |
-| `js/app.js` | `window.Game`: lobby, menu, synced navigation, registry, `ctx` | core thread |
+| `js/app.js` | `window.Game`: menu, synced navigation, registry, `ctx`, `Game.start` | core thread |
+| `js/vault.js` | `window.Vault`: password login, the couple's encrypted data, photos, backup | dashboard thread |
+| `js/admin.js` | `window.Admin`: login screens, home extras, memories/album, dashboard (لوحة التحكم) | dashboard thread |
+| `css/admin.css` | styles for the above | dashboard thread |
+| `games/quiz.js` | template for quizzes made in the dashboard (`Game.template('quiz', …)`) | dashboard thread |
 | `games/<id>.js` | ONE mini-game each; only calls `Game.register` | one thread per game |
 | `content/*.json` | all game text | content thread |
 | `legacy/offline.html` | old single-phone version, reference only | nobody |
@@ -73,4 +77,13 @@ Opening/closing is synced: tapping a menu card opens the game on both phones; th
 ## Testing without phones
 
 Serve the folder (`python3 -m http.server`) and open two tabs on one computer:
-`/?net=local` and `/?net=local&p=2#r-CODE`. `net=local` syncs tabs through the browser instead of the internet; `p=2` gives the second tab its own name and seat. Without `net=local` the game uses two public MQTT brokers (EMQX and HiveMQ) at the same time.
+`/?net=local` and `/?net=local&p=2` (log in with the same password). `net=local` syncs tabs through the browser instead of the internet; `p=2` gives the second tab its own name and seat. Without `net=local` the game uses two public MQTT brokers (EMQX and HiveMQ) at the same time.
+
+## Login, privacy and the dashboard
+
+- There is no lobby any more. The first visitor makes the couple's space (names + a login password + an optional dashboard password). Both phones log in with the login password and pick who they are; they always land in the same room.
+- `vault.js` derives a topic id and a wrapping key from the password (PBKDF2), so the password is never stored or sent. The couple's data (names, dates, memories, photos, notes, extra questions, custom quizzes) is AES-GCM encrypted on the phone before it reaches the brokers. Game rooms are encrypted with the same key (`Net.open({key})`), so the public brokers only ever see ciphertext.
+- It is still a static site: anyone can load the page and the game code, but without the password they can't read or join anything. The dashboard password is a soft lock (whoever has the login password could get around it with developer tools).
+- Optional `lock.json` (`{"vid": …}`, downloaded from the dashboard's الأمان tab) next to `index.html` hides "make a new space" and makes the login accept only that password.
+- Dashboard content reaches games through `Game.hooks.content`: extra questions are merged into `who-knows`, `wheel`, `would-you-rather`; memories with photos become the memory game's pairs. Hidden games: `Game.hooks.hidden`.
+- Local test: `?net=local` (first tab creates the space) and `?net=local&p=2` (second tab logs in with the same password).
