@@ -53,14 +53,57 @@ function localTransport(code){
   onMsg(f){h=f},onStatus(f){st=f},close(){ch&&ch.close()}
  }}
 
+/* ---------- end-to-end encryption wrapper ----------
+   With a key (the couple's vault key, AES-GCM) every payload is sealed before it leaves
+   the phone, so the public brokers only ever see ciphertext. Unsealed messages are ignored. */
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function seal(key,obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj))));const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return{x:b64(o)}}
+async function unseal(key,rec){const u=unb64(rec.x);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},key,u.subarray(12))))}
+function sealed(T,key){
+ let h=()=>{},chain=Promise.resolve();
+ T.onMsg((path,data)=>{if(data==null)return h(path,null);if(!data||typeof data.x!=='string')return;unseal(key,data).then(d=>h(path,d),()=>{})});
+ return{
+  async connect(will){return T.connect({path:will.path,data:await seal(key,will.data)})},
+  /* keep publish order: each seal waits for the previous one */
+  pub(path,data,retain){if(data==null){chain=chain.then(()=>T.pub(path,null,retain));return}chain=chain.then(()=>seal(key,data)).then(d=>T.pub(path,d,retain),()=>{})},
+  onMsg(f){h=f},onStatus:f=>T.onStatus(f),close:()=>T.close()
+ }}
+
+/* ---------- bus: exact-topic pub/sub with retained messages (used by vault.js) ---------- */
+function bus(){
+ const subs={};const deliver=(t,d)=>{const s=subs[t];if(s&&d!=null)s.forEach(f=>{try{f(d)}catch(e){console.error(e)}})};
+ if(new URLSearchParams(location.search).get('net')==='local'){
+  const ch=new BroadcastChannel('lobtna-bus');ch.onmessage=e=>deliver(e.data.t,e.data.d);
+  return{ready:Promise.resolve(),
+   sub(t,f){(subs[t]||(subs[t]=new Set())).add(f);setTimeout(()=>{const v=localStorage.getItem('lbbus:'+t);if(v&&subs[t]&&subs[t].has(f))f(JSON.parse(v))},40);return()=>subs[t].delete(f)},
+   pub(t,d,ret){if(ret){try{d==null?localStorage.removeItem('lbbus:'+t):localStorage.setItem('lbbus:'+t,JSON.stringify(d))}catch(e){}}ch.postMessage({t,d});setTimeout(()=>deliver(t,d),0);return Promise.resolve()},
+   close(){ch.close()}}}
+ let clients=[];
+ const ready=loadScript(MQTT_SRC).then(()=>{const cid='lv_'+uid(8);
+  clients=BROKERS.map((url,i)=>{const c=window.mqtt.connect(url,{clientId:cid+'_'+i,clean:true,keepalive:30,reconnectPeriod:3000,connectTimeout:9000});
+   c.on('connect',()=>{const ts=Object.keys(subs).filter(t=>subs[t].size);if(ts.length)c.subscribe(ts,{qos:1})});
+   c.on('error',()=>{});
+   c.on('message',(t,p)=>{if(!p||!p.length)return;try{deliver(t,JSON.parse(new TextDecoder().decode(p)))}catch(e){}});return c});
+  return new Promise(r=>{const t=setTimeout(r,10000);clients.forEach(c=>c.once('connect',()=>{clearTimeout(t);r()}))})});
+ return{ready,
+  sub(t,f){const s=subs[t]||(subs[t]=new Set());const first=!s.size;s.add(f);if(first)clients.forEach(c=>c.connected&&c.subscribe(t,{qos:1}));
+   return()=>{s.delete(f);if(!s.size)clients.forEach(c=>c.connected&&c.unsubscribe(t))}},
+  /* publishes go to both brokers; mqtt.js queues them while a broker is reconnecting */
+  pub(t,d,ret){return ready.then(()=>{const p=d==null?'':JSON.stringify(d);clients.forEach(c=>c.publish(t,p,{qos:1,retain:!!ret}))})},
+  close(){clients.forEach(c=>{try{c.end(true)}catch(e){}})}}
+}
+
 /* ---------- room ---------- */
 /* Net.open({code, name, create}) -> Promise<Room>
    create:true makes you seat 0. A joiner takes seat 1 (or the seat that already has their name). */
-async function open({code,name,create,sex}){
- code=cleanCode(code);
+/* Vault rooms pass {seat, key, raw:true}: fixed seat, long random code, encrypted payloads. */
+async function open({code,name,create,sex,seat:fixed,key,raw}){
+ code=raw?String(code):cleanCode(code);
  const mode=new URLSearchParams(location.search).get('net')==='local'?'local':'mqtt';
- const T=mode==='local'?localTransport(code):mqttTransport(code);
- const saved=UI.LS.get('seat.'+code,null);
+ let T=mode==='local'?localTransport(code):mqttTransport(code);
+ if(key)T=sealed(T,key);
+ const saved=fixed!=null?fixed:UI.LS.get('seat.'+code,null);
  let seat=create?0:(saved??1);
  const pres=[null,null];               // presence of both seats
  const state={};                       // scope -> key -> {v,by,val}
@@ -101,7 +144,7 @@ async function open({code,name,create,sex}){
  if(!create&&saved==null){
   if(pres[0]&&pres[0].name===name&&!(pres[1]&&pres[1].name===name))seat=0;else seat=1;
  }
- if(!create&&!pres[0]&&!pres[1]){T.close();throw new Error('no_room')}
+ if(fixed==null&&!create&&!pres[0]&&!pres[1]){T.close();throw new Error('no_room')}
  UI.LS.set('seat.'+code,seat);
  const pub=()=>T.pub('p/'+seat,{...myPres,on:true,t:Date.now()},true);
  pub();
@@ -136,5 +179,5 @@ async function open({code,name,create,sex}){
  };
  return room}
 
-window.Net={open,newCode,cleanCode};
+window.Net={open,newCode,cleanCode,bus,uid};
 })();
