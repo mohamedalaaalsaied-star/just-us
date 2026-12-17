@@ -76,6 +76,9 @@ function partnerCard(){const r=R(),o=ot(),p=r&&r.presence(o),on=r&&r.online(o);
    <button class="us-mymood" id="usmood">${moodToday(myMood)?`مودك: <span>${esc(myMood.e)}</span>`:'مودك النهارده إيه؟'}</button></div>
   <div class="us-act"><button class="btn sm us-ping" id="usping">${on?heart('#fff'):'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2z"/></svg>'}${g(on?'{ناديله|نادي عليها}':'{ابعتله|ابعتلها}',o)}</button>
   <button class="btn ghost sm us-note" id="usnote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>رسالة</button></div></div>`}
+function hello(){const h=new Date().getHours(),m=me(),n=nm(m);
+ const t=h<5?'لسه صاحي{|ة}':h<12?'صباح الخير':h<17?'يومك حلو':h<21?'مساء الخير':'سهران{|ة}';
+ return`<p class="hello rise" style="--i:0">${esc(g(t,m))} يا ${esc(n)} ${h<12&&h>=5?'☀️':h<17?'🌤️':'🌙'}</p>`}
 function statsRow(){const d=D(),since=d&&d.couple.since&&new Date(d.couple.since+'T00:00:00'),t=new Date(dkey()+'T00:00:00');
  const s=streak();let h='<div class="us-line rise" style="--i:1">';
  if(since&&since<=t){const n=Math.round((t-since)/DAY);h+=`<span class="us-lc"><b class="hx-n" data-n="${n}">${AR(counted?n:0)}</b> يوم مع بعض</span>`}
@@ -97,7 +100,7 @@ function tiles(){const d=D(),mc=(d.memories||[]).length,pc=(d.photos||[]).length
  return`<h3 class="sec-h1">قصتنا</h3><div class="hx-tiles sm">${T.map((t,i)=>`<button class="tile rise" style="--i:${14+i}" data-to="${t[0]}"><span class="ti ${t[4]||''}" ${t[4]?`id="${t[4]}"`:''}>${t[1]}</span><b>${t[2]}</b><small>${t[3]}</small></button>`).join('')}</div>`}
 
 function renderHome(){const el=$('#homex'),d=D();if(!el||!d)return;
- el.innerHTML=(R()?partnerCard():'')+statsRow()+(R()?dailyCard():'')+datesStrip()+noteCard()+installBanner();
+ el.innerHTML=hello()+(R()?partnerCard():'')+statsRow()+(R()?dailyCard():'')+datesStrip()+noteCard()+installBanner();
  const ht=$('#homet');if(ht)ht.innerHTML=tiles();
  const nx=nextDates()[0];if(nx&&nx.days===0&&celebrated!==nx.title){celebrated=nx.title;setTimeout(()=>confetti(160),600);toast(`النهارده ${nx.title} ${nx.emoji}`)}
  const cn=el.querySelector('.hx-n');if(cn&&!counted){counted=true;const N=+cn.dataset.n,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1600);cn.textContent=AR(Math.round(N*(1-Math.pow(1-k,3))));if(k<1&&cn.isConnected)requestAnimationFrame(f)};requestAnimationFrame(f)}
@@ -197,7 +200,7 @@ function wireLook(){const th=$('#sthemes');if(!th)return;
  paint();
  th.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;UI.setTheme(b.dataset.t);if(R())R().set('p.prefs',{theme:b.dataset.t});sfx.pop();paint()};
  $('#szoom').onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;UI.setZoom(+b.dataset.z);sfx.tap();paint()};
- $('#svol').oninput=e=>{const v=+e.target.value;LS.set('vol',v);LS.set('sound',v>0);Game.renderHome&&$('#sndBtn')&&($('#sndBtn').textContent=v>0?'الصوت: شغال':'الصوت: مقفول')};
+ $('#svol').oninput=e=>{const v=+e.target.value;LS.set('vol',v);LS.set('sound',v>0);Game.renderHome&&Game.renderHome()};
  $('#svol').onchange=()=>sfx.good();
  $('#smus').oninput=e=>UI.music.set(+e.target.value);
  $('#shap').onchange=e=>{LS.set('haptic',e.target.checked);sfx.tap()};

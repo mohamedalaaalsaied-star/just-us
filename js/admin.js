@@ -31,6 +31,7 @@ async function boot(){
  wireAuth();wireHome();wireViewer();
  Game.hooks.content=mergeContent;
  Game.hooks.hidden=id=>!!(D()&&(D().hidden||[]).includes(id));
+ Game.hooks.sort=L=>{const o=(D()&&D().order)||[];if(!o.length)return L;const ix=g=>{const i=o.indexOf(g.id);return i<0?999+L.indexOf(g):i};return L.slice().sort((a,b)=>ix(a)-ix(b))};
  Game.hooks.home=()=>Us.renderHome();
  Game.hooks.room=r=>Us.onRoom(r);
  Game.hooks.opened=id=>Us.onGameOpen(id);
@@ -121,9 +122,9 @@ async function mergeContent(name,c){const d=D();if(!d)return c;const x=d.extra||
 
 /* ================= home extras ================= */
 /* the home dashboard itself lives in us.js; this keeps the dashboard button's lock icon right */
-function adminLabel(){$('#admBtn').innerHTML=(Vault.hasAdmin()&&!adminOk?ICON.lock:'')+'لوحة التحكم'}
+function adminLabel(){$('#admBtn').innerHTML=(Vault.hasAdmin()&&!adminOk?ICON.lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>')+'<span>التحكم</span>'}
 function wireHome(){
- $('#setBtn').onclick=()=>{sfx.tap();$('#sme').textContent=nm(meSeat()??0);go('settings')};
+ $('#setBtn').onclick=()=>{sfx.tap();const m=meSeat()??0;$('#sme').textContent=nm(m);const a=$('#sav');a.textContent=nm(m).slice(0,1);a.dataset.avs=m;delete a.dataset.avd;a.style.setProperty('--pc',`var(--p${m})`);go('settings')};
  $('#sswap').onclick=()=>{Game.leave(true);LS.del('vseat');showWho()};
  $('#sshare').onclick=()=>{const u=location.origin+location.pathname;open('https://wa.me/?text='+encodeURIComponent('تعالي نلعب سوا ❤ '+u),'_blank','noopener')};
  $('#slogout').onclick=()=>modal('<h3 class="center" style="font-size:26px">تسجيل خروج؟</h3><p class="center mute">هتحتاج الباسورد عشان تدخل تاني من الموبايل ده.</p>',[{t:'اخرج',f:()=>{Game.leave(true);Vault.logout();adminOk=false;qsig=null;$('#auth').classList.remove('picking');$('#apick').hidden=true;seatsBeforeLogin();go('auth')}},{t:'لا',c:'ghost'}]);
@@ -337,9 +338,11 @@ function tGames(el,d){
  const hid=new Set(d.hidden||[]);
  el.innerHTML=`<button class="btn wide gold rise" id="gnew">${ICON.plus} اعمل لعبة جديدة</button>
   <p class="mute center" style="font-size:13px;margin:8px 0 14px">مسابقة بأسئلتك انت: تختار الأسئلة والإجابة الصح، وتلعبوها أونلاين زي باقي الألعاب.</p>
-  <div class="al">${Game.list.map(gm=>`<div class="ai rise"><span class="gi2" style="--c1:${gm.colors?.[0]||'#ff4d6d'};--c2:${gm.colors?.[1]||'#b5174a'}">${gm.icon||''}</span><div><b>${esc(gm.title)}</b><small>${gm.custom?`لعبتك · ${AR(gm.qn)} سؤال`:'لعبة أساسية'}</small></div><div class="aa">${gm.custom?`<button class="ib sm" data-qe="${gm.qid}" aria-label="تعديل">${ICON.edit}</button><button class="ib sm" data-qd="${gm.qid}" aria-label="مسح">${ICON.del}</button>`:''}<label class="sw" aria-label="تظهر في القائمة"><input type="checkbox" data-hd="${gm.id}" ${hid.has(gm.id)?'':'checked'}><i></i></label></div></div>`).join('')}</div>`;
+  <div class="lbl" style="margin-bottom:8px">ترتيب الألعاب في الرئيسية <small class="mute">(بالأسهم)</small></div><div class="al">${Game.hooks.sort(Game.list).map((gm,i,A)=>`<div class="ai rise"><span class="ord"><button class="ib sm" data-up="${gm.id}" aria-label="لفوق" ${i?'':'disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg></button><button class="ib sm" data-dn="${gm.id}" aria-label="لتحت" ${i<A.length-1?'':'disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button></span><span class="gi2" style="--c1:${gm.colors?.[0]||'#ff4d6d'};--c2:${gm.colors?.[1]||'#b5174a'}">${gm.icon||''}</span><div><b>${esc(gm.title)}</b><small>${gm.custom?`لعبتك · ${AR(gm.qn)} سؤال`:'لعبة أساسية'}</small></div><div class="aa">${gm.custom?`<button class="ib sm" data-qe="${gm.qid}" aria-label="تعديل">${ICON.edit}</button><button class="ib sm" data-qd="${gm.qid}" aria-label="مسح">${ICON.del}</button>`:''}<label class="sw" aria-label="تظهر في القائمة"><input type="checkbox" data-hd="${gm.id}" ${hid.has(gm.id)?'':'checked'}><i></i></label></div></div>`).join('')}</div>`;
  $('#gnew').onclick=()=>{editing={quiz:{id:nid(),title:'',desc:'',color:0,who:'both',qs:[{q:'',o:['','','',''],a:0}]}};renderTab()};
- el.querySelector('.al').onclick=e=>{const a=e.target.closest('[data-qe]'),b=e.target.closest('[data-qd]');
+ el.querySelector('.al').onclick=e=>{const a=e.target.closest('[data-qe]'),b=e.target.closest('[data-qd]'),u=e.target.closest('[data-up]'),w=e.target.closest('[data-dn]');
+  if(u||w){const ids=Game.hooks.sort(Game.list).map(g=>g.id),id=(u||w).dataset.up||(u||w).dataset.dn,i=ids.indexOf(id),j=i+(u?-1:1);if(j<0||j>=ids.length)return;[ids[i],ids[j]]=[ids[j],ids[i]];
+   sfx.tap();save(z=>{z.order=ids},'الترتيب اتحفظ').then(()=>{renderTab();Game.renderHome()});return}
   if(a){editing={quiz:JSON.parse(JSON.stringify(d.quizzes.find(q=>q.id===a.dataset.qe)))};renderTab()}
   if(b)confirmDel(()=>save(z=>{z.quizzes=z.quizzes.filter(q=>q.id!==b.dataset.qd)},'اتمسحت'))};
  el.querySelectorAll('[data-hd]').forEach(c=>c.onchange=()=>{sfx.tap();save(z=>{const s=new Set(z.hidden||[]);c.checked?s.delete(c.dataset.hd):s.add(c.dataset.hd);z.hidden=[...s]},c.checked?'هتظهر في القائمة':'اتخفت من القائمة')})}

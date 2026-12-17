@@ -88,8 +88,7 @@ function boot(){
  mo=new MutationObserver(()=>{clearTimeout(mo.t);mo.t=setTimeout(()=>{scan();paintAv()},30)});
  mo.observe(document.body,{childList:true,subtree:true});
  new MutationObserver(onScr).observe(document.body,{attributes:true,attributeFilter:['data-scr']});
- const s=$('#slook');if(s){const b=document.createElement('button');b.type='button';b.className='btn ghost';b.id='savatar';b.textContent='📷 اختار صورتك';
-  s.insertBefore(b,s.children[1]||null);b.onclick=pickAvatar}
+ const sb=$('#savatar');if(sb)sb.onclick=pickAvatar;
  const prev=Us.extraRoom;Us.extraRoom=r=>prev(r).concat([
   r.onPresence(()=>{bar();peer()}),
   r.watch('p.prefs',(st,keys)=>{if(keys.some(k=>String(k).startsWith('av')))repaintAv()}),

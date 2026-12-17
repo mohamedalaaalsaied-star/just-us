@@ -125,3 +125,67 @@ body.rxon #home{padding-bottom:calc(var(--bot) + 110px)}
 
 body.whereon .screen{padding-bottom:calc(var(--bot) + 150px)}
 .brand{direction:ltr;unicode-bidi:isolate;letter-spacing:.5px}
+
+/* ===== round 2: tidier, friendlier home ===== */
+/* quick actions: one line, icon + word */
+.qa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+.qa-b{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 8px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:13.5px;font-weight:700;white-space:nowrap;transition:transform .2s var(--ease)}
+.qa-b:active{transform:scale(.95)}
+.qa-b svg{width:18px;height:18px;flex:none;color:var(--rose2)}
+.qa-b span{overflow:hidden;text-overflow:ellipsis}
+
+/* the reactions heart floats by itself on home too, above the bar */
+body[data-scr=home] #rx .rt{display:grid}
+body[data-scr=home] #rx{bottom:calc(var(--bot) + 88px);left:auto;inset-inline-start:14px;transform:none}
+#nav{justify-content:space-evenly}
+
+/* two ways to play: one line each */
+.paths{grid-template-columns:1fr 1fr}
+.path{display:flex;align-items:center;gap:8px;padding:0 12px;min-height:52px}
+.path .pe{font-size:22px;margin:0;grid-row:auto}
+.path b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.path small{display:none}
+
+/* «قصتنا» tiles: icon + name on one line, count as a small badge */
+.hx-tiles.sm{grid-template-columns:1fr 1fr;gap:8px}
+.hx-tiles.sm .tile{display:flex;align-items:center;gap:10px;justify-items:start;text-align:start;padding:8px 10px;min-height:56px;border-radius:18px}
+.hx-tiles.sm .tile .ti{width:38px;height:38px;flex:none;margin:0}
+.hx-tiles.sm .tile b{flex:1;font-size:17px;white-space:nowrap}
+.hx-tiles.sm .tile small{display:none}
+.hx-tiles.sm .tile small:has(.st-new){display:block;flex:none}
+.hx-tiles.sm .tile .st-new{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--b1);color:#fff}
+
+/* games: expand in place */
+.sec-h h3 small{font:700 13px Cairo,sans-serif}
+.gx-less{display:block;margin:12px auto 0;padding:8px 22px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:700;font-size:14px}
+
+/* dashboard: order arrows */
+.ai .ord{display:flex;flex-direction:column;gap:2px;flex:none}
+.ai .ord .ib.sm{width:30px;height:24px;border-radius:9px}
+.ai .ord .ib.sm svg{width:16px;height:16px}
+.ai .ord .ib[disabled]{opacity:.25}
+
+/* home spacing for the floating heart */
+body[data-scr=home] #home{padding-bottom:calc(var(--bot) + 160px)}
+.hello{margin:-6px 0 2px;text-align:center;font-weight:700;color:var(--blush);font-size:15px}
+
+/* ===== settings: a familiar grouped list ===== */
+#settings .wrap{display:grid;gap:10px}
+.sprof{display:flex;align-items:center;gap:12px;padding:14px}
+.sprof-av{width:56px;height:56px;flex:none;border-radius:50%;display:grid;place-items:center;font:28px Lalezar,sans-serif;color:#2a0d1a;background:var(--pc);background-size:cover;background-position:center}
+.sprof-t{flex:1;display:grid}
+.sprof-t small{font-size:12.5px;font-weight:700}
+.sprof-t b{font-size:26px;line-height:1.1}
+.sg-t{font:800 13px Cairo,sans-serif;color:var(--mute);margin:10px 6px -4px}
+.sg{padding:4px 0;display:grid}
+.sg-r,.srow{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 14px;text-align:start;color:var(--ink);font-size:15.5px;font-weight:700}
+.sg-r+.sg-r{border-top:1px solid var(--line)}
+.sg-r.col{flex-direction:column;align-items:stretch;gap:8px;padding:12px 14px}
+.sg-r .sl{flex:1}
+.sg-r input[type=range]{width:42%;flex:none}
+.si{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,var(--b1),var(--b2));color:#fff}
+.si svg{width:19px;height:19px}
+.chev{width:18px;height:18px;flex:none;color:var(--mute)}
+.sg-r.danger{color:#ff8fa3}.sg-r.danger .si{background:rgba(255,77,109,.18);color:#ff8fa3}
+.srow{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.04));border:1px solid var(--line);border-radius:22px;padding:10px 14px}
+.srow .st{flex:1;display:grid}.srow .st small{font-size:12px;font-weight:600;color:var(--mute)}
