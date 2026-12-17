@@ -50,6 +50,13 @@ function dayDone(k){const a=st('p.act');return!!(a[k]||(ans(k,0)&&ans(k,1)))}
 function streak(){let k=dkey();const today=dayDone(k);if(!today)k=dshift(k,-1);let n=0;while(dayDone(k)&&n<3650){n++;k=dshift(k,-1)}return{n,today}}
 function markPlayed(){const r=R();if(!r||!r.online(r.other))return;const k=dkey();if(!st('p.act')[k])r.set('p.act',{[k]:1})}
 
+/* the last 7 days as flames; an empty one is a dashed circle (no lonely "٠" that reads as a dot) */
+function weekCard(){const s=streak(),t=dkey(),D7=[];for(let i=6;i>=0;i--)D7.push(dshift(t,-i));
+ const wd=k=>new Date(k+'T12:00:00').toLocaleDateString('ar-EG',{weekday:'short'}).replace('ال','');
+ return`<div class="us-wk card rise"><div class="us-wh"><span class="us-wi">${s.n?'🔥':'🌱'}</span><b>${s.n?`${AR(s.n)} ${s.n<=10&&s.n>2?'أيام':'يوم'} ورا بعض`:'ابدأوا الستريك النهارده'}</b></div>
+  <div class="us-wd">${D7.map(k=>{const on=dayDone(k),td=k===t;return`<div class="${on?'on':''} ${td?'td':''}"><i>${on?'🔥':''}</i><small>${td?'النهارده':esc(wd(k))}</small></div>`}).join('')}</div>
+  <small class="mute">${s.n?(s.today?'النهارده اتحسب، كملوا بكرة':'جاوبوا سؤال النهارده انتو الاتنين عشان الستريك ميقعش'):'جاوبوا سؤال النهارده انتو الاتنين، أو العبوا لعبة سوا، وأول شعلة تنور'}</small></div>`}
+
 /* ---------------- dates ---------------- */
 function nextDates(){const d=D(),t=new Date(dkey()+'T00:00:00'),out=[];if(!d)return out;
  const add=(title,s,yearly,emoji)=>{const o=s&&new Date(s+'T00:00:00');if(!o||isNaN(o))return;let n=new Date(o);if(yearly){n.setFullYear(t.getFullYear());if(n<t)n.setFullYear(t.getFullYear()+1)}if(n<t)return;out.push({title,emoji,days:Math.round((n-t)/DAY),years:yearly?n.getFullYear()-o.getFullYear():0})};
@@ -62,25 +69,23 @@ let counted=false,celebrated='',lastDaily='';
 function partnerCard(){const r=R(),o=ot(),p=r&&r.presence(o),on=r&&r.online(o);
  const mood=st('p.mood')[o],myMood=st('p.mood')[me()];
  const moodToday=m=>m&&m.at&&dkey(new Date(m.at))===dkey();
- const status=!r?'بنوصل...':on?(p&&p.at&&p.at!=='home'?(male(o)?'بيلعب دلوقتي':'بتلعب دلوقتي'):'أونلاين دلوقتي'):(p&&p.t?`آخر ظهور ${ago(p.t)}`:(male(o)?'لسه مدخلش':'لسه مدخلتش'));
+ const status=!r?'بنوصل...':on?(p&&p.at&&p.at!=='home'?((window.Look&&Look.label(p.at))?`في ${Look.label(p.at)} دلوقتي`:(male(o)?'بيلعب دلوقتي':'بتلعب دلوقتي')):'أونلاين دلوقتي'):(p&&p.t?`آخر ظهور ${ago(p.t)}`:(male(o)?'لسه مدخلش':'لسه مدخلتش'));
  return`<div class="us-pc card rise" style="--i:0">
-  <div class="us-av" style="--pc:var(--p${o})">${esc(nm(o).slice(0,1))}<span class="dot ${on?'on':''}"></span>${moodToday(mood)?`<span class="us-md pop">${esc(mood.e)}</span>`:''}</div>
+  <div class="us-av" data-avs="${o}" style="--pc:var(--p${o})">${esc(nm(o).slice(0,1))}<span class="dot ${on?'on':''}"></span>${moodToday(mood)?`<span class="us-md pop">${esc(mood.e)}</span>`:''}</div>
   <div class="us-pi"><b>${esc(nm(o))}</b><small class="${on?'ok':''}">${esc(status)}</small>
    <button class="us-mymood" id="usmood">${moodToday(myMood)?`مودك: <span>${esc(myMood.e)}</span>`:'مودك النهارده إيه؟'}</button></div>
   <div class="us-act"><button class="btn sm us-ping" id="usping">${on?heart('#fff'):'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2z"/></svg>'}${g(on?'{ناديله|نادي عليها}':'{ابعتله|ابعتلها}',o)}</button>
   <button class="btn ghost sm us-note" id="usnote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>رسالة</button></div></div>`}
 function statsRow(){const d=D(),since=d&&d.couple.since&&new Date(d.couple.since+'T00:00:00'),t=new Date(dkey()+'T00:00:00');
- const s=streak();let h='<div class="us-st">';
- if(since&&since<=t){const n=Math.round((t-since)/DAY);h+=`<div class="us-sc rise" style="--i:1"><span class="hx-n" data-n="${n}">${AR(counted?n:0)}</span><small>يوم مع بعض</small></div>`}
- h+=`<div class="us-sc rise ${s.n?'hot':''}" style="--i:2"><span class="us-fire">${s.n?'🔥':'🌱'}</span><span class="us-n">${AR(s.n)}</span><small>${s.n?'يوم ورا بعض':'ابدأوا الستريك'}</small>${s.n&&!s.today?'<i class="us-warn">جاوبوا النهارده عشان ميقعش</i>':''}</div>`;
+ const s=streak();let h='<div class="us-line rise" style="--i:1">';
+ if(since&&since<=t){const n=Math.round((t-since)/DAY);h+=`<span class="us-lc"><b class="hx-n" data-n="${n}">${AR(counted?n:0)}</b> يوم مع بعض</span>`}
+ h+=`<button class="us-lc ${s.n?'hot':''}" data-to="story">${s.n?`🔥 <b>${AR(s.n)}</b> ${s.n<=10&&s.n>2?'أيام':'يوم'} ورا بعض`:'🌱 ابدأوا الستريك النهارده'}</button>`;
+ if(s.n&&!s.today)h+='<i class="us-warn">جاوبوا النهارده عشان ميقعش</i>';
  return h+'</div>'}
 function dailyCard(){const day=dkey(),q=todayQ(day),a=[ans(day,0),ans(day,1)],m=me(),o=ot();
  const both=a[0]&&a[1];
- const chip=i=>`<span class="us-ch ${a[i]?'ok':''}" style="--pc:var(--p${i})">${a[i]?'✓':'…'} ${esc(nm(i))}</span>`;
- const sk=streak();
- return`<button class="us-dq card rise" style="--i:3" id="usdq"><div class="us-dl">سؤال النهارده${sk.n?`<span class="us-sk">🔥 ${AR(sk.n)} يوم ورا بعض</span>`:''}</div>
-  <p class="us-dt">${esc(g(q.q,m))}</p>
-  <div class="us-dr">${chip(m)}${chip(o)}<span class="us-go">${both?'شوفوا الإجابات':a[m]?g('مستني {رده|ردها}',o):'جاوب'} ←</span></div></button>`}
+ const dot=i=>`<i class="${a[i]?'ok':''}" style="--pc:var(--p${i})" title="${esc(nm(i))}"></i>`;
+ return`<button class="us-dq1 rise" style="--i:2" id="usdq"><span class="us-dl1">سؤال النهارده</span><b>${esc(g(q.q,m))}</b><span class="us-dd">${dot(m)}${dot(o)}</span><span class="us-go1">${both?'الإجابات':a[m]?'مستني':'جاوب'}</span></button>`}
 function datesStrip(){const L=nextDates().slice(0,4);if(!L.length)return'';
  return`<div class="us-dates rise" style="--i:4">${L.map(x=>{const yrs=x.years>0&&x.title==='عيد حبنا'?` (${AR(x.years)})`:'';
   return`<div class="us-dc ${x.days===0?'today':''}"><span class="em">${esc(x.emoji)}</span><b>${x.days===0?'النهارده':x.days===1?'بكرة':AR(x.days)}</b><small>${x.days>1?'يوم · ':''}${esc(x.title)}${yrs}</small></div>`}).join('')}</div>`}
@@ -89,10 +94,11 @@ function noteCard(){const d=D(),m=me();const notes=(d.notes||[]).filter(n=>n.to=
  return`<div class="hx-note card rise" style="--i:5"><div class="hx-nl">${heart('#ff4d6d')} رسالة النهارده</div><p>${esc(g(n.t,m))}</p></div>`}
 function tiles(){const d=D(),mc=(d.memories||[]).length,pc=(d.photos||[]).length,I=Admin.ICON;
  const T=[['memo',I.book,'ذكرياتنا',mc?AR(mc)+' ذكرى':'لسه فاضية'],['album',I.cam,'صورنا',pc?AR(pc)+' صورة':'لسه فاضية','tph']].concat(Us.extraTiles());
- return`<div class="hx-tiles">${T.map((t,i)=>`<button class="tile rise" style="--i:${6+i}" data-to="${t[0]}"><span class="ti ${t[4]||''}" ${t[4]?`id="${t[4]}"`:''}>${t[1]}</span><b>${t[2]}</b><small>${t[3]}</small></button>`).join('')}</div>`}
+ return`<h3 class="sec-h1">قصتنا</h3><div class="hx-tiles sm">${T.map((t,i)=>`<button class="tile rise" style="--i:${14+i}" data-to="${t[0]}"><span class="ti ${t[4]||''}" ${t[4]?`id="${t[4]}"`:''}>${t[1]}</span><b>${t[2]}</b><small>${t[3]}</small></button>`).join('')}</div>`}
 
 function renderHome(){const el=$('#homex'),d=D();if(!el||!d)return;
- el.innerHTML=(R()?partnerCard():'')+statsRow()+(R()?dailyCard():'')+datesStrip()+noteCard()+installBanner()+tiles();
+ el.innerHTML=(R()?partnerCard():'')+statsRow()+(R()?dailyCard():'')+datesStrip()+noteCard()+installBanner();
+ const ht=$('#homet');if(ht)ht.innerHTML=tiles();
  const nx=nextDates()[0];if(nx&&nx.days===0&&celebrated!==nx.title){celebrated=nx.title;setTimeout(()=>confetti(160),600);toast(`النهارده ${nx.title} ${nx.emoji}`)}
  const cn=el.querySelector('.hx-n');if(cn&&!counted){counted=true;const N=+cn.dataset.n,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1600);cn.textContent=AR(Math.round(N*(1-Math.pow(1-k,3))));if(k<1&&cn.isConnected)requestAnimationFrame(f)};requestAnimationFrame(f)}
  const last=(d.photos||[]).slice(-1)[0];if(last)Vault.photo(last.id).then(u=>{const t=$('#tph');if(u&&t){t.style.backgroundImage=`url('${u}')`;t.classList.add('has')}});
@@ -101,7 +107,7 @@ function partial(){/* cheap refresh of the live parts while the home screen is o
  if(!$('#home').classList.contains('on'))return;renderHome()}
 
 function wireHome(){
- $('#homex').addEventListener('click',e=>{
+ const onHome=e=>{
   const t=e.target.closest('[data-to]');if(t){sfx.tap();const k=t.dataset.to;if(k==='memo')Admin.openMemo();else if(k==='album')Admin.openAlbum();else Us.openTile(k);return}
   if(e.target.closest('#usdq')){sfx.tap();openDaily();return}
   if(e.target.closest('#usping')){ping();return}
@@ -109,7 +115,7 @@ function wireHome(){
   if(e.target.closest('#usmood')){pickMood();return}
   if(e.target.closest('#usinst')){sfx.tap();install();return}
   if(e.target.closest('#usinstx')){LS.set('instx',1);partial();return}
- })}
+ };$('#homex').addEventListener('click',onHome);$('#homet')&&$('#homet').addEventListener('click',onHome)}
 
 /* ---------------- moods ---------------- */
 function pickMood(){sfx.tap();modal(`<h3 class="mt center">${g('مود{ك|ِك} النهارده',me())}</h3><div class="us-moods">${MOODS.map(e=>`<button data-e="${e}">${e}</button>`).join('')}</div>`,[{t:'إلغاء',c:'ghost'}]);
@@ -216,7 +222,7 @@ async function boot(){wireHome();wirePWA();await loadDaily();
  /* a new day while the app is open */
  setInterval(()=>{const k=dkey();if(k!==lastDaily){lastDaily=k;partial()}},60000);lastDaily=dkey()}
 
-window.Us={boot,renderHome,onRoom,onGameOpen,openDaily,dkey,dshift,fday,ago,nm,male,g,me,ot,st,streak,nextDates,loadDaily,
+window.Us={boot,renderHome,onRoom,onGameOpen,openDaily,dayDone,weekCard,dkey,dshift,fday,ago,nm,male,g,me,ot,st,streak,nextDates,loadDaily,
  /* filled in by later features (story, rewards...) */
  extraTiles:()=>[],extraRoom:()=>[],openTile:()=>{}};
 })();

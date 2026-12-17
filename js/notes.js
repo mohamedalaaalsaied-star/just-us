@@ -64,7 +64,7 @@ function show(n){const e=host(),from=n.by,K=KINDS[n.k]||KINDS.love,left=queue.le
  const words=esc(n.t).split(/(\s+)/).map((w,i)=>/^\s+$/.test(w)?w:`<span style="--w:${i}">${w}</span>`).join('');
  e.innerHTML=`<div class="np-bg"></div><div class="np-wrap">
   <div class="np-env"><div class="np-back"></div>
-   <div class="np-paper"><div class="np-from"><span class="np-av" style="--pc:var(--p${from})">${esc(nm(from).slice(0,1))}</span><b>${g('رسالة من',from)} ${esc(nm(from))}</b><span class="np-k">${K[0]}</span></div>
+   <div class="np-paper"><div class="np-from"><span class="np-av" data-avs="${from}" style="--pc:var(--p${from})">${esc(nm(from).slice(0,1))}</span><b>${g('رسالة من',from)} ${esc(nm(from))}</b><span class="np-k">${K[0]}</span></div>
     <p class="np-t">${words}</p><small class="np-at">${esc(Us.ago(n.at))}</small></div>
    <div class="np-front"></div><div class="np-flap"></div><div class="np-seal">${heart('#fff')}</div></div>
   <div class="np-btns"><button class="btn np-h" data-a="h">${heart('#fff')} ${g('ابعت{له|لها} قلب',from)}</button><button class="btn ghost" data-a="r">${male(me())?'رد':'ردي'} ${male(from)?'عليه':'عليها'}</button>

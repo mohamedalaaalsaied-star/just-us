@@ -126,3 +126,17 @@
 .us-dq .us-ch{background:rgba(0,0,0,.18);border-color:transparent;color:#fff}
 .us-dq .us-go{background:#fff;color:#c2163e;padding:6px 14px;border-radius:12px;font-weight:800}
 .us-dq .us-ch.ok{background:var(--pc);color:#2a0d1a}
+
+/* streak week (story screen) */
+.us-wk{display:grid;gap:10px;padding:16px;margin-bottom:14px}
+.us-wh{display:flex;align-items:center;gap:8px}
+.us-wh b{font:22px Lalezar,sans-serif;font-weight:400}
+.us-wi{font-size:22px}
+.us-wd{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.us-wd div{display:grid;justify-items:center;gap:4px}
+.us-wd i{width:34px;height:34px;border-radius:50%;border:2px dashed var(--line2);display:grid;place-items:center;font-style:normal;font-size:17px}
+.us-wd .on i{border:0;background:radial-gradient(circle,rgba(255,146,43,.45),rgba(255,77,109,.15));animation:pop .5s var(--ease) both}
+.us-wd .td i{border-color:var(--gold)}
+.us-wd small{font-size:10.5px;font-weight:700;color:var(--mute);white-space:nowrap}
+.us-wd .td small{color:var(--gold)}
+.us-wk>small{font-size:12.5px;font-weight:600}

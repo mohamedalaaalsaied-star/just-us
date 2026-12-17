@@ -44,11 +44,11 @@ async function boot(){
 }
 function eyes(root){root.querySelectorAll('.pw .eye').forEach(b=>{b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';b.onclick=()=>{const i=b.previousElementSibling;i.type=i.type==='password'?'text':'password';b.classList.toggle('on',i.type==='text')}})}
 function wireAuth(){
- eyes(document);
+ eyes(document);seatsBeforeLogin();
  $('#authf').onsubmit=async e=>{e.preventDefault();const pw=$('#apw').value;const msg=$('#amsg');
   if(!pw){msg.textContent='اكتب الباسورد';$('#authf').classList.add('shake');setTimeout(()=>$('#authf').classList.remove('shake'),500);return}
   const done=busy($('#alogin'),' بنفتح...');msg.textContent='';
-  try{await Vault.login(pw,lockVid);done();$('#apw').value='';sfx.good();afterLogin()}
+  try{await Vault.login(pw,lockVid);done();$('#apw').value='';sfx.good();if(chosen!=null&&LS.get('vseat',null)==null)LS.set('vseat',chosen);afterLogin()}
   catch(err){done();sfx.bad();$('#authf').classList.add('shake');setTimeout(()=>$('#authf').classList.remove('shake'),500);
    msg.textContent=err.message==='bad'?'الباسورد غلط':err.message==='nodoc'?'الباسورد صح بس البيانات مش لاقيينها. استرجعها من نسخة احتياطية.':'مش قادرين نوصل للنت، جرّب تاني'}};
  $('#anew').onclick=()=>{sfx.tap();go('newv')};
@@ -73,11 +73,22 @@ function askPw(title,fn){modal(`<h3 class="center" style="font-size:24px;margin-
  eyes($('#modal'));setTimeout(()=>$('#mpw')&&$('#mpw').focus(),300)}
 
 function afterLogin(){const s=meSeat();registerQuizzes();if(s==null)return showWho();enter(s)}
+/* «مين معانا؟» happens on the login screen itself: the password card makes room for the two names */
+function seatBtn(d,i){return`<button class="whob rise" style="--i:${i+1};--pc:var(--p${i})" data-s="${i}"><span class="av" data-avs="${i}">${esc((d.couple.names[i]||'?').slice(0,1))}</span><b>${esc(d.couple.names[i])}</b></button>`}
 function showWho(){const d=D();
- $('#whos').innerHTML=[0,1].map(i=>`<button class="whob rise" style="--i:${i+1};--pc:var(--p${i})" data-s="${i}"><span class="av">${esc((d.couple.names[i]||'?').slice(0,1))}</span><b>${esc(d.couple.names[i])}</b></button>`).join(heart('#ff4d6d','class="beat"'));
- $('#whos').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;sfx.pop();enter(+b.dataset.s)};
- go('who')}
-async function enter(seat){const d=D();LS.set('vseat',seat);
+ $('#apickl').innerHTML=[0,1].map(i=>seatBtn(d,i)).join(heart('#ff4d6d','class="beat"'));
+ $('#apickl').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;sfx.pop();enter(+b.dataset.s)};
+ $('#apick').hidden=false;$('#auth').classList.add('picking');go('auth')}
+/* names this phone already knows: pick yourself before the password, then it goes straight in */
+let chosen=null;
+function seatsBeforeLogin(){const c=LS.get('cpl',null),el=$('#aseats');if(!c||!c.n||!c.n[0]){el.hidden=true;chosen=null;return}
+ chosen=LS.get('lastseat',null);
+ const paint=()=>{el.innerHTML=[0,1].map(i=>`<button type="button" class="aseat ${chosen===i?'on':''}" style="--pc:var(--p${i})" data-s="${i}"><span class="av">${esc((c.n[i]||'?').slice(0,1))}</span><b>${esc(c.n[i]||'')}</b></button>`).join('');
+  const sx=chosen!=null?(c.s&&c.s[chosen])||(chosen?'f':'m'):'m';$('#alogin').textContent=sx==='f'?'ادخلي':'ادخل'};
+ el.onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;chosen=+b.dataset.s;sfx.tap();paint();$('#apw').focus()};
+ el.hidden=false;paint()}
+async function enter(seat){const d=D();LS.set('vseat',seat);LS.set('cpl',{n:d.couple.names,s:d.couple.sex});LS.set('lastseat',seat);
+ $('#auth').classList.remove('picking');$('#apick').hidden=true;
  const name=d.couple.names[seat]||'',sex=d.couple.sex[seat]||(seat?'f':'m');LS.set('name',name);LS.set('sex',sex);
  registerQuizzes();go('home');Game.renderHome();
  try{await Game.start({code:d.room,seat,name,sex,key:Vault.key})}catch(e){console.error(e)}}
@@ -115,7 +126,7 @@ function wireHome(){
  $('#setBtn').onclick=()=>{sfx.tap();$('#sme').textContent=nm(meSeat()??0);go('settings')};
  $('#sswap').onclick=()=>{Game.leave(true);LS.del('vseat');showWho()};
  $('#sshare').onclick=()=>{const u=location.origin+location.pathname;open('https://wa.me/?text='+encodeURIComponent('تعالي نلعب سوا ❤ '+u),'_blank','noopener')};
- $('#slogout').onclick=()=>modal('<h3 class="center" style="font-size:26px">تسجيل خروج؟</h3><p class="center mute">هتحتاج الباسورد عشان تدخل تاني من الموبايل ده.</p>',[{t:'اخرج',f:()=>{Game.leave(true);Vault.logout();adminOk=false;qsig=null;go('auth')}},{t:'لا',c:'ghost'}]);
+ $('#slogout').onclick=()=>modal('<h3 class="center" style="font-size:26px">تسجيل خروج؟</h3><p class="center mute">هتحتاج الباسورد عشان تدخل تاني من الموبايل ده.</p>',[{t:'اخرج',f:()=>{Game.leave(true);Vault.logout();adminOk=false;qsig=null;$('#auth').classList.remove('picking');$('#apick').hidden=true;seatsBeforeLogin();go('auth')}},{t:'لا',c:'ghost'}]);
  $('#admBtn').onclick=()=>{sfx.tap();openAdmin()};
 }
 let dsig='';
