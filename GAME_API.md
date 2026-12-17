@@ -1,4 +1,4 @@
-# لعبتنا: game-module API
+# Just Us: game-module API
 
 The app is static files. Two phones join one **room** (5-letter code or `#r-CODE` link) and everything a game writes is synced to both phones in real time.
 
