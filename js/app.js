@@ -8,7 +8,7 @@ const games=[];             // registered modules, in menu order
 let room=null,active=null;  // active = {def, ctx, cleanups}
 const contentCache={};
 /* hooks filled in by admin.js: extra content from the dashboard, hidden games, home extras */
-const hooks={stat:()=>'',content:async(name,c)=>c,hidden:()=>false,home:()=>{},room:()=>{},opened:()=>{}};
+const hooks={sort:L=>L,stat:()=>'',content:async(name,c)=>c,hidden:()=>false,home:()=>{},room:()=>{},opened:()=>{}};
 const templates={};
 
 /* ---------------- registry ---------------- */
@@ -144,24 +144,24 @@ const meta=g=>`${(MIN[g.id]||5).toLocaleString('ar-EG')} ${(MIN[g.id]||5)>10?'د
 function dayPick(L){const k=new Date();const n=k.getFullYear()*372+k.getMonth()*31+k.getDate();return L[(n*7919)%L.length]}
 const gvars=g=>`--c1:${g.colors?.[0]||'#ff4d6d'};--c2:${g.colors?.[1]||'#b5174a'}`;
 const gic=g=>g.icon||heart('#fff');
+function sndLabel(){const on=LS.get('sound',true),b=$('#sndBtn');if(b)b.setAttribute('aria-label',on?'الصوت شغال، دوس عشان تقفله':'الصوت مقفول، دوس عشان تشغله');if(b)b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/>${on?'<path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>':'<path d="M17 9l5 6M22 9l-5 6"/>'}</svg><span>${on?'الصوت':'صامت'}</span>`}
+let expanded=false;
 function renderHome(){
- const cur=room&&room.get('app').game,L=games.filter(g=>!hooks.hidden(g.id));
+ const cur=room&&room.get('app').game;let L=games.filter(g=>!hooks.hidden(g.id));try{L=hooks.sort(L)||L}catch(e){}
  const el=$('#games');if(!L.length){el.innerHTML='';renderCouple();return}
  const day=dayPick(L.filter(g=>g.id!=='talk'&&!g.custom).length?L.filter(g=>g.id!=='talk'&&!g.custom):L);
- const rest=L.filter(g=>g!==day),SHOW=5,more=rest.length-SHOW;
+ const rest=L.filter(g=>g!==day),SHOW=5,more=rest.length-SHOW,all=expanded||more<=1;
  const st=g=>{try{return hooks.stat(g.id)||''}catch(e){return''}};
  el.innerHTML=`<button class="gday rise" style="--i:6;${gvars(day)}" data-g="${day.id}"><span class="gd-t">لعبة النهارده</span><span class="gi">${gic(day)}</span><h3>${esc(day.title)}</h3>
   <p>${esc(st(day)||day.desc||'')}</p><span class="gd-r"><small>${esc(meta(day))}</small><span class="gd-go">يلا نلعب</span></span></button>
-  <div class="sec-h"><h3>ألعابنا</h3>${more>0?'<button class="linkb" data-all="1">الكل ←</button>':''}</div>
-  <div class="gx-grid">${rest.slice(0,more>0?SHOW:rest.length).map((g,i)=>`<button class="gx rise ${cur===g.id?'live':''}" style="--i:${7+i};${gvars(g)}" data-g="${g.id}">${isNew(g)?'<i class="nw" aria-label="جديدة"></i>':''}<span class="gi">${gic(g)}</span><b>${esc(g.title)}</b></button>`).join('')}
-  ${more>0?`<button class="gx more rise" style="--i:${7+SHOW}" data-all="1"><span class="gi"><b>+${more.toLocaleString('ar-EG')}</b></span><b>كل الألعاب</b></button>`:''}</div>`;
+  <div class="sec-h"><h3>ألعابنا <small class="mute">${L.length.toLocaleString('ar-EG')}</small></h3>${more>1?`<button class="linkb" data-all="1">${expanded?'أقل':'الكل'}</button>`:''}</div>
+  <div class="gx-grid">${rest.slice(0,all?rest.length:SHOW).map((g,i)=>`<button class="gx rise ${cur===g.id?'live':''}" style="--i:${all&&i>=SHOW?i-SHOW:7+i};${gvars(g)}" data-g="${g.id}">${isNew(g)?'<i class="nw" aria-label="جديدة"></i>':''}<span class="gi">${gic(g)}</span><b>${esc(g.title)}</b></button>`).join('')}
+  ${!all?`<button class="gx more rise" style="--i:${7+SHOW}" data-all="1"><span class="gi"><b>+${more.toLocaleString('ar-EG')}</b></span><b>كل الألعاب</b></button>`:''}</div>
+  ${expanded?'<button class="gx-less" data-all="1">اعرض أقل</button>':''}`;
  renderCouple();
  try{hooks.home()}catch(e){console.error(e)}
- $('#sndBtn').textContent=LS.get('sound',true)?'الصوت: شغال':'الصوت: مقفول';
+ sndLabel();
 }
-function allGames(){const L=games.filter(g=>!hooks.hidden(g.id)),st=g=>{try{return hooks.stat(g.id)||''}catch(e){return''}};
- modal(`<h3 class="mt center">كل الألعاب</h3><div class="gl-list">${L.map((g,i)=>`<button class="gl rise" style="--i:${Math.min(i,10)};${gvars(g)}" data-g="${g.id}"><span class="gi">${gic(g)}</span><span class="gl-t"><b>${esc(g.title)}${isNew(g)?'<em>جديدة</em>':''}</b><small>${esc(st(g)||meta(g))}</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>`).join('')}</div>`,[{t:'قفل',c:'ghost'}]);
- document.querySelector('.gl-list').onclick=e=>{const b=e.target.closest('[data-g]');if(!b||!room)return;sfx.pop();closeModal();room.set('app',{game:b.dataset.g})}}
 
 /* start({code, seat, name, sex, key}): join the couple's own room (called by admin.js after login) */
 /* card -> screen: the tapped card grows into the game screen */
@@ -203,7 +203,7 @@ function leave(quiet){closeGame();soloOff();if(room)room.leave();room=null;$('#r
 function boot(){
  UI.startBg();
  document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){sfx.tap();go(g.dataset.go)}});
- $('#games').onclick=e=>{if(e.target.closest('[data-all]')){sfx.tap();allGames();return}const b=e.target.closest('[data-g]');if(!b||!room)return;sfx.pop();zoomFrom(b);room.set('app',{game:b.dataset.g})};
+ $('#games').onclick=e=>{if(e.target.closest('[data-all]')){sfx.tap();expanded=!expanded;renderHome();const g=$('#games .sec-h');if(g&&!expanded)g.scrollIntoView({block:'start',behavior:'smooth'});return}const b=e.target.closest('[data-g]');if(!b||!room)return;sfx.pop();zoomFrom(b);room.set('app',{game:b.dataset.g})};
  $('#pback').onclick=()=>{sfx.tap();if(solo)return soloExit();room&&room.set('app',{game:null})};
  $('#nav').onclick=e=>{const b=e.target.closest('[data-nv]');if(!b)return;const v=b.dataset.nv;sfx.tap();
   if(v==='rx'){$('#rx').classList.toggle('open');return}if(v==='story'){window.Us&&Us.openTile?Us.openTile('story'):go('story');return}if(v==='settings'){$('#setBtn').click();return}go('home')};

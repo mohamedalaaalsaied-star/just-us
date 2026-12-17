@@ -78,7 +78,7 @@
 <div class="gx-home" id="games"></div>
   <div class="paths rise" style="--i:13"><button class="path" id="pTalk"><span class="pe">🗣️</span><b>أسئلة نتكلم فيها</b><small>كروت جاهزة، من غير كتابة</small></button><button class="path" id="pSolo"><span class="pe">📱</span><b>موبايل واحد</b><small>جنب بعض؟ العبوا على موبايل واحد</small></button></div>
     <div id="homet"></div>
-  <div class="foot"><button class="btn ghost sm" id="setBtn">الإعدادات</button><button class="btn ghost sm" id="admBtn">لوحة التحكم</button><button class="btn ghost sm" id="sndBtn"></button></div>
+  <div class="qa rise" style="--i:20"><button class="qa-b" id="setBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>الإعدادات</span></button><button class="qa-b" id="admBtn"></button><button class="qa-b" id="sndBtn"></button></div>
 </div></section>
 
 <!-- 5. the active game is mounted into #pbody -->
@@ -109,15 +109,29 @@
 
 <!-- 6. settings -->
 <section class="screen" id="settings"><div class="wrap"><div class="top"><button class="ib" data-go="home" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button><h2>الإعدادات</h2><span style="width:44px"></span></div>
-  <div class="card stack center"><div class="lbl">الموبايل ده بتاع</div><div class="disp" id="sme" style="font-size:30px"></div><button class="btn ghost" id="sswap">مش أنا</button></div>
-  <div class="card stack center" style="margin-top:14px"><p class="mute" style="margin:0">ابعت اللينك ده للي بتحبه، وهي تدخل بنفس الباسورد</p><button class="btn ghost" id="sshare">ابعت اللينك على واتساب</button><button class="btn ghost" id="slogout">تسجيل خروج من الموبايل ده</button></div>
-  <div class="card stack" style="margin-top:14px" id="slook"><h3 class="at">الشكل والصوت</h3>
-    <div class="lbl">الثيم <small class="mute">(بيتغير عندكم انتو الاتنين)</small></div><div class="us-themes" id="sthemes"></div>
-    <div class="lbl">حجم الكلام</div><div class="seg s3" id="szoom"><button type="button" data-z="1">عادي</button><button type="button" data-z="1.1">أكبر</button><button type="button" data-z="1.22">كبير</button></div>
-    <label class="us-sl"><span>أصوات الألعاب</span><input type="range" id="svol" min="0" max="1" step="0.05"></label>
-    <label class="us-sl"><span>موسيقى هادية</span><input type="range" id="smus" min="0" max="0.6" step="0.05"></label>
-    <label class="ck"><input type="checkbox" id="shap"> اهتزاز خفيف مع اللمس</label></div>
-  <div class="card stack center" style="margin-top:14px" id="sapp"><button class="btn ghost" id="sinstall">📲 ثبّت اللعبة على الموبايل</button><button class="btn ghost" id="stour">اعرض الجولة السريعة تاني</button></div>
+  <div class="sprof card rise"><span class="sprof-av" id="sav" style="--pc:var(--p0)"></span><div class="sprof-t"><small class="mute">الموبايل ده بتاع</small><b class="disp" id="sme"></b></div><button class="btn ghost sm" id="sswap">مش أنا</button></div>
+  <button class="srow solo rise" id="savatar" style="--i:1"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></svg></span><span class="st"><b>صورتك</b><small>تظهر مكان الحرف عندكم انتو الاتنين</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+
+  <h3 class="sg-t">الشكل</h3>
+  <div class="sg card rise" id="slook" style="--i:2">
+    <div class="sg-r col"><span class="sl">الثيم <small class="mute">(بيتغير عندكم انتو الاتنين)</small></span><div class="us-themes" id="sthemes"></div></div>
+    <div class="sg-r col"><span class="sl">حجم الكلام</span><div class="seg s3" id="szoom"><button type="button" data-z="1">عادي</button><button type="button" data-z="1.1">أكبر</button><button type="button" data-z="1.22">كبير</button></div></div>
+  </div>
+
+  <h3 class="sg-t">الصوت</h3>
+  <div class="sg card rise" style="--i:3">
+    <label class="sg-r"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7"/></svg></span><span class="sl">أصوات الألعاب</span><input type="range" id="svol" min="0" max="1" step="0.05"></label>
+    <label class="sg-r"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><span class="sl">موسيقى هادية</span><input type="range" id="smus" min="0" max="0.6" step="0.05"></label>
+    <label class="sg-r"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M3 9v6M21 9v6"/></svg></span><span class="sl">اهتزاز مع اللمس</span><span class="sw"><input type="checkbox" id="shap"><i></i></span></label>
+  </div>
+
+  <h3 class="sg-t">مساحتنا</h3>
+  <div class="sg card rise" id="sapp" style="--i:4">
+    <button class="sg-r" id="sshare"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2z"/></svg></span><span class="sl">ابعت اللينك على واتساب</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button class="sg-r" id="sinstall"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 8v7M9 12l3 3 3-3"/></svg></span><span class="sl">ثبّت اللعبة على الموبايل</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button class="sg-r" id="stour"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .6-1.5 1.2-1.5 2.5M12 17h0"/></svg></span><span class="sl">الجولة السريعة</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button class="sg-r danger" id="slogout"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg></span><span class="sl">تسجيل خروج من الموبايل ده</span></button>
+  </div>
 </div></section>
 
 <!-- 7. our memories (timeline) -->
@@ -143,7 +157,7 @@
 <div id="sheet"></div>
 <div id="pass"></div>
 <div id="solobar" hidden></div>
-<nav id="nav" aria-label="تنقل"><button class="on" data-nv="home" aria-label="الرئيسية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg></button><button data-nv="story" aria-label="قصتنا"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 5h16M4 12h16M4 19h10"/></svg></button><button data-nv="rx" aria-label="ريأكشن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21C6 16.6 2 13.2 2 8.6 2 5.5 4.4 3 7.4 3c1.9 0 3.6 1 4.6 2.6C13 4 14.7 3 16.6 3 19.6 3 22 5.5 22 8.6c0 4.6-4 8-10 12.4z"/></svg></button><button data-nv="settings" aria-label="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button></nav>
+<nav id="nav" aria-label="تنقل"><button class="on" data-nv="home" aria-label="الرئيسية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg></button><button data-nv="story" aria-label="قصتنا"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 5h16M4 12h16M4 19h10"/></svg></button><button data-nv="settings" aria-label="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button></nav>
 <div id="modal"><div class="mbox"><div class="mcn"></div><div class="mb"></div></div></div>
 <div id="toast"></div>
 <canvas id="fx"></canvas>
