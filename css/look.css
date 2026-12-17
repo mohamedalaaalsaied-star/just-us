@@ -1,0 +1,126 @@
+/* look.css — the compact home (game of the day, 3-column games, «كل الألعاب» list),
+   the card-deck "how to play", the partner location bar, photo avatars and the one-step login */
+
+/* ---------- compact home ---------- */
+.hx-compact{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 0 12px}
+.hx-compact .logo{width:40px;height:40px;margin:0}
+.hx-compact h1{font-size:34px}
+.hx-compact .couple{display:none}
+#homex{display:grid;gap:10px}
+#homex>*{margin:0!important}
+
+.us-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+.us-lc{display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13.5px;font-weight:700;color:var(--ink)}
+.us-lc b{font:20px/1 Lalezar,sans-serif;font-weight:400}
+.us-lc .hx-n{background:linear-gradient(180deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.us-lc.hot{background:linear-gradient(135deg,rgba(255,140,60,.22),rgba(255,77,109,.14));border-color:rgba(255,160,80,.45)}
+.us-line .us-warn{flex-basis:100%;text-align:center}
+
+.us-dq1{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:18px;text-align:start;color:#fff;background:linear-gradient(135deg,var(--b1),var(--b2));box-shadow:0 12px 30px -16px var(--b1)}
+.us-dl1{font-size:11.5px;font-weight:800;opacity:.85;white-space:nowrap}
+.us-dq1 b{flex:1;font-size:15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.us-dd{display:flex;gap:3px}
+.us-dd i{width:10px;height:10px;border-radius:50%;border:2px solid rgba(255,255,255,.55)}
+.us-dd i.ok{background:var(--pc);border-color:var(--pc)}
+.us-go1{font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:999px;background:#fff;color:var(--b2);white-space:nowrap}
+
+.gx-home{margin-top:14px}
+.gday{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;min-height:190px;padding:16px 18px;border-radius:26px;text-align:start;color:#fff;overflow:hidden;
+ background:radial-gradient(80% 80% at 15% 0%,rgba(255,255,255,.28),transparent 60%),linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 20px 44px -20px var(--c1)}
+.gday::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.25) 50%,transparent 65%);transform:translateX(120%);animation:shine 6s infinite 1s;pointer-events:none}
+.gd-t{padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.2);font-size:12px;font-weight:800}
+.gday .gi{width:54px;height:54px;margin-top:auto;display:grid;place-items:center}
+.gday .gi svg{width:46px;height:46px}
+.gday h3{font-size:32px;text-shadow:0 2px 10px rgba(0,0,0,.25)}
+.gday p{margin:0;font-size:13px;font-weight:600;opacity:.95;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.gd-r{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:4px}
+.gd-r small{font-weight:700;font-size:12.5px}
+.gd-go{flex:none;padding:7px 18px;border-radius:999px;background:#fff;color:var(--c2);font-weight:800;font-size:14px}
+
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;margin:18px 2px 10px}
+.sec-h h3,.sec-h1{font-size:24px}
+.sec-h1{margin:18px 2px 10px}
+.sec-h .linkb{color:var(--rose2);font-weight:700;font-size:14px}
+.gx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gx{position:relative;display:grid;justify-items:center;align-content:center;gap:6px;min-height:96px;padding:12px 6px;border-radius:20px;color:#fff;text-align:center;
+ background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 12px 24px -16px var(--c1);transition:transform .2s var(--ease)}
+.gx:active{transform:scale(.94)}
+.gx .gi{width:34px;height:34px;display:grid;place-items:center}
+.gx .gi svg{width:30px;height:30px}
+.gx>b{font:15px/1.15 Lalezar,sans-serif;font-weight:400}
+.gx .nw{position:absolute;top:8px;inset-inline-end:8px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px rgba(0,0,0,.2),0 0 10px var(--gold)}
+.gx.live{box-shadow:0 0 0 3px #fff,0 12px 24px -12px var(--c1)}
+.gx.more{background:var(--card);border:1.5px dashed var(--line2);box-shadow:none;color:var(--ink)}
+.gx.more .gi b{font:24px Lalezar,sans-serif;font-weight:400;color:var(--rose2)}
+
+.gl-list{display:grid;gap:8px;max-height:62dvh;overflow:auto;margin:0 -4px;padding:2px 4px}
+.gl{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:18px;text-align:start;color:var(--ink);background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.gl .gi{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--c1),var(--c2))}
+.gl .gi svg{width:26px;height:26px}
+.gl-t{flex:1;display:grid}
+.gl-t b{font:18px/1.2 Lalezar,sans-serif;font-weight:400}
+.gl-t em{font:800 11px Cairo,sans-serif;font-style:normal;color:var(--gold);margin-inline-start:6px}
+.gl-t small{font-size:12px;font-weight:700;color:var(--mute)}
+.gl>svg{width:18px;color:var(--mute);flex:none}
+
+.paths{gap:8px;margin-top:10px}
+.path{grid-template-columns:auto 1fr;align-items:center;column-gap:10px;padding:10px 12px;border-radius:18px}
+.path .pe{grid-row:span 2;font-size:24px;margin:0}
+.path b{font-size:15px}.path small{font-size:11.5px}
+
+.hx-tiles.sm{grid-template-columns:repeat(3,1fr);gap:8px}
+.hx-tiles.sm .tile{justify-items:center;text-align:center;padding:12px 6px;gap:0}
+.hx-tiles.sm .tile .ti{width:38px;height:38px;border-radius:12px;margin-bottom:4px}
+.hx-tiles.sm .tile .ti svg{width:21px}
+.hx-tiles.sm .tile b{font-size:16px}
+.hx-tiles.sm .tile small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#home .foot{margin-top:16px;flex-wrap:wrap}
+/* the floating nav never covers the last row */
+body.rxon #home{padding-bottom:calc(var(--bot) + 110px)}
+
+/* ---------- how to play: a deck you flip ---------- */
+.hw{display:grid;gap:10px;margin:6px 0 16px}
+.hw-st{position:relative;height:196px;cursor:pointer;touch-action:pan-y;outline:none}
+.hw-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px;border-radius:24px;color:#fff;text-align:center;
+ background:radial-gradient(90% 80% at 20% 0%,rgba(255,255,255,.22),transparent 60%),linear-gradient(150deg,var(--c1),var(--c2));box-shadow:0 18px 36px -18px var(--c1);
+ transform:translateY(calc(var(--o)*10px)) scale(calc(1 - var(--o)*.05)) rotate(calc(var(--o)*2.5deg));opacity:calc(1 - var(--o)*.28);z-index:calc(10 - var(--o));
+ transition:transform .45s var(--ease),opacity .35s}
+.hw-c:not(.top){pointer-events:none}
+.hw-c:not(.top) p,.hw-c:not(.top) .hw-ic{visibility:hidden}
+.hw-c.gone{transform:translateX(calc(var(--dx,1)*130%)) rotate(calc(var(--dx,1)*-18deg));opacity:0;transition:transform .3s cubic-bezier(.5,0,.75,0),opacity .3s}
+.hw-n{position:absolute;top:12px;inset-inline-start:14px;padding:1px 10px;border-radius:999px;background:rgba(0,0,0,.2);font-size:12px;font-weight:800}
+.hw-ic svg{width:40px;height:40px}
+.hw-c p{margin:0;font:21px/1.4 Lalezar,Cairo,sans-serif;text-shadow:0 1px 8px rgba(0,0,0,.2)}
+.hw-dots{display:flex;justify-content:center;gap:6px}
+.hw-dots i{width:8px;height:8px;border-radius:9px;background:var(--line2);cursor:pointer;transition:width .3s var(--ease),background .3s}
+.hw-dots i.on{width:22px;background:var(--rose2)}
+.hw-peer{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;background:rgba(255,200,87,.1);border:1px solid rgba(255,200,87,.3);text-align:start}
+.hw-peer.ok{background:rgba(61,220,132,.1);border-color:rgba(61,220,132,.35)}
+.hw-peer small{flex:1;font-weight:700;font-size:13px}
+
+/* ---------- avatars ---------- */
+.av.sm{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;font:15px Lalezar,sans-serif;color:#2a0d1a;background:var(--pc)}
+[data-avs].has-ph{background-size:cover!important;background-position:center!important;color:transparent!important}
+.av-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:50dvh;overflow:auto}
+.av-pick button{aspect-ratio:1;border-radius:50%;background:var(--card) center/cover;border:2px solid var(--line);transition:transform .2s var(--ease)}
+.av-pick button:active{transform:scale(.92);border-color:var(--rose2)}
+
+/* ---------- where is the other one ---------- */
+#where{position:fixed;z-index:46;bottom:calc(var(--bot) + 80px);left:50%;width:min(420px,calc(100% - 32px));display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:999px;
+ background:rgba(58,36,16,.92);border:1px solid rgba(255,200,87,.4);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px -10px rgba(0,0,0,.6);
+ transform:translate(-50%,140%);opacity:0;pointer-events:none;transition:transform .45s var(--ease),opacity .3s}
+#where.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+#where small{flex:1;font-weight:800;font-size:13px;color:#ffe8b0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#where button{flex:none;padding:5px 14px;border-radius:999px;background:var(--gold);color:#3a1505;font-weight:800;font-size:13px}
+[data-theme=day] #where{background:rgba(255,243,224,.95)}[data-theme=day] #where small{color:#7a4a00}
+
+/* ---------- one-step login ---------- */
+.aseats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.aseat{display:grid;justify-items:center;gap:6px;padding:14px 8px;border-radius:20px;background:rgba(255,255,255,.04);border:1.5px solid var(--line);opacity:.7;transition:transform .25s var(--ease),opacity .25s,border-color .25s,box-shadow .25s}
+.aseat .av{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font:30px Lalezar,sans-serif;color:#2a0d1a;background:var(--pc)}
+.aseat b{font:20px Lalezar,sans-serif;font-weight:400}
+.aseat.on{opacity:1;border-color:var(--pc);background:rgba(255,255,255,.08);box-shadow:0 0 30px -10px var(--pc);transform:translateY(-2px)}
+#auth .apick{animation:rise .5s var(--ease) both}
+#auth.picking #authf,#auth.picking #anew,#auth.picking #arestore{display:none}
+
+body.whereon .screen{padding-bottom:calc(var(--bot) + 150px)}

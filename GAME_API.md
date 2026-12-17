@@ -109,6 +109,7 @@ Room scopes whose name starts with `p.` are kept on every phone (localStorage) a
 | `p.bucket` | `<id>`: `{t,by,at,done,doneBy}` |
 | `p.coupons` | `b.<id>`: a bought coupon `{r,by,at,cost,t,e,used}` (buyer only) |
 | `p.talk` | `f.<questionId>`: 1 = saved in «أسئلة نتكلم فيها» favourites |
+| `p.notes` | `<id>`: popup message `{by,to,t,k,at}` (sender only), `s.<id>` seen at, `h.<id>` heart at (receiver only). Each sender keeps the last 40 |
 
 Hearts are counted, never stored: results + 5 per day you both answered + 10 per dream done, minus coupons bought. Rewards on sale = dashboard «الجوايز» (`Vault.doc.rewards`) + built-in ones.
 

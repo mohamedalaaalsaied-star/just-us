@@ -81,6 +81,7 @@ function mount(def,content,rm){
  const box=$('#pbody');box.innerHTML='';const el=document.createElement('div');el.className='gm-host';box.appendChild(el);
  const ctx=makeCtx(def,el,content,rm);active={def,ctx,content};
  if(!rm.solo)room.setPresence({at:def.id});
+ {const o=opened();if(!o.includes(def.id)){o.push(def.id);LS.set('opened',o)}}
  try{hooks.opened(def.id)}catch(e){}
  try{def.mount(ctx)}catch(e){console.error(e);el.innerHTML='<p class="center mute">حصلت مشكلة في اللعبة دي</p>'}
 }
@@ -135,13 +136,32 @@ function renderCouple(){if(!room)return;const n=room.names();
  $('#pdot').className='dot '+(room.online(room.other)?'on':'');
  $('#pname').textContent=n[room.other]||'';
 }
+/* home: the game of the day big, then a compact 3-column grid; «الكل» opens the full list with times */
+const MIN={talk:10,know:10,wheel:10,memory:8,treasure:15,wyr:5,draw:8,sent:6,ladder:10,lie:6,emoji:5,speed:3,date:5,song:8};
+const opened=()=>LS.get('opened',[]);
+const isNew=g=>g.isNew&&!opened().includes(g.id);
+const meta=g=>`${(MIN[g.id]||5).toLocaleString('ar-EG')} ${(MIN[g.id]||5)>10?'دقيقة':'دقايق'} · ${soloOK(g)?'موبايل أو اتنين':'موبايلين'}`;
+function dayPick(L){const k=new Date();const n=k.getFullYear()*372+k.getMonth()*31+k.getDate();return L[(n*7919)%L.length]}
+const gvars=g=>`--c1:${g.colors?.[0]||'#ff4d6d'};--c2:${g.colors?.[1]||'#b5174a'}`;
+const gic=g=>g.icon||heart('#fff');
 function renderHome(){
- const cur=room&&room.get('app').game;
- $('#games').innerHTML=games.filter(g=>!hooks.hidden(g.id)).map((g,i)=>`<button class="g rise ${cur===g.id?'live':''}" style="--i:${i};--c1:${g.colors?.[0]||'#ff4d6d'};--c2:${g.colors?.[1]||'#b5174a'}" data-g="${g.id}">${g.isNew?'<span class="badge">جديد</span>':''}<div class="gi">${g.icon||heart('#fff')}</div><h3>${esc(g.title)}</h3>${(()=>{const st=hooks.stat(g.id);return st?`<p class="live">${esc(st)}</p>`:`<p>${esc(g.desc||'')}</p>`})()}</button>`).join('');
+ const cur=room&&room.get('app').game,L=games.filter(g=>!hooks.hidden(g.id));
+ const el=$('#games');if(!L.length){el.innerHTML='';renderCouple();return}
+ const day=dayPick(L.filter(g=>g.id!=='talk'&&!g.custom).length?L.filter(g=>g.id!=='talk'&&!g.custom):L);
+ const rest=L.filter(g=>g!==day),SHOW=5,more=rest.length-SHOW;
+ const st=g=>{try{return hooks.stat(g.id)||''}catch(e){return''}};
+ el.innerHTML=`<button class="gday rise" style="--i:6;${gvars(day)}" data-g="${day.id}"><span class="gd-t">لعبة النهارده</span><span class="gi">${gic(day)}</span><h3>${esc(day.title)}</h3>
+  <p>${esc(st(day)||day.desc||'')}</p><span class="gd-r"><small>${esc(meta(day))}</small><span class="gd-go">يلا نلعب</span></span></button>
+  <div class="sec-h"><h3>ألعابنا</h3>${more>0?'<button class="linkb" data-all="1">الكل ←</button>':''}</div>
+  <div class="gx-grid">${rest.slice(0,more>0?SHOW:rest.length).map((g,i)=>`<button class="gx rise ${cur===g.id?'live':''}" style="--i:${7+i};${gvars(g)}" data-g="${g.id}">${isNew(g)?'<i class="nw" aria-label="جديدة"></i>':''}<span class="gi">${gic(g)}</span><b>${esc(g.title)}</b></button>`).join('')}
+  ${more>0?`<button class="gx more rise" style="--i:${7+SHOW}" data-all="1"><span class="gi"><b>+${more.toLocaleString('ar-EG')}</b></span><b>كل الألعاب</b></button>`:''}</div>`;
  renderCouple();
  try{hooks.home()}catch(e){console.error(e)}
  $('#sndBtn').textContent=LS.get('sound',true)?'الصوت: شغال':'الصوت: مقفول';
 }
+function allGames(){const L=games.filter(g=>!hooks.hidden(g.id)),st=g=>{try{return hooks.stat(g.id)||''}catch(e){return''}};
+ modal(`<h3 class="mt center">كل الألعاب</h3><div class="gl-list">${L.map((g,i)=>`<button class="gl rise" style="--i:${Math.min(i,10)};${gvars(g)}" data-g="${g.id}"><span class="gi">${gic(g)}</span><span class="gl-t"><b>${esc(g.title)}${isNew(g)?'<em>جديدة</em>':''}</b><small>${esc(st(g)||meta(g))}</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>`).join('')}</div>`,[{t:'قفل',c:'ghost'}]);
+ document.querySelector('.gl-list').onclick=e=>{const b=e.target.closest('[data-g]');if(!b||!room)return;sfx.pop();closeModal();room.set('app',{game:b.dataset.g})}}
 
 /* start({code, seat, name, sex, key}): join the couple's own room (called by admin.js after login) */
 /* card -> screen: the tapped card grows into the game screen */
@@ -152,7 +172,7 @@ function zoomFrom(card){if(UI.RM||!card)return;const r=card.getBoundingClientRec
  setTimeout(()=>z.classList.add('out'),420);setTimeout(()=>z.remove(),900)}
 
 let peerOn=null;
-function peerWatch(){const o=room.other,on=room.online(o),n=room.names()[o]||'التاني',p=$('#peer'),f=(room.presence(o)||{}).sex==='f';
+function peerWatch(){if(!room)return;const o=room.other,on=room.online(o),n=room.names()[o]||'التاني',p=$('#peer'),f=(room.presence(o)||{}).sex==='f';
  if(peerOn!==null&&on!==peerOn){if(!on&&active){p.textContent=f?`${n} خرجت من اللعبة... مستنيينها ترجع`:`${n} خرج من اللعبة... مستنيينه يرجع`;p.classList.add('on')}
   if(on){p.classList.remove('on');if(active)toast(`${n} ${f?'رجعت':'رجع'} ❤`)}}
  if(!active)p.classList.remove('on');peerOn=on}
@@ -183,7 +203,7 @@ function leave(quiet){closeGame();soloOff();if(room)room.leave();room=null;$('#r
 function boot(){
  UI.startBg();
  document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){sfx.tap();go(g.dataset.go)}});
- $('#games').onclick=e=>{const b=e.target.closest('[data-g]');if(!b||!room)return;sfx.pop();zoomFrom(b);room.set('app',{game:b.dataset.g})};
+ $('#games').onclick=e=>{if(e.target.closest('[data-all]')){sfx.tap();allGames();return}const b=e.target.closest('[data-g]');if(!b||!room)return;sfx.pop();zoomFrom(b);room.set('app',{game:b.dataset.g})};
  $('#pback').onclick=()=>{sfx.tap();if(solo)return soloExit();room&&room.set('app',{game:null})};
  $('#nav').onclick=e=>{const b=e.target.closest('[data-nv]');if(!b)return;const v=b.dataset.nv;sfx.tap();
   if(v==='rx'){$('#rx').classList.toggle('open');return}if(v==='story'){window.Us&&Us.openTile?Us.openTile('story'):go('story');return}if(v==='settings'){$('#setBtn').click();return}go('home')};

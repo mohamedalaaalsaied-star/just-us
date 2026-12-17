@@ -130,7 +130,8 @@ async function shareImg(o){try{await document.fonts.ready}catch(e){}
 let sTab='tl';
 function openStory(t,stay){if(t)sTab=t;renderStory();if(!stay)go('story')}
 function renderStory(){const el=$('#storyb');if(!el||!D())return;const s=stats(),h=hearts();
- el.innerHTML=`<div class="st-top rise"><div><b>${AR(h.left)}</b><small>${heart('#ff4d6d')} قلب</small></div><div><b>${AR(s.games)}</b><small>لعبة</small></div><div><b>${AR(s.days)}</b><small>سؤال يوم</small></div><div><b>${AR(s.streak)}</b><small>🔥 أطول ستريك</small></div></div>
+ const N=n=>n?`<b>${AR(n)}</b>`:'<b class="z">لسه</b>';
+ el.innerHTML=`<div class="st-top rise"><div>${N(h.left)}<small>${heart('#ff4d6d')} قلب</small></div><div>${N(s.games)}<small>لعبة</small></div><div>${N(s.days)}<small>سؤال يوم</small></div><div>${N(s.streak)}<small>🔥 أطول ستريك</small></div></div>${Us.weekCard()}
   <div class="tabs sub">${[['tl','التايم لاين'],['badges','الأوسمة'],['stats','إحصائيات']].map(([k,t])=>`<button class="${k===sTab?'on':''}" data-st="${k}">${t}</button>`).join('')}</div><div id="stbody"></div>`;
  el.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;sfx.tap();sTab=b.dataset.st;renderStory()};
  ({tl:tTimeline,badges:tBadges,stats:tStats})[sTab]($('#stbody'),s)}
@@ -236,10 +237,10 @@ function onCoupon(d,m){if(m.mine||!d)return;sfx.ping();navigator.vibrate&&naviga
 
 /* ================= home + room hookup ================= */
 function extraTiles(){const h=hearts(),ul=unreadLetters().length,nl=nextLocked(),dr=dreams();
- return[['story',ICON.story,'قصتنا',`${AR(stats().games)} لعبة · ${AR(earnedBadges().length)} وسام`],
+ return[['story',ICON.story,'قصتنا',(()=>{const g=stats().games,b=earnedBadges().length;return g||b?`${g?AR(g)+' لعبة':'لسه مفيش لعب'}${b?' · '+AR(b)+' وسام':''}`:'لسه بتبدأ'})()],
   ['letters',ICON.letter,'رسايل',ul?`<span class="st-new">${AR(ul)} جديدة</span>`:nl?`واحدة تتفتح بعد ${cd(nl.open-Date.now())}`:'رسالة تتفتح بعدين'],
   ['bucket',ICON.dream,'أحلامنا',dr.length?`${AR(dr.filter(x=>x.done).length)}/${AR(dr.length)} اتحققت`:'قايمة نفسنا نعملها'],
-  ['coupons',ICON.gift,'كوبونات',`${AR(h.left)} ❤ في الرصيد`]]}
+  ['coupons',ICON.gift,'كوبونات',h.left?`${AR(h.left)} ❤ في الرصيد`:'لسه مفيش قلوب']]}
 function openTile(k){({story:()=>openStory(),letters:()=>openLetters(),bucket:()=>openBucket(),coupons:()=>openCoupons()})[k]?.()}
 function refresh(){const on=id=>$('#'+id)&&$('#'+id).classList.contains('on');
  if(on('story'))renderStory();if(on('letters'))renderLetters();if(on('bucket'))renderBucket();if(on('coupons'))renderCoupons();
