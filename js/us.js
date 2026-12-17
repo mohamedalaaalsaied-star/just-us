@@ -1,4 +1,4 @@
-/* us.js — the everyday side of لعبتنا (window.Us): the home dashboard, question of the day,
+/* us.js — the everyday side of Just Us (window.Us): the home dashboard, question of the day,
    streak, moods, "come play" nudges, first-time tour and installing the app (PWA).
 
    Shared, durable room state (net.js keeps a copy on each phone and heals broker wipes):
@@ -158,7 +158,7 @@ function renderDaily(){const el=$('#dailyb');if(!el)return;const day=dkey(),q=to
  const ta=$('#usa');if(ta)ta.oninput=()=>LS.set('dq.'+day,ta.value);
  const sb=$('#usasend');if(sb)sb.onclick=()=>{const t=ta.value.trim();if(!t)return toast('اكتب إجابتك');answer(t);LS.del('dq.'+day);sfx.pop();markPlayed()};
  const cg=$('#uschg');if(cg)cg.onclick=changeQ;
- const nd=$('#usnudge');if(nd)nd.onclick=()=>{const r=R();if(r&&r.online(o)){r.emit('app','nudge',{});toast(g('بعتنا{له|لها} ❤',o))}else open('https://wa.me/?text='+encodeURIComponent(g('{جاوب|جاوبي}',o)+' سؤال النهارده في لعبتنا ❤ '+siteUrl()),'_blank','noopener')};
+ const nd=$('#usnudge');if(nd)nd.onclick=()=>{const r=R();if(r&&r.online(o)){r.emit('app','nudge',{});toast(g('بعتنا{له|لها} ❤',o))}else open('https://wa.me/?text='+encodeURIComponent(g('{جاوب|جاوبي}',o)+' سؤال النهارده في Just Us ❤ '+siteUrl()),'_blank','noopener')};
  if(both&&revealed!==day){revealed=day;setTimeout(()=>{sfx.good();confetti(90,.5,.3)},500)}
  else if(both)el.querySelectorAll('.us-ac').forEach(c=>c.classList.add('open'))}
 function onNudge(d,m){if(m.mine)return;sfx.ping();navigator.vibrate&&navigator.vibrate([120,60,120]);

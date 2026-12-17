@@ -113,7 +113,7 @@ async function shareImg(o){try{await document.fonts.ready}catch(e){}
  const rr=UI.seeded(o.head||'x');for(let i=0;i<26;i++)hp(rr()*W,rr()*H,30+rr()*70,rr()<.3?'#ffc857':'#ff6b88',.08+rr()*.12);
  x.textAlign='center';x.direction='rtl';
  hp(W/2-90,120,180,'#ff4d6d',1);
- x.fillStyle='#fff';x.font='110px Lalezar, Cairo, sans-serif';x.fillText('لعبتنا',W/2,420);
+ x.fillStyle='#fff';x.font='110px Lalezar, Cairo, sans-serif';x.fillText('Just Us',W/2,420);
  x.fillStyle='#e0aab8';x.font='700 44px Cairo, sans-serif';x.fillText(o.game||'',W/2,500);
  x.fillStyle='#ffc857';x.font='96px Lalezar, Cairo, sans-serif';
  const words=String(o.head||'').split(' ');let line='',y=660;for(const w of words){const t=line?line+' '+w:w;if(x.measureText(t).width>W-140&&line){x.fillText(line,W/2,y);y+=110;line=w}else line=t}x.fillText(line,W/2,y);
@@ -122,9 +122,9 @@ async function shareImg(o){try{await document.fonts.ready}catch(e){}
   x.fillStyle='#fff';x.font='800 46px Cairo, sans-serif';x.fillText(nm(0),W*.72,y+120);x.fillText(nm(1),W*.28,y+120);x.fillStyle='#e0aab8';x.font='60px Lalezar, sans-serif';x.fillText('ضد',W/2,y+20);y+=200}
  x.fillStyle='#fff4f6';x.font='800 50px Cairo, sans-serif';x.fillText(`${nm(0)} ❤ ${nm(1)}`,W/2,H-170);
  x.fillStyle='#e0aab8';x.font='600 36px Cairo, sans-serif';x.fillText(fdt(Date.now()),W/2,H-110);
- const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],'lobtna.png',{type:'image/png'});
- if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'لعبتنا'});return}catch(e){if(e.name==='AbortError')return}}
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='lobtna.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);toast('الصورة نزلت')}
+ const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],'justus.png',{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Just Us'});return}catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='justus.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);toast('الصورة نزلت')}
 
 /* ================= story page ================= */
 let sTab='tl';

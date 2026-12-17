@@ -66,7 +66,7 @@ function wireAuth(){
    enter(0);setTimeout(()=>modal(`<h3 class="center" style="font-size:28px">مساحتكم جاهزة ❤</h3><p class="center mute">ابعت للي بتحبها لينك الموقع والباسورد، وهي تدخل وتختار اسمها. من «لوحة التحكم» تضيف صوركم وذكرياتكم وأسئلة وألعاب.</p>`,[{t:'يلا'}]),900)}
   catch(err){done();bad(err.message==='taken'?'الباسورد ده مستخدم قبل كده، اختار غيره':'مش قادرين نوصل للنت، جرّب تاني')}};
  $('#arestore').onclick=async()=>{const [f]=await pickFile('.json,application/json');if(!f)return;const text=await f.text();
-  askPw('اكتب باسورد الدخول بتاع النسخة دي',async pw=>{try{await Vault.restoreBackup(text,pw);toast('رجعت كل حاجة');sfx.good();afterLogin();return true}catch(e){toast(e.message==='bad'?'الباسورد غلط':'الملف ده مش نسخة من لعبتنا');sfx.bad();return false}})};
+  askPw('اكتب باسورد الدخول بتاع النسخة دي',async pw=>{try{await Vault.restoreBackup(text,pw);toast('رجعت كل حاجة');sfx.good();afterLogin();return true}catch(e){toast(e.message==='bad'?'الباسورد غلط':'الملف ده مش نسخة من Just Us');sfx.bad();return false}})};
 }
 function askPw(title,fn){modal(`<h3 class="center" style="font-size:24px;margin-bottom:12px">${esc(title)}</h3><div class="pw"><input id="mpw" type="password" autocomplete="current-password"><button type="button" class="eye"></button></div>`,
  [{t:'تمام',keep:true,f:async()=>{const b=$('#modal .mb .btn'),done=busy(b);const ok=await fn($('#mpw').value);done();if(ok)closeModal()}},{t:'إلغاء',c:'ghost'}]);
@@ -387,7 +387,7 @@ function tSec(el,d){
   const done=busy($('#spch'));try{await Vault.changePassword(a);done();sfx.good();modal(`<h3 class="center" style="font-size:24px">اتغيّر ✓</h3><p class="center mute">قول الباسورد الجديد للي بتحبها.${lockVid?' ونزّل lock.json تاني وارفعه، عشان القفل على الباسورد القديم.':''}</p>`)}catch(e){done();toast(e.message==='taken'?'الباسورد ده مستخدم، اختار غيره':'محصلش، جرّب تاني')}};
  $('#sach').onclick=async()=>{const a=$('#sa1').value;if(a.length<4)return toast('٤ حروف على الأقل');const done=busy($('#sach'));await Vault.setAdmin(a);done();adminOk=true;sfx.good();toast('اتحفظ')};
  const rm=$('#sarm');if(rm)rm.onclick=async()=>{await Vault.setAdmin(null);toast('اتشال')};
- $('#sbk').onclick=async()=>{const b=$('#sbk'),done=busy(b);try{const t=await Vault.backup((i,n)=>{b.innerHTML=`<span class="spin"></span> ${AR(i)}/${AR(n)}`});download(`lobtna-backup-${new Date().toISOString().slice(0,10)}.json`,t);sfx.good()}catch(e){toast('محصلش، جرّب تاني')}done()};
+ $('#sbk').onclick=async()=>{const b=$('#sbk'),done=busy(b);try{const t=await Vault.backup((i,n)=>{b.innerHTML=`<span class="spin"></span> ${AR(i)}/${AR(n)}`});download(`justus-backup-${new Date().toISOString().slice(0,10)}.json`,t);sfx.good()}catch(e){toast('محصلش، جرّب تاني')}done()};
  $('#srp').onclick=async()=>{const n=await Vault.republish();toast(`اترفعت البيانات و${AR(n)} صورة`)};
  $('#slock').onclick=()=>{download('lock.json',Vault.lockFile());modal(`<h3 class="mt">ارفعه على GitHub</h3><ol class="steps"><li>افتح الريبو just-us على GitHub</li><li>Add file ثم Upload files</li><li>اختار lock.json اللي نزل دلوقتي وادوس Commit</li></ol><p class="mute">بعد دقيقة تقريباً الموقع يتقفل على باسوردكم.</p>`)};
  $('#slo').onclick=()=>$('#slogout').click()}

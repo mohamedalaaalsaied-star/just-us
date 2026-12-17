@@ -124,3 +124,4 @@ body.rxon #home{padding-bottom:calc(var(--bot) + 110px)}
 #auth.picking #authf,#auth.picking #anew,#auth.picking #arestore{display:none}
 
 body.whereon .screen{padding-bottom:calc(var(--bot) + 150px)}
+.brand{direction:ltr;unicode-bidi:isolate;letter-spacing:.5px}
