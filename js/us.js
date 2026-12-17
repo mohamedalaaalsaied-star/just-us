@@ -67,7 +67,8 @@ function partnerCard(){const r=R(),o=ot(),p=r&&r.presence(o),on=r&&r.online(o);
   <div class="us-av" style="--pc:var(--p${o})">${esc(nm(o).slice(0,1))}<span class="dot ${on?'on':''}"></span>${moodToday(mood)?`<span class="us-md pop">${esc(mood.e)}</span>`:''}</div>
   <div class="us-pi"><b>${esc(nm(o))}</b><small class="${on?'ok':''}">${esc(status)}</small>
    <button class="us-mymood" id="usmood">${moodToday(myMood)?`مودك: <span>${esc(myMood.e)}</span>`:'مودك النهارده إيه؟'}</button></div>
-  <button class="btn sm us-ping" id="usping">${on?heart('#fff'):'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2z"/></svg>'}${g(on?'{ناديله|نادي عليها}':'{ابعتله|ابعتلها}',o)}</button></div>`}
+  <div class="us-act"><button class="btn sm us-ping" id="usping">${on?heart('#fff'):'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2z"/></svg>'}${g(on?'{ناديله|نادي عليها}':'{ابعتله|ابعتلها}',o)}</button>
+  <button class="btn ghost sm us-note" id="usnote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>رسالة</button></div></div>`}
 function statsRow(){const d=D(),since=d&&d.couple.since&&new Date(d.couple.since+'T00:00:00'),t=new Date(dkey()+'T00:00:00');
  const s=streak();let h='<div class="us-st">';
  if(since&&since<=t){const n=Math.round((t-since)/DAY);h+=`<div class="us-sc rise" style="--i:1"><span class="hx-n" data-n="${n}">${AR(counted?n:0)}</span><small>يوم مع بعض</small></div>`}
@@ -104,6 +105,7 @@ function wireHome(){
   const t=e.target.closest('[data-to]');if(t){sfx.tap();const k=t.dataset.to;if(k==='memo')Admin.openMemo();else if(k==='album')Admin.openAlbum();else Us.openTile(k);return}
   if(e.target.closest('#usdq')){sfx.tap();openDaily();return}
   if(e.target.closest('#usping')){ping();return}
+  if(e.target.closest('#usnote')){window.Notes&&Notes.compose();return}
   if(e.target.closest('#usmood')){pickMood();return}
   if(e.target.closest('#usinst')){sfx.tap();install();return}
   if(e.target.closest('#usinstx')){LS.set('instx',1);partial();return}
