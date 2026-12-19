@@ -208,7 +208,7 @@ function tInfo(el,d){const c=d.couple;
  $('#isave').onclick=()=>save(x=>{x.couple.names=[0,1].map(i=>$('#in'+i).value.trim()||x.couple.names[i]);x.couple.sex=[0,1].map(i=>segv(el,'sx'+i));x.couple.since=$('#isince').value;x.couple.story=$('#istory').value.trim()});
  const form=(x={})=>{modal(`<h3 class="mt">${x.id?'تعديل تاريخ':'تاريخ جديد'}</h3><div class="stack"><div class="row nw"><input id="de" maxlength="4" value="${esc(x.e||'🎂')}" style="width:64px;text-align:center;font-size:22px"><input id="dt" maxlength="30" placeholder="عيد ميلادها" value="${esc(x.t||'')}"></div><input id="dd" type="date" value="${esc(x.d||'')}"><label class="ck"><input type="checkbox" id="dy" ${x.y!==false?'checked':''}> بيتكرر كل سنة</label></div>`,
   [{t:'احفظ',keep:true,f:async()=>{const t=$('#dt').value.trim(),dd=$('#dd').value;if(!t||!dd)return toast('اكتب الاسم والتاريخ');closeModal();
-   await save(z=>{const o={id:x.id||nid(),t,d:dd,e:$('#de').value.trim()||'🎉',y:$('#dy').checked};const i=z.dates.findIndex(q=>q.id===o.id);i<0?z.dates.push(o):z.dates[i]=o})}},{t:'إلغاء',c:'ghost'}])};
+   await save(z=>{const o={id:x.id||nid(),t,d:dd,e:$('#de').value.trim()||'🎉',y:$('#dy').checked};const i=z.dates.findIndex(q=>q.id===o.id);i<0?z.dates.push(o):z.dates[i]=Object.assign({},z.dates[i],o)})}},{t:'إلغاء',c:'ghost'}])};
  $('#iadd').onclick=()=>form();
  el.querySelector('.al').onclick=e=>{const a=e.target.closest('[data-ed]'),b=e.target.closest('[data-dl]');
   if(a)form(d.dates.find(x=>x.id===a.dataset.ed));if(b)confirmDel(()=>save(z=>{z.dates=z.dates.filter(x=>x.id!==b.dataset.dl)},'اتمسح'))}}
@@ -293,7 +293,7 @@ function tRw(el,d){const L=(d.rewards||[]).slice().reverse(),TO=[[2,'الاتن�
 /* --- أسئلة الألعاب --- */
 function tQ(el,d){const x=d.extra;
  const SUBS=[['daily','سؤال اليوم'],['talk','أسئلة نتكلم فيها'],['know','مين يعرف التاني'],['wheel','عجلة الحظ'],['wyr','لو خيّروك'],['draw','ارسم وخمّن'],['sent','كمّل الجملة'],['ladder','سلم الحب'],['emoji','إيموجي فيلم'],['speed','تحدي السرعة'],['date','خطة خروجة'],['song','أغنيتنا']];
- const LK={q:'سؤال',c:'تحدي',r:'رومانسي'};
+ const LK={q:'سؤال',c:'تحدي',r:'رومانسي',h:'حكم'};
  const list=(x[qsub]||[]).slice().reverse();
  const TKC={light:'😄 خفيفة',us:'💞 احنا الاتنين',mem:'📸 ذكرياتنا',deep:'💭 عميقة',future:'🔮 المستقبل',if:'🤔 لو...'};
  const row=q=>qsub==='talk'?`<div><b class="clamp">${esc(q.q)}</b><small>${esc(TKC[q.c]||'')}</small></div>`:qsub==='emoji'?`<div><b>${esc(q.e)}</b><small>${esc(q.a.join(' · '))}</small></div>`:qsub==='speed'?`<div><b class="clamp">${esc(q.q)}</b><small>✓ ${esc(q.o[0])}</small></div>`:qsub==='date'?`<div><b>${esc(q.e)} ${esc(q.t)}</b><small>فكرة خروجة</small></div>`:qsub==='song'?`<div><b>🎵 ${esc(q.t)}</b><small>${q.m?esc(q.m):'من ثانية '+AR(q.s||0)}</small></div>`:qsub==='draw'?`<div><b>${esc(q.w)}</b><small>كلمة للرسم</small></div>`:qsub==='sent'?`<div><b class="clamp">${esc(q.s)}</b><small>جملة</small></div>`:qsub==='ladder'?`<div><b class="clamp">${esc(q.t)}</b><small>${LK[q.k]||''}</small></div>`:qsub==='daily'?`<div><b class="clamp">${esc(q.q)}</b><small>سؤال يوم</small></div>`:qsub==='know'?`<div><b>${esc(q.topic)}</b><small>${q.type==='choice'?esc(q.options.join(' · ')):'إجابة مكتوبة'}</small></div>`
@@ -306,7 +306,7 @@ function tQ(el,d){const x=d.extra;
   :qsub==='song'?`<input id="qu" placeholder="لينك يوتيوب" inputmode="url"><input id="qt" maxlength="60" placeholder="اسم الأغنية"><input id="qa" maxlength="80" placeholder="أسماء تانية تتقبل (اختياري، افصل بـ ,)"><div class="row nw"><span class="lbl" style="margin:0">تبدأ من ثانية</span><input id="qs" type="number" min="0" value="30" style="width:100px"></div><textarea id="qm" maxlength="300" placeholder="الأغنية دي بتفكرني بـ..."></textarea>`
   :qsub==='draw'?`<input id="qt" maxlength="24" placeholder="كلمة سهلة ترسموها: مثلاً اسم مكان بتحبوه">`
   :qsub==='sent'?`<input id="qt" maxlength="120" placeholder="أكتر حاجة بتفكرني بيك هي ..."><small class="mute">حط «...» مكان الجزء اللي هيتكمّل.</small>`
-  :qsub==='ladder'?`${seg('qk',[['q','سؤال'],['c','تحدي'],['r','رومانسي']],'r')}<textarea id="qt" maxlength="160" placeholder="ابعت فويس تقول فيه..."></textarea>`
+  :qsub==='ladder'?`${seg('qk',[['q','سؤال'],['c','تحدي'],['r','رومانسي'],['h','حكم']],'r')}<textarea id="qt" maxlength="160" placeholder="ابعت فويس تقول فيه..."></textarea>`
   :qsub==='daily'?`<textarea id="qt" maxlength="160" placeholder="إيه أكتر حاجة نفسك نعملها سوا السنة دي؟"></textarea><small class="mute">ممكن تكتب {كلمة للولد|كلمة للبنت} والكلمة الصح تظهر لكل واحد.</small>`:qsub==='know'?`<div class="lbl">السؤال عن اللي هيجاوب</div><input id="qt" maxlength="80" placeholder="أكتر مكان نفسه يسافره">${seg('qty',[['choice','اختيارات'],['open','إجابة مكتوبة']],'choice')}<div class="opts4" id="qo">${[0,1,2,3].map(i=>`<input data-o="${i}" maxlength="30" placeholder="اختيار ${AR(i+1)}">`).join('')}</div>`
   :qsub==='wheel'?`${seg('qc',[['bold','جريء'],['fun','مضحك'],['romantic','رومانسي']],'romantic')}<textarea id="qt" maxlength="200" placeholder="قول ٣ حاجات بتحبها فيّا"></textarea>`
   :`<input id="qa" maxlength="50" placeholder="الاختيار الأول"><div class="wy-or2">ولا</div><input id="qb" maxlength="50" placeholder="الاختيار التاني">${seg('qtg',[['fun','هزار'],['romantic','رومانسي'],['deep','عميق']],'romantic')}`;

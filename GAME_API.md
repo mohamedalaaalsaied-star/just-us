@@ -24,7 +24,7 @@ The app is static files. Two phones join one **room** (5-letter code or `#r-CODE
 | `content/*.json` | all game text | content thread |
 | `legacy/offline.html` | old single-phone version, reference only | nobody |
 
-Game files: `know.js` (content `who-knows`), `wheel.js` (`wheel`), `memory.js` (`memories`), `treasure.js` (`treasure-hunt`), `wyr.js` (`would-you-rather`, finished, use it as the example), `draw.js` (`draw-words`, live drawing via events), `sent.js` (`sentences`), `ladder.js` (`ladder` cards).
+Game files: `know.js` (content `who-knows`), `wheel.js` (`wheel`), `memory.js` (`memories`), `treasure.js` (`treasure-hunt`), `wyr.js` (`would-you-rather`, finished, use it as the example), `draw.js` (`draw-words`, live drawing via events), `sent.js` (`sentences`), `ladder.js` (`ladder` cards), `lock.js` «القفل» (co-op lock, puzzle derived from a seed).
 
 A game thread edits **only its own `games/<id>.js`**. Need something in core? Ask the core thread; don't patch core files.
 
@@ -103,7 +103,7 @@ Room scopes whose name starts with `p.` are kept on every phone (localStorage) a
 | Scope | Keys |
 |---|---|
 | `p.daily` | `q.<day>` the fixed question `{id,q}`, `a.<day>.<seat>` an answer `{t,at}` |
-| `p.mood` | `<seat>`: `{e, at}` |
+| `p.mood` | `<seat>`: `{e, k, at}` (k = feeling key). «كلّمني» emits `app/callme`, the answer is `app/callok` |
 | `p.act` | `<day>`: 1 when you opened a game together (streak) |
 | `p.prefs` | `theme`: `rose`/`sky`/`gold`/`night`/`day` |
 | `p.log` | `<resultId>`: one finished game (from `ctx.done`) |
@@ -111,6 +111,8 @@ Room scopes whose name starts with `p.` are kept on every phone (localStorage) a
 | `p.bucket` | `<id>`: `{t,by,at,done,doneBy}` |
 | `p.coupons` | `b.<id>`: a bought coupon `{r,by,at,cost,t,e,used}` (buyer only) |
 | `p.talk` | `f.<questionId>`: 1 = saved in «أسئلة نتكلم فيها» favourites |
+| `p.meet` | `next`: `{d, t, by, at}` next time you meet, either may set it |
+| `g.topics` | themed quizzes (games/topics.js, content/topics.json): `{phase, t, qs, seed, p0:{a,g}, p1:{a,g}}` |
 | `p.notes` | `<id>`: popup message `{by,to,t,k,at}` (sender only), `s.<id>` seen at, `h.<id>` heart at (receiver only). Each sender keeps the last 40 |
 
 Hearts are counted, never stored: results + 5 per day you both answered + 10 per dream done, minus coupons bought. Rewards on sale = dashboard «الجوايز» (`Vault.doc.rewards`) + built-in ones.
@@ -131,3 +133,12 @@ Hearts are counted, never stored: results + 5 per day you both answered + 10 per
 `Together.mount(ctx, hostEl, {kind:'song'|'video', onEnded, onUi})` draws a player with its own controls and keeps both phones on the same second. `tv.play({k:'yt', v:youtubeId, t})`, `{k:'url', v:link}` or `{k:'file', name, size, file}` (each phone picks the same file; only play/pause/position are shared). State keys in the caller's scope: `tv = {src, play, pos, at, n, by}` and `tv0`/`tv1` (what each phone is doing). Seat 1 measures its clock offset to seat 0 with `tvping`/`tvpong` events, and each phone re-seeks itself when it drifts more than 0.7 s. If a phone refuses to start sound by itself (iPhone), it shows «دوس ▶» and joins in step after one tap.
 
 `Music` uses it in room scope `music`, outside any game, so a song keeps playing on the home screen and inside games. `Music.open()` shows the panel, `Music.pause()` pauses for both (the song game calls it before its own clip), `Music.film(on)` keeps the app's soft music quiet while «نتفرج سوا» plays. Phones pause web video when the screen locks or the app goes to the background, so «in the background» means while you move around the app.
+
+## Look «ليل أنيق» (2026-12-19)
+- `css/elegant.css` loads last: Tajawal font (Lalezar/Cairo are aliased to it), dark tokens, one card/button/chip style.
+- `js/shell.js` (window.Shell): 4 fixed bottom tabs (home / games `#gamesv` / story / settings), games screen with category tabs and squares, home top card (together-since days, partner status, meet countdown, streak) and the «حاسس بإيه؟» card.
+- Daily answers can be voice: `{t:'🎤 رسالة صوتية', v:<asset id>, d:<seconds>}`; audio is stored with `room.putAsset`.
+- `js/dates.js` (window.Dates) «مناسباتنا»: `d.dates[]` items may carry `by`, `kind` ('bd'|'us'|'fam'|'day'), `who` (seat, for bd/day) and `rem` (days before, e.g. [7,1,0]). Home shows the due reminder card and the next dates; a birthday's early reminders show only on the other phone. «ضيفها لتقويم الموبايل» downloads an .ics with alarms.
+- Characters: `p.prefs.av<seat>` may be `ch:<pack>/<n>` → `chars/<pack>/<n>.svg` (packs toon/adv/line, 20 each, see chars/CREDITS.md), or a photo id.
+- `ladder.js`: 7×9 board (63), ⭐ = roll again, 💔 = the other player picks a «حكم» (cards with k:'h').
+- `js/care.js` (window.Care) «نهتم ببعض», screen `#care`: scopes `p.wish` (wish list, `res` hidden from the owner), `p.facts` ("<seat>.<key>"), `p.fri` ("<friday date>.<seat>": {a:[3]}), `p.peace` (make-up notes {by,f,w,n,rd,ok}), `p.love` (love-language scores {s:{w,t,g,a,p}}).
