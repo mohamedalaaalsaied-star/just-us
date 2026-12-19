@@ -38,20 +38,22 @@ const sfx={
 };
 
 /* soft background music, made on the phone (no files): slow warm chords + a little bell.
-   music.set(volume 0..1) — 0 stops it. Starts after the first tap (browsers require that). */
-const music=(()=>{let ctx,out,timer=null,step=0;
+   music.set(volume 0..1) — 0 stops it. Starts after the first tap (browsers require that). music.hold(bool) pauses it while a song plays. */
+const music=(()=>{let ctx,out,timer=null,step=0,held=false;
  const CH=[[220,277.2,329.6,440],[174.6,220,261.6,349.2],[196,246.9,293.7,392],[164.8,207.7,246.9,329.6]];
  function chord(t){const c=CH[Math.floor(step/2)%CH.length];step++;
   c.forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=i?'sine':'triangle';o.frequency.value=f/(i?1:2);
    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.05/(i+1),t+1.2);g.gain.exponentialRampToValueAtTime(.0001,t+4.4);o.connect(g).connect(out);o.start(t);o.stop(t+4.5)});
   if(Math.random()<.6){const b=ctx.createOscillator(),g=ctx.createGain();b.type='sine';b.frequency.value=c[Math.floor(Math.random()*4)]*2;g.gain.setValueAtTime(.0001,t+1);g.gain.exponentialRampToValueAtTime(.03,t+1.05);g.gain.exponentialRampToValueAtTime(.0001,t+2.6);b.connect(g).connect(out);b.start(t+1);b.stop(t+2.7)}}
- function start(){if(timer)return;try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();if(!out){out=ctx.createGain();const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;out.connect(lp).connect(ctx.destination)}
+ function start(){if(timer||held)return;try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();if(!out){out=ctx.createGain();const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;out.connect(lp).connect(ctx.destination)}
   if(ctx.state==='suspended')ctx.resume();out.gain.value=LS.get('mvol',0);chord(ctx.currentTime+.05);timer=setInterval(()=>chord(ctx.currentTime+.05),4000)}catch(e){}}
  function stop(){clearInterval(timer);timer=null}
  function set(v){LS.set('mvol',v);if(out)out.gain.value=v;if(v>0)start();else stop()}
  addEventListener('pointerdown',()=>{if(LS.get('mvol',0)>0&&!timer)start()},{once:false,passive:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else if(LS.get('mvol',0)>0&&ctx)start()});
- return{set,start,stop}})();
+ /* hold(true): a real song is playing (نسمع سوا / نتفرج سوا), keep quiet until hold(false) */
+ function hold(h){h=!!h;if(h===held)return;held=h;if(h)stop();else if(LS.get('mvol',0)>0&&ctx)start()}
+ return{set,start,stop,hold}})();
 
 /* look: colour theme (shared by the two of you) and text size (this phone) */
 let bgCol='#ff6b88';
