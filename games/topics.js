@@ -9,7 +9,7 @@
 Game.register({
  id:'topics',order:4,title:'اختبارات بمواضيع',desc:'١٠ أسئلة في موضوع تختاروه، وتشوفوا انتو شبه بعض قد إيه',isNew:true,
  colors:['#e9a7ad','#8f4a5c'],content:'topics',
- icon:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="6" width="32" height="36" rx="5"/><path d="M16 16h16M16 24h16M16 32h9"/><circle cx="33" cy="33" r="2" fill="#fff"/></svg>',
+ icon:ic('list-checks','gi'),
  css:`
 .tp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .tp-t{display:grid;justify-items:start;gap:4px;text-align:start;padding:16px;min-height:112px;border-radius:var(--r,18px);background:var(--card);border:1px solid var(--line)}

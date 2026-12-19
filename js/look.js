@@ -79,7 +79,7 @@ function repaintAv(){document.querySelectorAll('[data-avd]').forEach(el=>delete 
 async function pickAvatar(){const r=R();if(!r)return;const d=Vault.doc,P=((d&&d.photos)||[]).slice().reverse();sfx.tap();
  const cur=avId(r.seat);let tab=cur&&!cur.startsWith('ch:')?'ph':(cur?cur.slice(3).split('/')[0]:'toon');
  modal(`<h3 class="mt center">اختار شكلك</h3><p class="mute center" style="margin:-4px 0 10px;font-size:14px">بيظهر مكان الحرف عندكم انتو الاتنين</p>
-  <div class="av-tabs">${Object.entries(CH).map(([k,l])=>`<button type="button" class="chip" data-tb="${k}">${l}</button>`).join('')}<button type="button" class="chip" data-tb="ph">📷 صورة</button></div>
+  <div class="av-tabs">${Object.entries(CH).map(([k,l])=>`<button type="button" class="chip" data-tb="${k}">${l}</button>`).join('')}<button type="button" class="chip" data-tb="ph">${ic('camera')} صورة</button></div>
   <div class="av-pick"></div><p class="av-cr">الرسومات: DiceBear · Johan Melin · Lisa Wischofsky (CC BY 4.0)</p>`,
   [{t:'شيل',c:'ghost',f:()=>{r.set('p.prefs',{['av'+r.seat]:null});toast('رجع الحرف')}},{t:'قفل',c:'ghost'}]);
  const m=document.querySelector('#modal'),box=m.querySelector('.av-pick');

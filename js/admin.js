@@ -17,12 +17,12 @@ const download=(name,text)=>{const a=document.createElement('a');a.href=URL.crea
 const pickFile=(accept,multiple)=>new Promise(r=>{const i=document.createElement('input');i.type='file';i.accept=accept;i.multiple=!!multiple;i.onchange=()=>r([...i.files]);i.click()});
 const busy=(btn,t)=>{if(!btn)return()=>{};const o=btn.innerHTML;btn.disabled=true;btn.innerHTML=`<span class="spin"></span>${t||''}`;return()=>{btn.disabled=false;btn.innerHTML=o}};
 const ICON={
- lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/></svg>',
- edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
- del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>',
- plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
- cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
- book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5M9 8h6"/></svg>'
+ lock:ic('lock-simple'),
+ edit:ic('pencil-simple'),
+ del:ic('trash'),
+ plus:ic('plus'),
+ cam:ic('camera'),
+ book:ic('book-bookmark')
 };
 
 /* ================= login ================= */
@@ -43,7 +43,7 @@ async function boot(){
  }
  go('auth');
 }
-function eyes(root){root.querySelectorAll('.pw .eye').forEach(b=>{b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';b.onclick=()=>{const i=b.previousElementSibling;i.type=i.type==='password'?'text':'password';b.classList.toggle('on',i.type==='text')}})}
+function eyes(root){root.querySelectorAll('.pw .eye').forEach(b=>{b.innerHTML=ic('eye');b.onclick=()=>{const i=b.previousElementSibling;i.type=i.type==='password'?'text':'password';b.classList.toggle('on',i.type==='text')}})}
 function wireAuth(){
  eyes(document);seatsBeforeLogin();
  $('#authf').onsubmit=async e=>{e.preventDefault();const pw=$('#apw').value;const msg=$('#amsg');
@@ -122,7 +122,7 @@ async function mergeContent(name,c){const d=D();if(!d)return c;const x=d.extra||
 
 /* ================= home extras ================= */
 /* the home dashboard itself lives in us.js; this keeps the dashboard button's lock icon right */
-function adminLabel(){$('#admBtn').innerHTML=(Vault.hasAdmin()&&!adminOk?ICON.lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>')+'<span>التحكم</span>'}
+function adminLabel(){$('#admBtn').innerHTML=(Vault.hasAdmin()&&!adminOk?ICON.lock:ic('sliders-horizontal'))+'<span>التحكم</span>'}
 function wireHome(){
  $('#setBtn').onclick=()=>{sfx.tap();const m=meSeat()??0;$('#sme').textContent=nm(m);const a=$('#sav');a.textContent=nm(m).slice(0,1);a.dataset.avs=m;delete a.dataset.avd;a.style.setProperty('--pc',`var(--p${m})`);go('settings')};
  $('#sswap').onclick=()=>{Game.leave(true);LS.del('vseat');showWho()};
@@ -264,7 +264,7 @@ function tPho(el,d){const P=(d.photos||[]).slice().reverse();
 function tNote(el,d){const TO=[[1,'ليها'],[0,'ليه'],[2,'للاتنين']].map(([v,t])=>[v,t.replace('ليها','لـ'+nm(1)).replace('ليه','لـ'+nm(0))]);
  el.innerHTML=`<div class="card stack rise"><h3 class="at">رسالة النهارده <small class="mute">كل يوم بتظهر رسالة واحدة منهم في أول صفحة</small></h3>
   <textarea id="nt" maxlength="300" placeholder="صباح الخير يا أحلى حاجة في يومي"></textarea>${seg('to',TO,1)}<button class="btn" id="nadd">${ICON.plus} ضيف الرسالة</button></div>
-  <button class="btn ghost wide rise" style="margin-top:12px" id="nlet">💌 رسالة تتفتح في وقت معين (عيد ميلاد، ١٢ بالليل...)</button>
+  <button class="btn ghost wide rise" style="margin-top:12px" id="nlet">${ic('envelope-simple')} رسالة تتفتح في وقت معين (عيد ميلاد، ١٢ بالليل...)</button>
   <div class="al" style="margin-top:14px">${(d.notes||[]).slice().reverse().map(n=>item(`<span class="em">💌</span><div><b class="clamp">${esc(n.t)}</b><small>${esc((TO.find(x=>x[0]===(n.to??2))||TO[2])[1])}</small></div>`,n.id)).join('')}</div>`;
  $('#nlet').onclick=()=>{sfx.tap();Story.openLetters()};
  $('#nadd').onclick=()=>{const t=$('#nt').value.trim();if(!t)return toast('اكتب الرسالة');save(z=>{z.notes.push({id:nid(),t,to:+segv(el,'to')})},'اتضافت')};

@@ -106,7 +106,7 @@ async function soloStart(id,seat){
 function soloMount(){if(!solo)return;mount(solo.def,solo.content,solo.room);soloBar();
  const k=solo.def.soloTurn;if(k){const sr=solo.room;const u=sr.watch('g.'+solo.def.id,s=>{const t=s[k];if(typeof t==='number'&&t!==sr.seat&&s.phase!=='end'){clearTimeout(solo.tt);solo.tt=setTimeout(()=>{if(solo&&solo.room===sr&&sr.get('g.'+solo.def.id)[k]===t&&t!==sr.seat)soloPass(false)},2600)}});active.ctx._cl.push(u)}}
 function soloBar(){const b=$('#solobar');if(!b||!solo)return;const sr=solo.room,o=sr.other,n=sr.names()[o]||'التاني';
- b.innerHTML=`<span class="sb-me" style="--pc:${color(sr.seat)}"><i>${esc((sr.names()[sr.seat]||'؟').slice(0,1))}</i>دلوقتي مع ${esc(sr.names()[sr.seat]||'')}</span><button class="btn sm" id="sbpass" style="--pc:${color(o)}">📱 سلّم الموبايل لـ${esc(n)}</button>`;
+ b.innerHTML=`<span class="sb-me" style="--pc:${color(sr.seat)}"><i>${esc((sr.names()[sr.seat]||'؟').slice(0,1))}</i>دلوقتي مع ${esc(sr.names()[sr.seat]||'')}</span><button class="btn sm" id="sbpass" style="--pc:${color(o)}">${ic('device-mobile')} سلّم الموبايل لـ${esc(n)}</button>`;
  b.hidden=false;b.querySelector('#sbpass').onclick=()=>{sfx.tap();soloPass(true)}}
 /* curtain: hide the screen until the other player taps "أنا ..."; turn games pass without one */
 function soloPass(curtain){if(!solo)return;const sr=solo.room,to=sr.other,n=sr.names()[to]||'التاني';
@@ -144,7 +144,7 @@ const meta=g=>`${(MIN[g.id]||5).toLocaleString('ar-EG')} ${(MIN[g.id]||5)>10?'د
 function dayPick(L){const k=new Date();const n=k.getFullYear()*372+k.getMonth()*31+k.getDate();return L[(n*7919)%L.length]}
 const gvars=g=>`--c1:${g.colors?.[0]||'#ff4d6d'};--c2:${g.colors?.[1]||'#b5174a'}`;
 const gic=g=>g.icon||heart('#fff');
-function sndLabel(){const on=LS.get('sound',true),b=$('#sndBtn');if(b)b.setAttribute('aria-label',on?'الصوت شغال، دوس عشان تقفله':'الصوت مقفول، دوس عشان تشغله');if(b)b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/>${on?'<path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>':'<path d="M17 9l5 6M22 9l-5 6"/>'}</svg><span>${on?'الصوت':'صامت'}</span>`}
+function sndLabel(){const on=LS.get('sound',true),b=$('#sndBtn');if(b)b.setAttribute('aria-label',on?'الصوت شغال، دوس عشان تقفله':'الصوت مقفول، دوس عشان تشغله');if(b)b.innerHTML=`${ic(on?'speaker-high':'speaker-slash')}<span>${on?'الصوت':'صامت'}</span>`}
 let expanded=false;
 function renderHome(){
  const cur=room&&room.get('app').game;let L=games.filter(g=>!hooks.hidden(g.id));try{L=hooks.sort(L)||L}catch(e){}

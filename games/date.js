@@ -6,7 +6,7 @@
 Game.register({
  id:'date',order:12,title:'خطة خروجة',desc:'اعملوا ❤ للأفكار اللي عاجباكم، والمشترك يطلع خروجتكم',isNew:true,
  colors:['#12b886','#1971c2'],content:'date-ideas',
- icon:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="10" width="22" height="30" rx="4" transform="rotate(-8 20 25)"/><rect x="18" y="8" width="22" height="30" rx="4" transform="rotate(8 29 23)" fill="rgba(255,255,255,.25)"/><path d="M29 20c-2-2-5 0-3 2l3 3 3-3c2-2-1-4-3-2z" fill="#fff" stroke="none"/></svg>',
+ icon:ic('map-trifold','gi'),
  css:`
 .dt-stack{position:relative;height:340px;margin:8px auto 14px;max-width:320px}
 .dt-c{position:absolute;inset:0;border-radius:28px;display:grid;place-items:center;align-content:center;gap:12px;text-align:center;padding:24px;background:linear-gradient(160deg,#fffaf5,#ffe8ef);color:#3a0d1c;box-shadow:0 24px 50px -20px rgba(0,0,0,.7);touch-action:none;user-select:none;transition:transform .35s var(--ease),opacity .35s}
@@ -48,7 +48,7 @@ Game.register({
    const k=left[0]||'done';
    if(view!==k){view=k;
     el.innerHTML=left.length?`<div class="center"><span class="chip">فاضل ${left.length.toLocaleString('ar-EG')} فكرة</span></div><div class="dt-stack">${left.slice(0,2).reverse().map((id,j,a)=>{const x=byId[id]||I[0];return`<div class="dt-c ${j<a.length-1?'back':''}" ${j===a.length-1?'id="dtc"':''}><span class="st y">LIKE</span><span class="st n">NOPE</span><span class="e">${esc(x.e)}</span><b>${esc(x.t)}</b></div>`}).join('')}</div>
-      <div class="dt-btns"><button class="n" id="dtn" aria-label="لأ">✕</button><button class="y" id="dty" aria-label="عاجباني">❤</button></div>`
+      <div class="dt-btns"><button class="n" id="dtn" aria-label="لأ">${ic('x')}</button><button class="y" id="dty" aria-label="عاجباني">${ic('heart')}</button></div>`
      :`<div class="card center pop"><h3 style="font-size:26px">خلّصت الكروت ✓</h3><p class="mute sm0">${V(s,ot)&&Object.keys(V(s,ot)).length>=(s.deck||[]).length?'':`${nm(ot)} لسه ${ctx.g('{بيختار|بتختار}',ot)}... الـ matches هتظهر هنا أول بأول`}</p><button class="btn ghost sm" id="dtr" style="margin-top:10px">نبدأ بكروت جديدة</button></div>`;
     el.insertAdjacentHTML('beforeend',`<h3 class="sec-t">اتفقنا على 💚 <small id="dtmc"></small></h3><div class="dt-m" id="dtm"></div>`);
     if(left.length){const c=el.querySelector('#dtc'),id=left[0];

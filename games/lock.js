@@ -10,7 +10,7 @@
 Game.register({
  id:'lock',solo:false,order:3,title:'القفل',desc:'كل واحد شايف نص الحل، افتحوا القفل قبل الوقت',isNew:true,
  colors:['#20c997','#0b7285'],
- icon:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="21" width="30" height="21" rx="5"/><path d="M16 21v-6a8 8 0 0116 0v6"/><path d="M24 29v5"/><circle cx="24" cy="29" r="1.5" fill="#fff"/></svg>',
+ icon:ic('lock-key','gi'),
  css:`
 .lk-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .lk-lv{display:flex;gap:6px}.lk-lv i{width:28px;height:8px;border-radius:9px;background:rgba(255,255,255,.12)}.lk-lv i.ok{background:#20c997}.lk-lv i.cur{background:var(--gold)}

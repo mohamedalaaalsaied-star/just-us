@@ -11,7 +11,7 @@
 Game.register({
  id:'treasure',order:4,title:'رحلة الكنز',desc:'ألغاز عن قصتكم، وفي الآخر مفاجأة',
  colors:['#d4a017','#8a5a00'],content:'treasure-hunt',
- icon:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"><path d="M6 22h36v18H6z"/><path d="M6 22c0-8 6-13 18-13s18 5 18 13"/><path d="M6 28h36"/><rect x="20" y="24" width="8" height="9" rx="2" fill="#fff"/></svg>',
+ icon:ic('treasure-chest','gi'),
  css:`
 .tr-map{position:relative;border-radius:24px;padding:6px 4px 2px;margin-bottom:14px;background:radial-gradient(120% 90% at 50% 0%,rgba(255,200,87,.16),transparent 70%),linear-gradient(180deg,rgba(60,30,10,.55),rgba(30,10,14,.55));border:1.5px solid rgba(255,200,87,.35);overflow:hidden;box-shadow:inset 0 0 40px rgba(0,0,0,.35)}
 .tr-map svg{display:block;width:100%;height:auto;overflow:visible}
@@ -247,7 +247,7 @@ Game.register({
     <div class="card pop"><h4>جهّز الرحلة 🗝️</h4><p class="mute" style="margin:0;font-size:14px">اكتب ألغاز عن قصتكم. ${esc(ctx.name(sv))} مش ${G('هيشوف',s)} أي حاجة غير لما تدوس "ابعت"، والإجابات بتفضل سر على موبايلك. اللي بتكتبه بيتحفظ لوحده.</p>
      <label>العنوان</label><input data-i="title" value="${esc(d.intro.title)}"><label>كلمة البداية</label><textarea data-i="text">${esc(d.intro.text)}</textarea></div>
     <div id="trst">${d.stages.map(stageHTML).join('')}</div>
-    ${d.stages.length<10?`<div class="row" style="margin-bottom:12px">${SUG.length?'<button class="btn ghost sm" id="trsug" style="flex:1">💡 لغز من الاقتراحات</button>':''}<button class="btn ghost sm" id="tradd" style="flex:1">+ لغز من عندك</button></div>`:''}
+    ${d.stages.length<10?`<div class="row" style="margin-bottom:12px">${SUG.length?'<button class="btn ghost sm" id="trsug" style="flex:1">'+ic('lightbulb')+' لغز من الاقتراحات</button>':''}<button class="btn ghost sm" id="tradd" style="flex:1">+ لغز من عندك</button></div>`:''}
     <div class="card"><h4>الكنز</h4>
      <div class="seg" id="trtp" style="grid-template-columns:1fr 1fr 1fr">${[['message','رسالة'],['photo','صورة'],['invite','دعوة خروجة']].map(([v,t])=>`<button data-t="${v}" class="${f.type===v?'on':''}">${t}</button>`).join('')}</div>
      <label>عنوان</label><input data-x="title" value="${esc(f.title)}">

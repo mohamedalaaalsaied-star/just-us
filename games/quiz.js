@@ -21,7 +21,7 @@ const st=document.createElement('style');st.textContent=`
 .qz-intro .gi{width:86px;height:86px;border-radius:26px;margin:0 auto 12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 16px 40px -14px var(--c1)}
 .qz-intro .gi svg{width:50px}`;
 document.head.appendChild(st);
-const ICON='<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17a7 7 0 1114 1c0 5-7 6-7 11"/><circle cx="24" cy="37" r="1.6" fill="#fff"/><path d="M8 24a16 16 0 1032 0 16 16 0 10-32 0" opacity=".45"/></svg>';
+const ICON=ic('question','gi');
 const L=['أ','ب','ج','د'];
 
 Game.template('quiz',q=>({

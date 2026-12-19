@@ -6,7 +6,7 @@
 Game.register({
  id:'watch',solo:false,order:14,title:'نتفرج سوا',desc:'فيديو أو فيلم يشتغل ويقف عندكم في نفس اللحظة',isNew:true,
  colors:['#1c7ed6','#5f3dc4'],
- icon:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="10" width="36" height="24" rx="4"/><path d="M21 17v10l8-5z" fill="#fff"/><path d="M16 40h16"/></svg>',
+ icon:ic('television-simple','gi'),
  css:`
 .wa-src{display:grid;gap:10px;margin-top:12px}
 .wa-row{display:flex;gap:8px}.wa-row input{flex:1;min-width:0}

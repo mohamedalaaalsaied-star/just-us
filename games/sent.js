@@ -7,7 +7,7 @@
 Game.register({
  id:'sent',order:7,title:'كمّل الجملة',desc:'جملة ناقصة، الاتنين يكمّلوها وبعدين تتكشف',isNew:true,
  colors:['#f76707','#d6336c'],content:'sentences',
- icon:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12h32M8 22h24M8 32h10"/><circle cx="26" cy="33" r="1.6" fill="#fff"/><circle cx="33" cy="33" r="1.6" fill="#fff"/><circle cx="40" cy="33" r="1.6" fill="#fff"/></svg>',
+ icon:ic('chat-text','gi'),
  css:`
 .sn-s{font:27px/1.35 Lalezar,sans-serif;text-align:center;margin:10px 0 16px}
 .sn-s em{font-style:normal;color:var(--gold);border-bottom:3px dotted var(--gold);padding:0 10px}

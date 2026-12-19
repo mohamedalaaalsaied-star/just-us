@@ -136,10 +136,16 @@ Hearts are counted, never stored: results + 5 per day you both answered + 10 per
 
 ## Look «ليل أنيق» (2026-12-19)
 - `css/elegant.css` loads last: Tajawal font (Lalezar/Cairo are aliased to it), dark tokens, one card/button/chip style.
-- `js/shell.js` (window.Shell): 4 fixed bottom tabs (home / games `#gamesv` / story / settings), games screen with category tabs and squares, home top card (together-since days, partner status, meet countdown, streak) and the «حاسس بإيه؟» card.
+- `js/shell.js` (window.Shell): 4 fixed bottom tabs (home / games `#gamesv` / story / settings), games screen with category tabs and squares, home top card (together-since days, partner status, meet countdown, streak) and the mood bubbles in the sky hero: tapping my bubble opens `Shell.pickFeel()` (feelings + «كلّمني» popup); the home only shows a call banner when a call request is fresh.
 - Daily answers can be voice: `{t:'🎤 رسالة صوتية', v:<asset id>, d:<seconds>}`; audio is stored with `room.putAsset`.
 - `js/dates.js` (window.Dates) «مناسباتنا»: `d.dates[]` items may carry `by`, `kind` ('bd'|'us'|'fam'|'day'), `who` (seat, for bd/day) and `rem` (days before, e.g. [7,1,0]). Home shows the due reminder card and the next dates; a birthday's early reminders show only on the other phone. «ضيفها لتقويم الموبايل» downloads an .ics with alarms.
 - Characters: `p.prefs.av<seat>` may be `ch:<pack>/<n>` → `chars/<pack>/<n>.svg` (packs toon/adv/line, 20 each, see chars/CREDITS.md), or a photo id.
 - `ladder.js`: 7×9 board (63), ⭐ = roll again, 💔 = the other player picks a «حكم» (cards with k:'h').
 - `js/care.js` (window.Care) «نهتم ببعض», screen `#care`: scopes `p.wish` (wish list, `res` hidden from the owner), `p.facts` ("<seat>.<key>"), `p.fri` ("<friday date>.<seat>": {a:[3]}), `p.peace` (make-up notes {by,f,w,n,rd,ok}), `p.love` (love-language scores {s:{w,t,g,a,p}}).
 - `css/fun.css` + `Shell.fun(set)`: playful layer as body classes `fx-<group>-<value>` (hero sky/duo, tiles tint/pop, deco doodle/blobs, motion bouncy). Defaults sky/tint/base/blobs/bouncy; a phone can override in LS `fun`.
+
+## Icons
+- All UI and game icons come from one set: **Phosphor Icons, duotone weight** (MIT, license in `icons/PHOSPHOR-LICENSE.txt`). `js/icons.js` loads first and exposes `ic(name, extraClass)` → inline `<svg class="ic">` using `currentColor`, plus `window.IC` (name → paths).
+- Game tiles use `icon: ic('<name>','gi')` (white on the colored square). Static icons in `index.html` are inlined at the same 256 viewBox.
+- Colored icons: names listed in `IC_COL` (js/icons.js) get a colored duotone layer (class `cl`, `--icc`); game tiles (`gi`) and the bottom nav stay plain. Static settings icons set `class="ic cl" style="--icc:…"` by hand.
+- To add an icon: copy the inner paths of `<name>-duotone.svg` from `@phosphor-icons/core` into the map in `js/icons.js`. Don't mix in other icon styles or emoji for UI chrome (emoji stay for feelings, reactions and user content).

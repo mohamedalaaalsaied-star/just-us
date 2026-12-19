@@ -60,19 +60,19 @@ body[data-scr=home] #mu-mini{bottom:calc(var(--bot,0px) + 86px)}
 #mu-mini.play .tv-eq i:nth-child(2){animation-delay:.2s}#mu-mini.play .tv-eq i:nth-child(3){animation-delay:.4s}
 #mu-mini.blk{animation:mmblk 1.2s ease-in-out infinite}
 @keyframes mmblk{50%{box-shadow:0 0 0 6px #ffc85755,0 12px 28px -8px #000c}}`;
-const icPlay='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
-const icPause='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.3"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.3"/></svg>';
+const icPlay=ic('play');
+const icPause=ic('pause');
 
 function shell(){if($('#mu'))return;
  const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
  document.body.insertAdjacentHTML('beforeend',`<div id="mu-bg"></div>
-  <section id="mu" role="dialog" aria-label="نسمع سوا"><div class="mu-grab"></div><div class="mu-h"><h3>🎧 نسمع سوا</h3><button class="mu-min" aria-label="صغّر">⌄</button><button class="mu-x" aria-label="وقّف وقفل">✕</button></div>
+  <section id="mu" role="dialog" aria-label="نسمع سوا"><div class="mu-grab"></div><div class="mu-h"><h3>🎧 نسمع سوا</h3><button class="mu-min" aria-label="صغّر">⌄</button><button class="mu-x" aria-label="وقّف وقفل">${ic('x')}</button></div>
    <div class="mu-tv"></div>
    <div class="mu-q"><span class="mu-nx"></span></div>
    <button class="btn ghost wide mu-save" hidden>＋ احفظها في أغانينا</button>
    <form class="mu-add"><input placeholder="حط لينك يوتيوب ونسمعه سوا" inputmode="url" autocomplete="off"><button class="btn sm">شغّل</button></form>
    <h3 class="sec-t" style="margin-top:14px">أغانينا</h3><div class="mu-l"></div></section>
-  <div id="mu-mini" aria-live="polite"><div class="tv-eq"><i></i><i></i><i></i></div><div class="mm-t"><b>نسمع سوا</b><small></small></div><button class="mm-pp" aria-label="شغّل">${icPlay}</button><button class="mm-x" aria-label="اقفل">✕</button></div>`);
+  <div id="mu-mini" aria-live="polite"><div class="tv-eq"><i></i><i></i><i></i></div><div class="mm-t"><b>نسمع سوا</b><small></small></div><button class="mm-pp" aria-label="شغّل">${icPlay}</button><button class="mm-x" aria-label="اقفل">${ic('x')}</button></div>`);
  $('#mu-bg').onclick=()=>show(false);
  $('#mu .mu-min').onclick=()=>{sfx.tap();show(false)};
  $('#mu .mu-x').onclick=()=>{sfx.tap();tv&&tv.stop();show(false)};
