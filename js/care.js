@@ -42,7 +42,7 @@ function wish(el){const s=st('p.wish'),m=me(),o=ot(),who=sub.wish==null?m:sub.wi
   ${seg('wish',[[m,'أمنياتي'],[o,'أمنيات '+nm(o)]],who)}
   ${mine?`<div class="cr-add"><input id="wt" maxlength="60" placeholder="نفسي في..."><input id="wl" maxlength="300" placeholder="لينك (اختياري)" dir="ltr"><button type="button" class="btn" id="wadd">ضيف</button></div>`:''}
   <div class="cr-list">${L.map(x=>`<div class="cr-i ${x.got?'got':''}"><span class="cr-e">${x.got?'✅':'🎁'}</span><div><b>${esc(x.t)}</b>${x.l&&/^https:\/\//.test(x.l)?`<a href="${esc(x.l)}" target="_blank" rel="noopener">اللينك ↗</a>`:''}
-   ${!mine&&x.res!=null&&!x.got?`<small class="ok">${x.res===m?'${g('انت{|ي} قلت{|ي} هتجيبها 🤫',m)}':''}</small>`:''}</div>
+   ${!mine&&x.res!=null&&!x.got?`<small class="ok">${x.res===m?g('انت{|ي} قلت{|ي} هتجيبها 🤫',m):''}</small>`:''}</div>
    ${mine?(x.got?'':`<button type="button" class="btn ghost sm" data-wg="${esc(x.id)}">وصلتني ❤</button>`)+`<button type="button" class="ic" data-wd="${esc(x.id)}" aria-label="امسح">✕</button>`
      :x.got?'':`<button type="button" class="btn ${x.res===m?'ghost':''} sm" data-wr="${esc(x.id)}">${x.res===m?'لغيت':'هجيبها'}</button>`}</div>`).join('')||`<p class="mute center">${mine?'لسه مفيش، ابدأ بأول حاجة':g('لسه {مكتبش|مكتبتش} حاجة',o)}</p>`}</div>`;
  const add=()=>{const t=$('#wt').value.trim(),l=$('#wl').value.trim();if(!t)return toast('اكتب الحاجة');if(l&&!/^https:\/\//.test(l))return toast('اللينك لازم يبدأ بـ https://');R().set('p.wish',{[nid()]:{by:m,t,l,at:Date.now(),res:null,got:null}});sfx.pop();render()};
