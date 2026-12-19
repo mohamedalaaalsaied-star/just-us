@@ -44,14 +44,14 @@ const CAT={talk:'ask',know:'ask',wyr:'ask',topics:'ask',quiz:'ask',wheel:'dare',
 const catOf=gm=>CAT[gm.id]||(gm.custom||/^q_/.test(gm.id)?'ask':'dare');
 let cat=LS.get('gcat','all');
 function tile(gm,i){const nw=Game.isNew(gm),live=R()&&R().get('app').game===gm.id;
- return`<button type="button" class="gs rise" style="--i:${Math.min(i,10)};--c1:${gm.colors?.[0]||'#e9a7ad'}" data-g="${esc(gm.id)}">${nw?'<i class="gs-new">جديدة</i>':''}${live?'<i class="gs-new live">شغالة</i>':''}<span class="gs-ic">${gm.icon||heart('#fff')}</span><b>${esc(gm.title)}</b><small>${esc(Game.meta(gm))}</small></button>`}
+ return`<button type="button" class="gs rise" style="--i:${Math.min(i,10)};--c1:${gm.colors?.[0]||'#e9a7ad'};--c2:${gm.colors?.[1]||gm.colors?.[0]||'#8f4a5c'}" data-g="${esc(gm.id)}">${nw?'<i class="gs-new">جديدة</i>':''}${live?'<i class="gs-new live">شغالة</i>':''}<span class="gs-ic">${gm.icon||heart('#fff')}</span><b>${esc(gm.title)}</b><small>${esc(Game.meta(gm))}</small></button>`}
 function renderGames(){const el=$('#gamesb');if(!el)return;const L=Game.visible();if(!L.length){el.innerHTML='';return}
  const pool=L.filter(x=>x.id!=='talk'&&!x.custom);const day=Game.dayPick(pool.length?pool:L);
  const shown=(cat==='all'?L:L.filter(x=>catOf(x)===cat));
  const listen=cat==='all'||cat==='live';
  el.innerHTML=`<div class="cats" role="tablist">${CATS.map(([k,t])=>{const n=k==='all'?L.length:L.filter(x=>catOf(x)===k).length;return n||k==='live'?`<button type="button" role="tab" aria-selected="${k===cat}" class="${k===cat?'on':''}" data-cat="${k}">${t}</button>`:''}).join('')}</div>
   ${cat==='all'?`<button type="button" class="gfeat rise" data-g="${esc(day.id)}"><span class="gf-l">لعبة النهارده</span><span class="gs-ic">${day.icon||heart('#fff')}</span><b>${esc(day.title)}</b><small>${esc(day.desc||'')}</small><span class="gf-go">يلا نلعب</span></button>`:''}
-  <div class="gsg">${listen?`<button type="button" class="gs rise" data-music="1"><span class="gs-ic">${ICON.music}</span><b>نسمع سوا</b><small>أغنية عندكم انتو الاتنين</small></button>`:''}${shown.map(tile).join('')}</div>
+  <div class="gsg">${listen?`<button type="button" class="gs rise" data-music="1" style="--c1:#d6336c;--c2:#5f3dc4"><span class="gs-ic">${ICON.music}</span><b>نسمع سوا</b><small>أغنية عندكم انتو الاتنين</small></button>`:''}${shown.map(tile).join('')}</div>
   <button type="button" class="solo-l2" id="gsolo">📱 جنب بعض؟ العبوا من موبايل واحد</button>`}
 function wireGames(){const el=$('#gamesb');if(!el)return;
  el.addEventListener('click',e=>{const c=e.target.closest('[data-cat]');if(c){cat=c.dataset.cat;LS.set('gcat',cat);sfx.tap();renderGames();return}
@@ -59,6 +59,13 @@ function wireGames(){const el=$('#gamesb');if(!el)return;
   if(e.target.closest('#gsolo')){sfx.tap();Game.solo();return}
   const b=e.target.closest('[data-g]');if(!b||!R())return;sfx.pop();R().set('app',{game:b.dataset.g})})}
 
+const STARS=(()=>{let h='',x=7;const r=()=>(x=(x*9301+49297)%233280)/233280;for(let i=0;i<34;i++){const cx=(r()*360).toFixed(1),cy=(r()*120).toFixed(1),rr=(r()*1.3+.4).toFixed(2);h+=`<circle cx="${cx}" cy="${cy}" r="${rr}" style="animation-delay:${(r()*4).toFixed(2)}s"/>`}return h})();
+/* fun layer: body classes from LS 'fun' {hero,tiles,font,deco,motion} (css/fun.css) */
+const FUN_DEF={hero:'sky',tiles:'tint',font:'base',deco:'blobs',motion:'bouncy'};
+function fun(set){const f=Object.assign({},FUN_DEF,LS.get('fun',{}),set||{});if(set)LS.set('fun',f);
+ const b=document.body;[...b.classList].filter(c=>c.startsWith('fx-')).forEach(c=>b.classList.remove(c));
+ Object.entries(f).forEach(([k,v])=>b.classList.add(`fx-${k}-${v}`));return f}
+fun();
 /* ---------------- home top: together since + next meeting ---------------- */
 function meet(){const n=st('p.meet').next;if(!n||!n.d)return null;const t=new Date(Us.dkey()+'T00:00:00'),d=new Date(n.d+'T00:00:00');
  const k=Math.round((d-t)/DAY);return k<0?null:{...n,days:k}}
@@ -70,7 +77,10 @@ function status(o){const r=R(),p=r&&r.presence(o),on=r&&r.online(o);
 function top(){const m=me(),o=ot(),r=R(),s=since(),mt=meet(),sk=Us.streak(),on=r&&r.online(o),[stt,cls]=status(o);
  const av=i=>`<span class="tw-av" data-avs="${i}" style="--pc:var(--p${i})">${esc(nm(i).slice(0,1))}${r&&r.online(i)?'<i class="dot on"></i>':''}</span>`;
  const fd=s&&s.d.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
- return`<section class="card tw rise" style="--i:0">
+ const md=st('p.mood'),mood=i=>{const x=md[i];return x&&x.at&&Us.dkey(new Date(x.at))===Us.dkey()?x.e:''};
+ const big=i=>`<div class="tw-me"><span class="tw-av big" data-avs="${i}" style="--pc:var(--p${i})">${esc(nm(i).slice(0,1))}</span>${mood(i)?`<i class="tw-bub">${esc(mood(i))}</i>`:''}<small>${esc(nm(i))}</small></div>`;
+ const scene=`<div class="tw-sky" aria-hidden="true"><svg class="tw-stars" viewBox="0 0 360 150" preserveAspectRatio="none">${STARS}</svg><span class="tw-moon"></span><div class="tw-duo">${big(o)}<span class="tw-hrt">${heart('currentColor')}</span>${big(m)}</div></div>`;
+ return`<section class="card tw rise" style="--i:0">${scene}
   <div class="tw-h"><div class="tw-n"><small>${s?'مع بعض من':'Just Us'}</small><b>${s?`${AR(s.n)} <em>${days(s.n)}</em>`:esc(nm(m))+' و'+esc(nm(o))}</b>${s?`<small class="tw-d">من ${esc(fd)}</small>`:'<button type="button" class="tw-set" id="shSince">＋ حطّوا يوم ما بدأتوا</button>'}</div><div class="tw-avs">${av(o)}${av(m)}</div></div>
   <div class="tw-p"><div><b>${esc(nm(o))}</b><small class="${cls}">${esc(stt)}</small></div>
    <button type="button" class="tw-b main" id="shPing">${on?heart('currentColor'):ICON.phone}<span>${g(on?'{ناديله|نادي عليها}':'{ابعتله|ابعتلها}',o)}</span></button>
@@ -142,6 +152,6 @@ function boot(){nav();wireGames();wireHome();
  new MutationObserver(mark).observe(document.body,{attributes:true,attributeFilter:['data-scr']});
  const prev=Us.extraRoom;Us.extraRoom=r=>prev(r).concat(onRoom(r))}
 
-window.Shell={top,feel,homeGames,renderGames,setMeet,meet,FEEL};
+window.Shell={fun,top,feel,homeGames,renderGames,setMeet,meet,FEEL};
 boot();
 })();
