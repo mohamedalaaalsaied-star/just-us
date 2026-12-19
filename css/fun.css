@@ -64,3 +64,12 @@ button.tw-bub{border:0;cursor:pointer;color:#24131a;font-family:inherit}
 @keyframes bubin{from{transform:scale(.4)}}
 @keyframes bubp{50%{box-shadow:0 0 0 8px #ffffff22,0 4px 12px #0005}}
 .fl-pop{justify-content:center}.fl-pop button{min-height:44px;font-size:15px}
+
+/* Icons: one family (Phosphor duotone). Zero-specificity default size, containers keep their own sizes. */
+:where(svg.ic){width:1.25em;height:1.25em;vertical-align:-.22em;flex:none}
+.gi{color:#fff}
+.gs-ic .gi{color:var(--rose2)}
+body.fx-tiles-tint .gs-ic .gi,body.fx-tiles-pop .gs-ic .gi{color:#fff}
+.chip svg.ic,.cr-t svg.ic,.pillb svg.ic{margin-inline-end:4px}
+.cr-t svg.ic{width:26px;height:26px}
+.chip svg.ic,.dts-ask svg.ic,.cr-al svg.ic,.btn svg.ic,.pillb svg.ic{display:inline-block}

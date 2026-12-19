@@ -58,8 +58,8 @@ const CSS=`
 .tv-hint{padding:10px 12px;border-radius:14px;background:#ffc85722;border:1px solid #ffc85766;font-weight:700;text-align:center;font-size:14px}
 .tv-hint button{margin-top:8px}`;
 let cssDone=false;
-const icPlay='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
-const icPause='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.3"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.3"/></svg>';
+const icPlay=ic('play');
+const icPause=ic('pause');
 
 /* ---------- adapters: one interface over YouTube and <video> ----------
    {load(src, at, autoplay), play() -> Promise, pause(), seek(t), time(), dur(), ready, destroy()}
@@ -121,7 +121,7 @@ function mount(ctx,host,opt={}){
   <div class="tv-box ${kind}">${opt.cover?`<div class="tv-cover">${opt.cover}</div>`:''}<div class="tv-cv"><div class="tv-eq" style="height:40px;color:#fff"><i></i><i></i><i></i><i></i></div><b>${kind==='song'?'اختاروا أغنية من تحت':'اختاروا حاجة تتفرجوا عليها'}</b></div></div>
   <div class="tv-hint" hidden></div><div class="tv-ttl" hidden></div>
   <div class="tv-bar" hidden><i></i><b></b></div><div class="tv-tm" hidden><span class="a">0:00</span><span class="b">0:00</span></div>
-  <div class="tv-ctl" hidden><button class="tv-b" aria-label="ارجع ١٠ ثواني">10-</button><button class="tv-pp" aria-label="تشغيل">${icPlay}</button><button class="tv-f" aria-label="قدّم ١٠ ثواني">10+</button>${kind==='video'?'<button class="tv-fs" aria-label="ملء الشاشة">⛶</button>':''}</div></div>`;
+  <div class="tv-ctl" hidden><button class="tv-b" aria-label="ارجع ١٠ ثواني">10-</button><button class="tv-pp" aria-label="تشغيل">${icPlay}</button><button class="tv-f" aria-label="قدّم ١٠ ثواني">10+</button>${kind==='video'?'<button class="tv-fs" aria-label="ملء الشاشة">'+ic('corners-out')+'</button>':''}</div></div>`;
  const root=host.firstElementChild,q=s=>root.querySelector(s);
  const box0=q('.tv-box'),cover=q('.tv-cover');
  /* players live in their own layer so the cover (song guessing) stays on top of them */

@@ -8,7 +8,7 @@
 Game.register({
  id:'lie',order:9,title:'صح ولا غلط عنّي',desc:'٣ حاجات عنك واحدة منهم كدبة، والتاني يكشفها',isNew:true,
  colors:['#e8590c','#862e9c'],
- icon:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12l3 3 6-6M8 24l3 3 6-6"/><path d="M8 34l8 8M16 34l-8 8"/><path d="M24 12h16M24 24h16M24 38h16"/></svg>',
+ icon:ic('mask-happy','gi'),
  css:`
 .li-w{display:grid;gap:10px}
 .li-row{display:flex;align-items:center;gap:8px}

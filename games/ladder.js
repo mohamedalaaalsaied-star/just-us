@@ -19,7 +19,7 @@ const cpos=c=>{const r=Math.floor((c-1)/COLS),k=(c-1)%COLS,col=r%2?k:COLS-1-k;re
 Game.register({
  id:'ladder',soloTurn:'turn',order:8,title:'سلم الحب',desc:'لوحة كبيرة فيها أسئلة وتحديات وأحكام',isNew:true,
  colors:['#2f9e44','#1864ab'],content:'ladder',
- icon:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 42V6M30 42V6M14 14h16M14 24h16M14 34h16"/><path d="M40 10c-3-3-7 0-4 3l4 4 4-4c3-3-1-6-4-3z" fill="#fff" stroke="none"/></svg>',
+ icon:ic('ladder-simple','gi'),
  css:`
 .ld-b{position:relative;width:100%;aspect-ratio:7/9;border-radius:22px;overflow:hidden;background:linear-gradient(160deg,#173b2a,#0f2540);border:2px solid rgba(255,255,255,.15);box-shadow:inset 0 0 40px rgba(0,0,0,.4)}
 .ld-g{position:absolute;inset:0;direction:ltr;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(9,1fr)}

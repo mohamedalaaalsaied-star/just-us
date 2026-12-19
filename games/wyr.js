@@ -6,7 +6,7 @@
 Game.register({
  id:'wyr',order:5,title:'لو خيّروك',desc:'اختاروا في نفس اللحظة واعرفوا نسبة توافقكم',
  colors:['#12b886','#0b7285'],content:'would-you-rather',
- icon:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 42V24M24 24L10 10M24 24l14-14M10 10v8M10 10h8M38 10v8M38 10h-8"/></svg>',
+ icon:ic('arrows-split','gi'),
  css:`
 .wy-q{font:28px Lalezar,sans-serif;text-align:center;margin:8px 0 18px;line-height:1.2}
 .wy-o{display:grid;gap:14px}

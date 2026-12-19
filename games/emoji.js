@@ -7,7 +7,7 @@
 Game.register({
  id:'emoji',solo:false,order:10,title:'إيموجي فيلم',desc:'فيلم أو حاجة مكتوبة بإيموجي، أسرع واحد يعرفها',isNew:true,
  colors:['#fab005','#e8590c'],content:'emoji',
- icon:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="17"/><path d="M16 28c2 4 5 6 8 6s6-2 8-6"/><circle cx="18" cy="20" r="1.8" fill="#fff"/><circle cx="30" cy="20" r="1.8" fill="#fff"/></svg>',
+ icon:ic('film-slate','gi'),
  css:`
 .em-q{font-size:64px;text-align:center;letter-spacing:6px;margin:10px 0 2px;line-height:1.25;animation:pop .6s var(--ease)}
 .em-k{text-align:center;margin-bottom:12px}

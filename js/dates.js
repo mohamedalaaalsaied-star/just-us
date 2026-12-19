@@ -18,7 +18,7 @@ const D=()=>window.Vault&&Vault.doc;
 const me=()=>Us.me(),ot=()=>Us.ot(),nm=i=>Us.nm(i),g=(s,i)=>Us.g(s,i),male=i=>Us.male(i);
 const nid=()=>Net.uid(8);
 const days=n=>n===1?'يوم':n===2?'يومين':n<=10?'أيام':'يوم';
-const KINDS=[['bd','🎂','عيد ميلاد'],['us','💞','مناسبة لينا'],['fam','👨‍👩‍👧','حد من أهلنا وصحابنا'],['day','📌','يوم مهم (امتحان، مقابلة...)']];
+const KINDS=[['bd',ic('cake'),'عيد ميلاد'],['us',ic('heart'),'مناسبة لينا'],['fam',ic('users'),'حد من أهلنا وصحابنا'],['day',ic('push-pin'),'يوم مهم (امتحان، مقابلة...)']];
 const REMS=[[7,'قبلها بأسبوع'],[3,'قبلها بـ٣ أيام'],[1,'قبلها بيوم'],[0,'يومها']];
 const IDEAS={
  bd:['جواب بخط إيدك أو رسالة مستخبية تتفتح بالليل الساعة ١٢','حاجة كان نفس{ه|ها} فيها وقالها من غير ما ياخد باله','تورتة صغيرة باسم{ه|ها} ولو من بعيد: اطلبهاله أونلاين','فيديو فيه رسايل من صحابه وأهله','أول مكالمة الساعة ١٢ بالظبط'],
@@ -56,22 +56,22 @@ function remCard(){const x=due();if(!x)return'';const o=ot(),T=esc(title(x)),has
   s=bdOther?g('ده بيظهرلك انت{|ي} بس، علشان المفاجأة 🤫',me()):x.kind==='day'?'ادعوا لبعض وافتكروا تسألوا':'جهزتوا حاجة؟'}
  return`<section class="card dtr rise ${x.days===0?'today':''}" style="--i:2" data-dt="${esc(x.id)}">
   <div class="dtr-h"><span class="dtr-e">${esc(x.e||'🎉')}</span><div><b>${g(h,me())}</b><small>${s}</small></div></div>
-  <div class="dtr-b">${x.days===0&&!bdMe&&window.Notes?`<button type="button" class="btn sm" data-dta="note">💌 رسالة</button>`:''}
+  <div class="dtr-b">${x.days===0&&!bdMe&&window.Notes?`<button type="button" class="btn sm" data-dta="note">${ic('envelope-simple')} رسالة</button>`:''}
    ${!bdMe?`<button type="button" class="btn ${x.days===0?'ghost':''} sm" data-dta="ideas">أفكار</button>`:''}
    <button type="button" class="btn ghost sm" data-dta="ok">${x.days===0?'تمام':'افتكرت ✓'}</button></div></section>`}
 
 /* small strip of the next ones, always on home */
 function card(){const d=D();if(!d)return'';const L=all().slice(0,3),mine=myBday();
- const ask=!mine?`<button type="button" class="dts-ask" data-dta="mybd">🎂 ${g('عيد ميلادك امتى؟ {ضيفه|ضيفيه} علشان {حبيبتك|حبيبك} يفتكر{ه|ه}',me())}</button>`:'';
+ const ask=!mine?`<button type="button" class="dts-ask" data-dta="mybd">${ic('cake')} ${g('عيد ميلادك امتى؟ {ضيفه|ضيفيه} علشان {حبيبتك|حبيبك} يفتكر{ه|ه}',me())}</button>`:'';
  return`<section class="card dts rise" style="--i:3"><div class="dts-h"><b>مناسباتنا</b><button type="button" class="lnk" data-dta="all">${L.length?'الكل':'＋ ضيف'}</button></div>
   ${L.length?`<div class="dts-l">${L.map(x=>`<div class="dts-i ${x.days<=7?'near':''}"><span>${esc(x.e||'🎉')}</span><div><b>${esc(title(x))}</b><small>${x.days===0?'النهارده':x.days===1?'بكرة':'بعد '+(x.days===2?'يومين':AR(x.days)+' '+days(x.days))}</small></div></div>`).join('')}</div>`:'<p class="mute" style="margin:4px 0 0;font-size:14px">ضيفوا أعياد الميلاد والأيام المهمة، وهنفكركم قبلها.</p>'}
   ${ask}</section>`}
 
 function fdate(s){return new Date(s+'T12:00:00').toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})}
 function list(){const d=D();if(!d)return;const L=all(),ids=new Set(L.map(x=>x.id)),past=(d.dates||[]).filter(x=>!ids.has(x.id));
- const row=x=>`<div class="dtl-i"><span>${esc(x.e||'🎉')}</span><div><b>${esc(title(x))}</b><small>${esc(fdate(x.d))}${x.y!==false?' · كل سنة':''}${x.next!=null?' · '+(x.days===0?'النهارده':'بعد '+AR(x.days)+' '+days(x.days)):''}</small></div>${x.id!=='since'?`<button type="button" class="ic" data-ed="${esc(x.id)}" aria-label="تعديل">✎</button>`:''}</div>`;
+ const row=x=>`<div class="dtl-i"><span>${esc(x.e||'🎉')}</span><div><b>${esc(title(x))}</b><small>${esc(fdate(x.d))}${x.y!==false?' · كل سنة':''}${x.next!=null?' · '+(x.days===0?'النهارده':'بعد '+AR(x.days)+' '+days(x.days)):''}</small></div>${x.id!=='since'?`<button type="button" class="ic" data-ed="${esc(x.id)}" aria-label="تعديل">${ic('pencil-simple')}</button>`:''}</div>`;
  modal(`<h3 class="mt center">مناسباتنا</h3><div class="dtl">${L.map(row).join('')+past.map(row).join('')||'<p class="mute center">مفيش لسه</p>'}</div>
-  <button type="button" class="btn ghost" id="dtics" style="margin-top:10px;width:100%">📅 ضيفها لتقويم الموبايل</button>
+  <button type="button" class="btn ghost" id="dtics" style="margin-top:10px;width:100%">${ic('calendar-plus')} ضيفها لتقويم الموبايل</button>
   <p class="mute center" style="font-size:12.5px;margin:6px 0 0">علشان الموبايل نفسه يفكرك حتى لو اللعبة مقفولة</p>`,
   [{t:'＋ مناسبة جديدة',keep:true,f:()=>form({})},{t:'قفل',c:'ghost'}]);
  const m=$('#modal');m.querySelector('.dtl').onclick=e=>{const b=e.target.closest('[data-ed]');if(b)form((D().dates||[]).find(x=>x.id===b.dataset.ed)||{})};

@@ -23,7 +23,7 @@ let stop=null;
 Game.register({
  id:'wheel',soloTurn:'turn',order:2,title:'عجلة الحظ',desc:'لفّوا العجلة: جريء، تحدي مضحك، رومانسي، أو تحدياتكم',
  colors:['#f59e0b','#d9480f'],content:'wheel',
- icon:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><circle cx="24" cy="26" r="17"/><path d="M24 9v34M7 26h34M12 14l24 24M36 14L12 38" stroke-width="2"/><circle cx="24" cy="26" r="4" fill="#fff"/><path d="M20 3h8l-4 6z" fill="#fff"/></svg>',
+ icon:ic('dice-five','gi'),
  css:`
 .wh-turn{text-align:center;margin:-4px 0 2px;min-height:30px}
 .wh-turn .chip{font-size:15px;padding:5px 16px;transition:.3s}
@@ -83,7 +83,7 @@ Game.register({
   ctx.el.innerHTML=`<div id="whsb"></div><div class="wh-turn" id="wht"></div>
    <div class="wh-w" id="whw"><svg class="wh-d" id="whd" viewBox="-200 -200 400 400"></svg><svg class="wh-o" id="who" viewBox="-200 -200 400 400"></svg><button class="wh-hub" id="whh" aria-label="لف العجلة"></button></div>
    <div class="wh-a" id="wha"></div>
-   <div class="wh-add"><button class="btn ghost sm" id="whc">✍️ تحدياتكم <span id="whcn"></span></button></div>`;
+   <div class="wh-add"><button class="btn ghost sm" id="whc">${ic('pencil-simple')} تحدياتكم <span id="whcn"></span></button></div>`;
   const $=s=>ctx.el.querySelector(s),W=$('#whw'),D=$('#whd'),O=$('#who');
   const segEls=()=>D.querySelectorAll('.wh-hl');
 
@@ -179,7 +179,7 @@ Game.register({
   function customHtml(){const L=customs(ctx.state);
    return`<h3 class="center" style="font-size:26px">✍️ تحدياتكم</h3><p class="center mute" style="margin:4px 0 10px">اكتب سؤال أو تحدي من عندك، وهيظهر في العجلة عندكم انتو الاتنين.</p>
     <textarea id="whin" maxlength="140" placeholder="مثلاً: ابعت فويس بتغني أغنيتنا"></textarea>
-    <div class="wh-cl">${L.length?L.map(x=>`<div><span>${esc(x.text)}</span><small style="color:${ctx.color(x.by)}">${esc(ctx.name(x.by))}</small>${x.by===ctx.me?`<button data-del="${esc(x.id)}" aria-label="امسح">✕</button>`:''}</div>`).join(''):'<p class="center mute">لسه مفيش تحديات منكم</p>'}</div>`}
+    <div class="wh-cl">${L.length?L.map(x=>`<div><span>${esc(x.text)}</span><small style="color:${ctx.color(x.by)}">${esc(ctx.name(x.by))}</small>${x.by===ctx.me?`<button data-del="${esc(x.id)}" aria-label="امسح">${ic('x')}</button>`:''}</div>`).join(''):'<p class="center mute">لسه مفيش تحديات منكم</p>'}</div>`}
   function refreshCustom(){const m=document.querySelector('#modal.on .mcn');if(!m||!m.querySelector('#whin'))return;const v=m.querySelector('#whin').value;m.innerHTML=customHtml();m.querySelector('#whin').value=v;
    m.querySelector('.wh-cl').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const k='custom'+ctx.me;ctx.set({[k]:(ctx.state[k]||[]).filter(x=>x.id!==b.dataset.del)});sfx.tap();setTimeout(refreshCustom,30)}}
   function openCustom(){

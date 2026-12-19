@@ -11,7 +11,7 @@
 Game.register({
  id:'draw',solo:false,order:6,title:'ارسم وخمّن',desc:'واحد يرسم والتاني يخمّن، والرسمة بتظهر لحظة بلحظة',isNew:true,
  colors:['#4263eb','#9c36b5'],content:'draw-words',
- icon:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 38l4-12 20-20 8 8-20 20z"/><path d="M30 10l8 8M14 26l8 8"/><path d="M6 42h14" opacity=".7"/></svg>',
+ icon:ic('paint-brush','gi'),
  css:`
 .dr-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .dr-tm{font:26px Lalezar,sans-serif;min-width:54px;text-align:center;padding:2px 12px;border-radius:999px;background:var(--card);border:1.5px solid var(--line)}

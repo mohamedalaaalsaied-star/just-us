@@ -22,10 +22,10 @@ const nid=()=>Net.uid(8);
 const fdt=t=>new Date(t).toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
 const fdtm=t=>new Date(t).toLocaleString('ar-EG',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'});
 const ICON={
- story:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M12 7h6M6 12h6M12 17h5"/><circle cx="12" cy="3.5" r="1.2" fill="currentColor"/></svg>',
- letter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>',
- dream:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>',
- gift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8.5" width="17" height="12" rx="2"/><path d="M2.5 8.5h19v4h-19zM12 8.5v12M12 8.5C10 4 6 4.5 7 7s5 1.5 5 1.5S17 9.5 17 7s-3-3-5 1.5"/></svg>'
+ story:ic('book-open-text'),
+ letter:ic('envelope-simple-open'),
+ dream:ic('sparkle'),
+ gift:ic('gift')
 };
 
 /* ================= built-in rewards ================= */
@@ -97,7 +97,7 @@ function sheet(def,r,id){const x=st('p.log')[id]||{h:0};const w=r.w,sc=r.sc;
   ${sc?`<div class="st-shs"><b style="color:var(--p0)">${AR(sc[0])}</b><span>${esc(nm(0))}</span><i>ضد</i><span>${esc(nm(1))}</span><b style="color:var(--p1)">${AR(sc[1])}</b></div>`:''}
   ${r.note?`<p class="mute">${esc(r.note)}</p>`:''}
   <div class="st-earn pop">+${AR(x.h||0)} ${heart('#ff4d6d')}</div>
-  <div class="row" style="justify-content:center"><button class="btn sm" id="stshare">📸 شير صورة</button><button class="btn ghost sm" id="ststory">قصتنا</button><button class="btn ghost sm" id="stclose">تمام</button></div></div>`;
+  <div class="row" style="justify-content:center"><button class="btn sm" id="stshare">${ic('share-network')} شير صورة</button><button class="btn ghost sm" id="ststory">قصتنا</button><button class="btn ghost sm" id="stclose">تمام</button></div></div>`;
  el.classList.add('on');sfx.pop();
  const close=()=>el.classList.remove('on');
  el.onclick=e=>{if(e.target===el)close()};

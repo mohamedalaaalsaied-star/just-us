@@ -13,7 +13,7 @@ const R=()=>Game.room;
 const me=()=>Us.me(),ot=()=>Us.ot(),nm=i=>Us.nm(i),g=(s,i)=>Us.g(s,i),male=i=>Us.male(i);
 const st=sc=>{const r=R();return r?r.get(sc)||{}:{}};
 const nid=()=>Net.uid(8);
-const TABS=[['wish','🎁','أمنياتنا'],['facts','📒','متتنسيش'],['fri','☕','جلسة الجمعة'],['peace','🤍','نتصالح'],['love','💞','لغات الحب']];
+const TABS=[['wish',ic('gift'),'أمنياتنا'],['facts',ic('notebook'),'متتنسيش'],['fri',ic('coffee'),'جلسة الجمعة'],['peace',ic('handshake'),'نتصالح'],['love',ic('hand-heart'),'لغات الحب']];
 let tab=LS.get('care.tab','wish'),sub={};
 
 /* ---------- helpers ---------- */
@@ -24,8 +24,8 @@ function open(t){if(t)tab=t;LS.set('care.tab',tab);sfx.tap();render();go('care')
 
 /* ---------- home card ---------- */
 function card(){if(!R())return'';const pw=peaceWaiting(),fd=friDue(),o=ot();
- const alerts=(pw.length?`<button type="button" class="cr-al peace" data-cr="peace">🤍 <span>${esc(nm(o))} ${g('{كاتب|كاتبة}',o)} حاجة ${g('{مضايقاه|مضايقاها}',o)}. ${g('{اقراها|اقريها}',me())} بهدوء</span></button>`:'')
-  +(fd?`<button type="button" class="cr-al" data-cr="fri">☕ <span>جلسة الجمعة: ٣ أسئلة عن الأسبوع ده${st('p.fri')[weekKey()+'.'+o]?` و${esc(nm(o))} ${g('{جاوب|جاوبت}',o)}`:''}</span></button>`:'');
+ const alerts=(pw.length?`<button type="button" class="cr-al peace" data-cr="peace">${ic('handshake')} <span>${esc(nm(o))} ${g('{كاتب|كاتبة}',o)} حاجة ${g('{مضايقاه|مضايقاها}',o)}. ${g('{اقراها|اقريها}',me())} بهدوء</span></button>`:'')
+  +(fd?`<button type="button" class="cr-al" data-cr="fri">${ic('coffee')} <span>جلسة الجمعة: ٣ أسئلة عن الأسبوع ده${st('p.fri')[weekKey()+'.'+o]?` و${esc(nm(o))} ${g('{جاوب|جاوبت}',o)}`:''}</span></button>`:'');
  return`<section class="card cr-home rise" style="--i:4"><div class="dts-h"><b>نهتم ببعض</b></div>${alerts}
   <div class="cr-row">${TABS.map(([k,e,l])=>`<button type="button" class="cr-t" data-cr="${k}"><span>${e}</span><small>${l}</small></button>`).join('')}</div></section>`}
 
@@ -43,7 +43,7 @@ function wish(el){const s=st('p.wish'),m=me(),o=ot(),who=sub.wish==null?m:sub.wi
   ${mine?`<div class="cr-add"><input id="wt" maxlength="60" placeholder="نفسي في..."><input id="wl" maxlength="300" placeholder="لينك (اختياري)" dir="ltr"><button type="button" class="btn" id="wadd">ضيف</button></div>`:''}
   <div class="cr-list">${L.map(x=>`<div class="cr-i ${x.got?'got':''}"><span class="cr-e">${x.got?'✅':'🎁'}</span><div><b>${esc(x.t)}</b>${x.l&&/^https:\/\//.test(x.l)?`<a href="${esc(x.l)}" target="_blank" rel="noopener">اللينك ↗</a>`:''}
    ${!mine&&x.res!=null&&!x.got?`<small class="ok">${x.res===m?g('انت{|ي} قلت{|ي} هتجيبها 🤫',m):''}</small>`:''}</div>
-   ${mine?(x.got?'':`<button type="button" class="btn ghost sm" data-wg="${esc(x.id)}">وصلتني ❤</button>`)+`<button type="button" class="ic" data-wd="${esc(x.id)}" aria-label="امسح">✕</button>`
+   ${mine?(x.got?'':`<button type="button" class="btn ghost sm" data-wg="${esc(x.id)}">وصلتني ❤</button>`)+`<button type="button" class="ic" data-wd="${esc(x.id)}" aria-label="امسح">${ic('x')}</button>`
      :x.got?'':`<button type="button" class="btn ${x.res===m?'ghost':''} sm" data-wr="${esc(x.id)}">${x.res===m?'لغيت':'هجيبها'}</button>`}</div>`).join('')||`<p class="mute center">${mine?'لسه مفيش، ابدأ بأول حاجة':g('لسه {مكتبش|مكتبتش} حاجة',o)}</p>`}</div>`;
  const add=()=>{const t=$('#wt').value.trim(),l=$('#wl').value.trim();if(!t)return toast('اكتب الحاجة');if(l&&!/^https:\/\//.test(l))return toast('اللينك لازم يبدأ بـ https://');R().set('p.wish',{[nid()]:{by:m,t,l,at:Date.now(),res:null,got:null}});sfx.pop();render()};
  if(mine){$('#wadd').onclick=add;$('#wt').onkeydown=e=>{if(e.key==='Enter')add()}}

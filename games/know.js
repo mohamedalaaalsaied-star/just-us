@@ -15,7 +15,7 @@
 Game.register({
  id:'know',order:1,title:'مين يعرف التاني أكتر؟',desc:'جاوب عن نفسك والتاني يخمّن، واللي يخسر عليه حُكم',
  colors:['#ff4d6d','#b5174a'],content:'who-knows',
- icon:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="18" r="7"/><circle cx="33" cy="18" r="7"/><path d="M5 40c1-7 6-11 12-11s10 3 12 8M23 37c2-5 6-8 10-8 6 0 11 4 12 11"/></svg>',
+ icon:ic('users-three','gi'),
  css:`
 .kn-pg{display:flex;height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin:-4px 0 14px}
 .kn-pg i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--gold),var(--rose));transition:width .8s var(--ease)}

@@ -7,7 +7,7 @@
 Game.register({
  id:'speed',solo:false,order:11,title:'تحدي السرعة',desc:'١٠ أسئلة في دقيقة، وشريط كل واحد قدام التاني',isNew:true,
  colors:['#f03e3e','#c2255c'],content:'speed',
- icon:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="27" r="15"/><path d="M24 27l7-7M20 6h8M24 6v6"/></svg>',
+ icon:ic('lightning','gi'),
  css:`
 .sp-bars{display:grid;gap:8px;margin-bottom:14px}
 .sp-bar{display:grid;grid-template-columns:70px 1fr 40px;align-items:center;gap:8px;font-weight:800;font-size:14px}

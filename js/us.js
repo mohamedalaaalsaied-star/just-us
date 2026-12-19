@@ -74,8 +74,8 @@ function partnerCard(){const r=R(),o=ot(),p=r&&r.presence(o),on=r&&r.online(o);
   <div class="us-av" data-avs="${o}" style="--pc:var(--p${o})">${esc(nm(o).slice(0,1))}<span class="dot ${on?'on':''}"></span>${moodToday(mood)?`<span class="us-md pop">${esc(mood.e)}</span>`:''}</div>
   <div class="us-pi"><b>${esc(nm(o))}</b><small class="${on?'ok':''}">${esc(status)}</small>
    <button class="us-mymood" id="usmood">${moodToday(myMood)?`مودك: <span>${esc(myMood.e)}</span>`:'مودك النهارده إيه؟'}</button></div>
-  <div class="us-act"><button class="btn sm us-ping" id="usping">${on?heart('#fff'):'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2z"/></svg>'}${g(on?'{ناديله|نادي عليها}':'{ابعتله|ابعتلها}',o)}</button>
-  <button class="btn ghost sm us-note" id="usnote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>رسالة</button></div></div>`}
+  <div class="us-act"><button class="btn sm us-ping" id="usping">${on?heart('#fff'):ic('phone')}${g(on?'{ناديله|نادي عليها}':'{ابعتله|ابعتلها}',o)}</button>
+  <button class="btn ghost sm us-note" id="usnote">${ic('envelope-simple')}رسالة</button></div></div>`}
 function hello(){const h=new Date().getHours(),m=me(),n=nm(m);
  const t=h<5?'لسه صاحي{|ة}':h<12?'صباح الخير':h<17?'يومك حلو':h<21?'مساء الخير':'سهران{|ة}';
  return`<p class="hello rise" style="--i:0">${esc(g(t,m))} يا ${esc(n)} ${h<12&&h>=5?'☀️':h<17?'🌤️':'🌙'}</p>`}
@@ -145,7 +145,7 @@ function renderDaily(){const el=$('#dailyb');if(!el)return;const day=dkey(),q=to
  const card=i=>`<div class="us-ac ${both?'open':''}" style="--pc:var(--p${i})"><div class="in"><div class="f fr">${a[i]?'✓':'؟'}<small>${esc(nm(i))}</small></div><div class="f bk"><small>${esc(nm(i))}</small>${a[i]&&a[i].v?voiceBtn(a[i]):`<p>${a[i]?esc(a[i].t).replace(/\n/g,'<br>'):''}</p>`}</div></div></div>`;
  let h=`<div class="card us-today pop"><div class="us-dl">${heart('#ffc857')} ${esc(fday(day))}</div><h3 class="us-q">${esc(g(q.q,m))}</h3>`;
  if(!a[m])h+=`<textarea id="usa" maxlength="400" placeholder="${g('اكتب إجابت{ك|ك} بصراحة...',m)}">${esc(LS.get('dq.'+day,''))}</textarea>
-  <div class="us-send"><button class="btn wide" id="usasend">ابعت</button><button class="btn ghost" id="usvoice" aria-label="رد بصوتك">🎤 رد بصوتك</button></div><p class="mute center sm0">${a[o]?`${esc(nm(o))} ${g('جاوب',o)}${male(o)?'':'ت'} ✓ ${g('جاوب{|ي}',m)} عشان تشوف إجابت${male(o)?'ه':'ها'}`:`إجابتك هتفضل مستخبية لحد ما ${esc(nm(o))} ${male(o)?'يجاوب':'تجاوب'}`}</p>
+  <div class="us-send"><button class="btn wide" id="usasend">ابعت</button><button class="btn ghost" id="usvoice" aria-label="رد بصوتك">${ic('microphone')} رد بصوتك</button></div><p class="mute center sm0">${a[o]?`${esc(nm(o))} ${g('جاوب',o)}${male(o)?'':'ت'} ✓ ${g('جاوب{|ي}',m)} عشان تشوف إجابت${male(o)?'ه':'ها'}`:`إجابتك هتفضل مستخبية لحد ما ${esc(nm(o))} ${male(o)?'يجاوب':'تجاوب'}`}</p>
   ${!a[0]&&!a[1]?'<button class="linkb" id="uschg">غيّر السؤال</button>':''}`;
  else if(!both)h+=`${card(m)}<div class="us-wait"><div class="kn-dots"><i></i><i></i><i></i></div>${g('مستنيين {رد|رد}',o)} ${esc(nm(o))}</div>
   <button class="btn ghost wide" id="usnudge">${g('فكّر{ه|ها}',o)}</button>`;

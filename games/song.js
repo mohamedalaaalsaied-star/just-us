@@ -12,7 +12,7 @@ const yid=u=>{const m=/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/.ex
 Game.register({
  id:'song',solo:false,order:13,title:'أغنيتنا',desc:'حتة من أغنية من أغانيكم، خمّنوا هي إيه',isNew:true,
  colors:['#d6336c','#5f3dc4'],
- icon:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 36V10l22-4v26"/><circle cx="13" cy="36" r="5"/><circle cx="35" cy="32" r="5"/></svg>',
+ icon:ic('music-notes','gi'),
  css:`
 @keyframes soeq{0%,100%{height:10px}50%{height:44px}}
 .so-tvw{margin:8px 0 4px}
@@ -60,7 +60,7 @@ Game.register({
   function render(s){const el=ctx.el;const inRound=s.phase==='play';tvw.hidden=!inRound;if(!inRound)foot.innerHTML='';
    if(!s.phase||s.phase==='intro'){if(view==='intro')return;view='intro';const L=songs();
     body.innerHTML=`<div class="card center pop"><h3 style="font-size:28px;margin-bottom:6px">إزاي نلعب؟</h3><p class="mute" style="margin:0 0 14px">ضيفوا أغانيكم (لينك يوتيوب + ذكرى صغيرة). في اللعبة حتة من أغنية بتشتغل عندكم، واللي ميعرفهاش يخمّن. اللي ضاف الأغنية ميخمّنش، وبعد ما تتعرف تظهر الذكرى اللي معاها.</p>
-     <div class="row" style="justify-content:center"><button class="btn" id="sos2" ${L.length?'':'disabled'}>يلا نلعب</button><button class="btn ghost" id="soadd">🎵 ضيف أغنية</button></div>
+     <div class="row" style="justify-content:center"><button class="btn" id="sos2" ${L.length?'':'disabled'}>يلا نلعب</button><button class="btn ghost" id="soadd">${ic('music-note-simple')} ضيف أغنية</button></div>
      <button class="so-lis" id="solis"><span class="tv-eq"><i></i><i></i><i></i><i></i></span><span><b>🎧 نسمع سوا</b><small>أغنية تشتغل وتقف عندكم في نفس اللحظة، وتفضل شغّالة وانتو بتلعبوا</small></span></button></div>
      <h3 class="sec-t">أغانينا <small>${L.length?L.length.toLocaleString('ar-EG'):''}</small></h3><div class="so-lib">${L.map(x=>`<div class="so-it"><span>🎵</span><b>${x.by===me?esc(x.t):'••••••'}</b><small class="mute">${x.by===me?'انت ضفتها':`${nm(x.by)} ${ctx.g('{ضافها|ضافتها}',x.by)}`}</small></div>`).join('')||'<p class="mute center">لسه مفيش أغاني</p>'}</div>`;
     el.querySelector('#sos2').onclick=start;el.querySelector('#soadd').onclick=addSong;
@@ -84,7 +84,7 @@ Game.register({
    if(view==='r'+s.i)return;view='r'+s.i;tv&&tv.setBare(false);
    /* the cover lifts and the song plays on from where the piece started (seat 0 writes it, once) */
    if(tv&&me===0){const c=tv.current();if(!c||!c.src||c.src.sid!==x.id||c.src.e)tv.play({k:'yt',v:yid(x.url),t:'',s:x.s||0,sid:x.id})}
-   body.innerHTML=sb;foot.innerHTML=`<div class="so-rv pop"><h3>${esc(x.t)}</h3><p style="font-weight:800;margin:0">${w>=0?`${nm(w)} ${ctx.g('{عرفها|عرفتها}',w)} 🎉`:'محدش عرفها'}</p>${x.m?`<div class="so-mem">${heart('#e8365c','style="width:18px;display:inline-block;vertical-align:-3px"')} ${esc(x.m)}<br><small>— ${nm(owner)}</small></div>`:''}<div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="son">${s.i+1<s.qs.length?'الأغنية اللي بعدها':'النتيجة'}</button>${window.Music?'<button class="btn ghost" id="sokeep">🎧 كمّلوها سوا</button>':''}</div></div>`;
+   body.innerHTML=sb;foot.innerHTML=`<div class="so-rv pop"><h3>${esc(x.t)}</h3><p style="font-weight:800;margin:0">${w>=0?`${nm(w)} ${ctx.g('{عرفها|عرفتها}',w)} 🎉`:'محدش عرفها'}</p>${x.m?`<div class="so-mem">${heart('#e8365c','style="width:18px;display:inline-block;vertical-align:-3px"')} ${esc(x.m)}<br><small>— ${nm(owner)}</small></div>`:''}<div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="son">${s.i+1<s.qs.length?'الأغنية اللي بعدها':'النتيجة'}</button>${window.Music?'<button class="btn ghost" id="sokeep">'+ic('headphones')+' كمّلوها سوا</button>':''}</div></div>`;
    const kp=el.querySelector('#sokeep');if(kp)kp.onclick=()=>{const c=tv&&tv.current();let pos=x.s||0;if(c&&c.src&&c.src.sid===x.id)pos=c.play?c.pos+(Date.now()-c.at)/1000:c.pos;tv&&tv.pause();Music.playSong(x,Math.max(0,pos))};
    if(shown!==s.i){shown=s.i;w>=0?(sfx.good(),confetti(80),ctx.ui.burst(foot.querySelector('.so-rv h3'),14)):sfx.flip();ctx.ui.say(w>=0?`${ctx.name(w)} ${ctx.g('{عرفها|عرفتها}',w)} 🎶`:'دي كانت صعبة 🎧',w>=0?'':'no')}
    el.querySelector('#son').onclick=()=>next(s)}

@@ -8,7 +8,7 @@
 Game.register({
  id:'talk',order:0,title:'أسئلة نتكلم فيها',desc:'كروت أسئلة جاهزة تفتح كلام حلو، من غير كتابة',isNew:true,
  colors:['#7950f2','#c2255c'],content:'talk',
- icon:'<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12h22a4 4 0 014 4v10a4 4 0 01-4 4H18l-7 6v-6H8a4 4 0 01-4-4V16a4 4 0 014-4z"/><path d="M38 20h2a4 4 0 014 4v8a4 4 0 01-4 4h-2v5l-6-5h-6"/></svg>',
+ icon:ic('chats-circle','gi'),
  css:`
 .tk-cats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
 .tk-cat{display:grid;justify-items:center;gap:2px;padding:14px 8px;border-radius:18px;background:var(--card);border:1.5px solid var(--line);color:var(--ink);transition:transform .2s var(--ease)}

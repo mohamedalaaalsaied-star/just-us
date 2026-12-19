@@ -143,3 +143,8 @@ Hearts are counted, never stored: results + 5 per day you both answered + 10 per
 - `ladder.js`: 7×9 board (63), ⭐ = roll again, 💔 = the other player picks a «حكم» (cards with k:'h').
 - `js/care.js` (window.Care) «نهتم ببعض», screen `#care`: scopes `p.wish` (wish list, `res` hidden from the owner), `p.facts` ("<seat>.<key>"), `p.fri` ("<friday date>.<seat>": {a:[3]}), `p.peace` (make-up notes {by,f,w,n,rd,ok}), `p.love` (love-language scores {s:{w,t,g,a,p}}).
 - `css/fun.css` + `Shell.fun(set)`: playful layer as body classes `fx-<group>-<value>` (hero sky/duo, tiles tint/pop, deco doodle/blobs, motion bouncy). Defaults sky/tint/base/blobs/bouncy; a phone can override in LS `fun`.
+
+## Icons
+- All UI and game icons come from one set: **Phosphor Icons, duotone weight** (MIT, license in `icons/PHOSPHOR-LICENSE.txt`). `js/icons.js` loads first and exposes `ic(name, extraClass)` → inline `<svg class="ic">` using `currentColor`, plus `window.IC` (name → paths).
+- Game tiles use `icon: ic('<name>','gi')` (white on the colored square). Static icons in `index.html` are inlined at the same 256 viewBox.
+- To add an icon: copy the inner paths of `<name>-duotone.svg` from `@phosphor-icons/core` into the map in `js/icons.js`. Don't mix in other icon styles or emoji for UI chrome (emoji stay for feelings, reactions and user content).
