@@ -78,7 +78,7 @@ function top(){const m=me(),o=ot(),r=R(),s=since(),mt=meet(),sk=Us.streak(),on=r
  const av=i=>`<span class="tw-av" data-avs="${i}" style="--pc:var(--p${i})">${esc(nm(i).slice(0,1))}${r&&r.online(i)?'<i class="dot on"></i>':''}</span>`;
  const fd=s&&s.d.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
  const md=st('p.mood'),mood=i=>{const x=md[i];return x&&x.at&&Us.dkey(new Date(x.at))===Us.dkey()?x.e:''};
- const big=i=>`<div class="tw-me"><span class="tw-av big" data-avs="${i}" style="--pc:var(--p${i})">${esc(nm(i).slice(0,1))}</span>${mood(i)?`<i class="tw-bub">${esc(mood(i))}</i>`:''}<small>${esc(nm(i))}</small></div>`;
+ const big=i=>`<div class="tw-me"><span class="tw-av big" data-avs="${i}" style="--pc:var(--p${i})">${esc(nm(i).slice(0,1))}</span>${i===m?`<button type="button" class="tw-bub mine ${mood(i)?'':'empty'}" data-feelpick="1" aria-label="${g('حاس{س|ة} بإيه؟',m)}">${mood(i)?esc(mood(i)):'＋'}</button>`:mood(i)?`<button type="button" class="tw-bub" data-feelsee="1">${esc(mood(i))}</button>`:''}<small>${esc(nm(i))}</small></div>`;
  const scene=`<div class="tw-sky" aria-hidden="true"><svg class="tw-stars" viewBox="0 0 360 150" preserveAspectRatio="none">${STARS}</svg><span class="tw-moon"></span><div class="tw-duo">${big(o)}<span class="tw-hrt">${heart('currentColor')}</span>${big(m)}</div></div>`;
  return`<section class="card tw rise" style="--i:0">${scene}
   <div class="tw-h"><div class="tw-n"><small>${s?'مع بعض من':'Just Us'}</small><b>${s?`${AR(s.n)} <em>${days(s.n)}</em>`:esc(nm(m))+' و'+esc(nm(o))}</b>${s?`<small class="tw-d">من ${esc(fd)}</small>`:'<button type="button" class="tw-set" id="shSince">＋ حطّوا يوم ما بدأتوا</button>'}</div><div class="tw-avs">${av(o)}${av(m)}</div></div>
@@ -105,14 +105,15 @@ const feelLabel=(k,i)=>{const f=FEEL.find(x=>x[0]===k);return f?(male(i)?f[2]:f[
 const fresh=x=>x&&x.at&&Us.dkey(new Date(x.at))===Us.dkey();
 const wants=(o,m)=>`${esc(nm(o))} ${male(o)?'عايزك':'عايزاك'} ${male(m)?'تكلّم':'تكلّمي'}${male(o)?'ه':'ها'}`;
 const callFresh=x=>x&&x.k==='call'&&Date.now()-x.at<3*3600e3;
-function feel(){const m=me(),o=ot(),mine=st('p.mood')[m],their=st('p.mood')[o];
- let h=`<section class="card fl rise" style="--i:2"><div class="fl-h"><b>${g('حاس{س|ة} بإيه النهارده؟',m)}</b>`;
- if(callFresh(their))h+=`</div><div class="fl-call"><span>${ICON.phone}</span><div><b>${wants(o,m)}</b><small>${esc(Us.ago(their.at))}</small></div><button type="button" class="btn sm" id="shCallOk">هكلّمك حالاً</button></div><div class="fl-h" style="margin-top:12px">`;
- else if(fresh(their)&&their.k)h+=`<small class="fl-o">${esc(nm(o))}: ${esc(their.e)} ${esc(feelLabel(their.k,o))}</small>`;
- else if(fresh(their))h+=`<small class="fl-o">${esc(nm(o))}: ${esc(their.e)}</small>`;
- h+=`</div><div class="fl-l">${FEEL.map(f=>`<button type="button" class="${fresh(mine)&&mine.k===f[0]?'on':''}" data-feel="${f[0]}"><span>${f[1]}</span>${male(m)?f[2]:f[3]}</button>`).join('')}
-  <button type="button" class="call ${callFresh(mine)?'on':''}" data-feel="call">${ICON.phone}كلّمني</button></div></section>`;
- return h}
+function feel(){const m=me(),o=ot(),their=st('p.mood')[o];
+ if(!callFresh(their))return'';
+ return`<section class="card fl rise" style="--i:2"><div class="fl-call" style="margin:0"><span>${ICON.phone}</span><div><b>${wants(o,m)}</b><small>${esc(Us.ago(their.at))}</small></div><button type="button" class="btn sm" id="shCallOk">هكلّمك حالاً</button></div></section>`}
+/* the feelings popup, opened from the bubble over your character */
+function pickFeel(){const m=me(),mine=st('p.mood')[m];sfx.tap();
+ modal(`<h3 class="mt center">${g('حاس{س|ة} بإيه دلوقتي؟',m)}</h3><p class="mute center" style="margin:-4px 0 12px;font-size:14px">بيظهر فوق صورتك عندكم انتو الاتنين</p>
+  <div class="fl-l fl-pop">${FEEL.map(f=>`<button type="button" class="${fresh(mine)&&mine.k===f[0]?'on':''}" data-feel="${f[0]}"><span>${f[1]}</span>${male(m)?f[2]:f[3]}</button>`).join('')}
+  <button type="button" class="call ${callFresh(mine)?'on':''}" data-feel="call">${ICON.phone}كلّمني</button></div>`,[{t:'قفل',c:'ghost'}])
+ $('#modal').querySelectorAll('[data-feel]').forEach(b=>b.onclick=()=>{closeModal();setFeel(b.dataset.feel)})}
 function setFeel(k){const r=R();if(!r)return;const m=me(),o=ot();
  if(k==='call'){r.set('p.mood',{[m]:{e:'📞',k:'call',at:Date.now()}});sfx.ping();
   if(r.online(o)){r.emit('app','callme',{});toast(`وصل${male(o)?'ه':'ها'} إنك عايز${male(m)?'':'ة'} ${male(m)?'تكلّم':'تكلّمي'}${male(o)?'ه':'ها'} 📞`)}
@@ -139,7 +140,9 @@ function wireHome(){const el=$('#homex');if(!el)return;
   {const a=t.closest('.tw-av');if(a&&+a.dataset.avs===me()&&window.Look){Look.pickAvatar();return}}
   if(t.closest('#shAll')){sfx.tap();renderGames();go('gamesv');return}
   if(t.closest('#shCallOk')){const r=R();if(r){r.emit('app','callok',{});r.set('p.mood',{[me()]:{e:'📞',k:'happy',at:Date.now()}})}sfx.good();return}
-  const f=t.closest('[data-feel]');if(f){setFeel(f.dataset.feel);return}
+  if(t.closest('[data-feelpick]')){pickFeel();return}
+  if(t.closest('[data-feelsee]')){const o=ot(),x=st('p.mood')[o];if(x)toast(`${nm(o)}: ${x.e} ${x.k?feelLabel(x.k,o):''}`);return}
+  const f=t.closest('[data-feel]');if(f){setFeel(f.dataset.feel);if(f.closest('#modal'))closeModal();return}
   const b=t.closest('.gsg [data-g]');if(b&&R()){sfx.pop();R().set('app',{game:b.dataset.g})}})}
 function pingFallback(){const r=R();if(!r)return;const o=ot();if(r.online(o)){r.emit('app','ping',{});sfx.ping();toast(g('بعتنا{له|لها} ❤',o))}else open('https://wa.me/?text='+encodeURIComponent(g('{تعالى|تعالي} نلعب سوا ❤ ',o)+location.origin+location.pathname),'_blank','noopener')}
 
@@ -152,6 +155,6 @@ function boot(){nav();wireGames();wireHome();
  new MutationObserver(mark).observe(document.body,{attributes:true,attributeFilter:['data-scr']});
  const prev=Us.extraRoom;Us.extraRoom=r=>prev(r).concat(onRoom(r))}
 
-window.Shell={fun,top,feel,homeGames,renderGames,setMeet,meet,FEEL};
+window.Shell={fun,pickFeel,top,feel,homeGames,renderGames,setMeet,meet,FEEL};
 boot();
 })();

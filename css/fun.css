@@ -57,3 +57,10 @@ body.fx-motion-bouncy .rise{animation:fxpop .55s cubic-bezier(.34,1.6,.5,1) both
 body.fx-motion-bouncy .gs-ic{animation:fxbob 3.5s ease-in-out infinite;animation-delay:calc(var(--i,0)*-0.4s)}
 @keyframes fxbob{50%{transform:translateY(-3px) rotate(-4deg)}}
 @media (prefers-reduced-motion:reduce){body[class*="fx-motion-bouncy"] *{animation:none!important}}
+/* mood bubble over your own character opens the feelings popup */
+button.tw-bub{border:0;cursor:pointer;color:#24131a;font-family:inherit}
+.tw-bub.mine{animation:bubin .4s cubic-bezier(.34,1.8,.5,1)}
+.tw-bub.mine.empty{font-size:18px;font-weight:800;padding:0 9px;background:#fff;color:var(--btnInk);box-shadow:0 0 0 3px #ffffff55,0 4px 12px #0005;animation:bubp 2.4s ease-in-out infinite}
+@keyframes bubin{from{transform:scale(.4)}}
+@keyframes bubp{50%{box-shadow:0 0 0 8px #ffffff22,0 4px 12px #0005}}
+.fl-pop{justify-content:center}.fl-pop button{min-height:44px;font-size:15px}
