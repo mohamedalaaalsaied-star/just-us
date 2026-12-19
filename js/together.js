@@ -27,6 +27,9 @@ const CSS=`
 .tv{display:grid;gap:10px}
 .tv-box{position:relative;border-radius:22px;overflow:hidden;background:#000;aspect-ratio:16/9;box-shadow:0 10px 30px #0006}
 .tv-box.song{aspect-ratio:16/9}
+.tv-in{position:absolute;inset:0}
+.tv-cover{position:absolute;inset:0;z-index:2;pointer-events:none;display:grid;place-items:center;align-content:center;gap:6px;text-align:center;color:#fff;background:radial-gradient(circle,#5f3dc4,#1a0b2e)}
+.tv-cover[hidden]{display:none}
 .tv-box iframe,.tv-box video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 .tv-box .tv-cv{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:8px;text-align:center;color:#fff;padding:16px;background:radial-gradient(circle at 50% 40%,#5f3dc4,#1a0b2e)}
 .tv-box .tv-cv b{font-size:18px}
@@ -68,15 +71,16 @@ function ytAdapter(box,ev){
   async load(src,at,auto){cur=src;await loadYT();if(dead)return;
    if(!p){p=new YT.Player(div,{videoId:src.v,host:'https://www.youtube-nocookie.com',
      playerVars:{playsinline:1,rel:0,modestbranding:1,controls:1,fs:1,start:Math.floor(at||0),autoplay:auto?1:0},
-     events:{onReady:()=>{ready=true;ev('ready')},onStateChange:e=>ev(map[e.data]||'other'),onError:()=>ev('error')}})}
-   else if(ready){auto?p.loadVideoById({videoId:src.v,startSeconds:at||0}):p.cueVideoById({videoId:src.v,startSeconds:at||0})}},
+     events:{onReady:()=>{ready=true;ev('ready')},onStateChange:e=>ev(map[e.data]||'other'),onError:e=>ev('error',e&&e.data)}})}
+   else if(ready){cur=src;auto?p.loadVideoById({videoId:src.v,startSeconds:at||0}):p.cueVideoById({videoId:src.v,startSeconds:at||0})}},
   play(){try{p&&ready&&p.playVideo()}catch(e){}return Promise.resolve()},
   pause(){try{p&&ready&&p.pauseVideo()}catch(e){}},
   seek(t){try{p&&ready&&p.seekTo(t,true)}catch(e){}},
   time(){try{return p&&ready?p.getCurrentTime()||0:0}catch(e){return 0}},
   dur(){try{return p&&ready?p.getDuration()||0:0}catch(e){return 0}},
   state(){try{return p&&ready?map[p.getPlayerState()]:'unstarted'}catch(e){return'unstarted'}},
-  title(){try{return p&&ready&&p.getVideoData?p.getVideoData().title||'':''}catch(e){return''}},
+  /* the real title, once YouTube has it for THIS video (right after a switch it still reports the old one) */
+  title(){try{const d=p&&ready&&p.getVideoData?p.getVideoData():null;return d&&cur&&d.video_id===cur.v?d.title||'':''}catch(e){return''}},
   destroy(){dead=true;try{p&&p.destroy()}catch(e){}box.innerHTML=''}};
  return a}
 function videoAdapter(box,ev){
@@ -85,7 +89,7 @@ function videoAdapter(box,ev){
  v.addEventListener('loadedmetadata',()=>{ready=true;ev('ready')});
  v.addEventListener('playing',()=>ev('playing'));v.addEventListener('pause',()=>{if(!v.ended)ev('paused')});
  v.addEventListener('waiting',()=>ev('buffering'));v.addEventListener('ended',()=>ev('ended'));
- v.addEventListener('seeked',()=>ev('seeked'));v.addEventListener('error',()=>ev('error'));
+ v.addEventListener('seeked',()=>ev('seeked'));v.addEventListener('error',()=>ev('error',v.error&&v.error.code===4?'fmt':'net'));
  return{el:v,get ready(){return ready},
   load(src,at,auto,file){ready=false;if(url){URL.revokeObjectURL(url);url=null}
    if(file){url=URL.createObjectURL(file);v.src=url}else v.src=src.v;
@@ -114,12 +118,16 @@ function mount(ctx,host,opt={}){
 
  /* ---- markup ---- */
  host.innerHTML=`<div class="tv"><div class="tv-who"><i class="dot"></i><span></span><div class="tv-eq"><i></i><i></i><i></i><i></i></div></div>
-  <div class="tv-box ${kind}"><div class="tv-cv"><div class="tv-eq" style="height:40px;color:#fff"><i></i><i></i><i></i><i></i></div><b>${kind==='song'?'اختاروا أغنية من تحت':'اختاروا حاجة تتفرجوا عليها'}</b></div></div>
+  <div class="tv-box ${kind}">${opt.cover?`<div class="tv-cover">${opt.cover}</div>`:''}<div class="tv-cv"><div class="tv-eq" style="height:40px;color:#fff"><i></i><i></i><i></i><i></i></div><b>${kind==='song'?'اختاروا أغنية من تحت':'اختاروا حاجة تتفرجوا عليها'}</b></div></div>
   <div class="tv-hint" hidden></div><div class="tv-ttl" hidden></div>
   <div class="tv-bar" hidden><i></i><b></b></div><div class="tv-tm" hidden><span class="a">0:00</span><span class="b">0:00</span></div>
   <div class="tv-ctl" hidden><button class="tv-b" aria-label="ارجع ١٠ ثواني">10-</button><button class="tv-pp" aria-label="تشغيل">${icPlay}</button><button class="tv-f" aria-label="قدّم ١٠ ثواني">10+</button>${kind==='video'?'<button class="tv-fs" aria-label="ملء الشاشة">⛶</button>':''}</div></div>`;
  const root=host.firstElementChild,q=s=>root.querySelector(s);
- const box=q('.tv-box'),hint=q('.tv-hint'),bar=q('.tv-bar'),pp=q('.tv-pp');
+ const box0=q('.tv-box'),cover=q('.tv-cover');
+ /* players live in their own layer so the cover (song guessing) stays on top of them */
+ const box=document.createElement('div');box.className='tv-in';box0.insertBefore(box,box0.firstChild);box.appendChild(box0.querySelector('.tv-cv'));
+ let bare=!!opt.bare;
+ const hint=q('.tv-hint'),bar=q('.tv-bar'),pp=q('.tv-pp');
 
  let ad=null,adKind=null,loaded=null,file=null,fileFor='';const fkey=x=>x.name+'|'+x.size;  // current adapter, its kind, the src it holds, this phone's picked file
  let squelch=0,want=null,blockT=null,lastSt='',lastN=-1,wasEnded=false;
@@ -127,9 +135,12 @@ function mount(ctx,host,opt={}){
  let lastSeek=-99;const sk=t=>{lastSeek=t;ad&&ad.seek(t)};
  const L=()=>ctx.state.tv||null;
  const expected=l=>!l?0:l.play?l.pos+(now()-l.at)/1000:l.pos;
+ /* where this source stops: its end mark (song guessing plays a short piece) or the video's end */
+ const endOf=l=>{const d=ad?ad.dur():0,e=l&&l.src&&l.src.e;return e&&(!d||e<d)?e:d};
+ const over=l=>{const e=endOf(l);return!!(l&&l.play&&e&&expected(l)>=e-0.3)};
  const myStatus=s=>{if(s===lastSt)return;lastSt=s;ctx.set({['tv'+me]:s})};
  function write(patch){const l=L();if(!l)return;const o={...l,...patch,at:now(),n:(l.n||0)+1,by:me};
-  if(o.play&&ad){const d=ad.dur();if(d&&o.pos>=d-0.5)o.pos=0}
+  if(o.play&&ad){const e=endOf(o);if(e&&o.pos>=e-0.5)o.pos=(o.src&&o.src.s)||0}
   ctx.set({tv:o})}
 
  function ensureAdapter(k){const need=k==='yt'?'yt':'video';if(ad&&adKind===need)return ad;
@@ -148,10 +159,12 @@ function mount(ctx,host,opt={}){
   if(src.k==='file'&&!(file&&fileFor===fkey(src))){if(!box.querySelector('input[type=file]'))filePicker(src);ui();return}
   const a=ensureAdapter(src.k);
   if(!sameSrc(loaded,src)){loaded=src;wasEnded=false;quiet(2500);want=l.play;
-   a.load(src,expected(l),l.play,src.k==='file'?file:null);myStatus('loading');armBlock(l);ui();return}
+   /* a song left "playing" hours ago: just get it ready, don't blast it */
+   const stale=l.play&&now()-l.at>3*3600e3;
+   a.load(src,stale?(src.s||0):expected(l),l.play&&!stale,src.k==='file'?file:null);myStatus('loading');armBlock(l);ui();return}
   if(!a.ready){ui();return}
   const exp=expected(l),t=a.time(),d=a.dur();
-  if(l.play&&d&&exp>=d-0.3){/* finished on both phones */if(a.state()!=='ended'&&a.state()!=='paused'){quiet();a.pause()}ui();return}
+  if(over(l)){/* finished on both phones */if(a.state()!=='ended'&&a.state()!=='paused'){quiet();a.pause()}ui();return}
   const thr=force?0.4:0.7;
   if(l.play){if(Math.abs(t-exp)>thr){quiet();sk(exp+0.1)}
    if(a.state()!=='playing'&&a.state()!=='buffering'){quiet();want=true;a.play().catch(()=>{});armBlock(l)}}
@@ -161,24 +174,27 @@ function mount(ctx,host,opt={}){
  function showBlocked(){myStatus('blocked');ui()}
 
  /* player events: ours are squelched; anything else is the person using the player's own controls */
- function onEv(e){if(dead)return;const l=L();
+ function onEv(e,code){if(dead)return;const l=L();
   if(e==='ready'){sync(true);return}
-  if(e==='error'){hint.hidden=false;hint.textContent='مش قادر أشغّل ده هنا. جرّبوا لينك تاني';myStatus('error');return}
+  if(e==='error'){const emb=code===101||code===150,nf=code===100||code===2;
+   hint.hidden=false;hint.innerHTML=emb?'صاحب الفيديو ده مانع تشغيله برّه يوتيوب 😕 جرّبوا نسخة تانية منه (lyrics أو audio بتشتغل غالباً)':nf?'الفيديو ده مش موجود أو اتمسح':code==='fmt'?'الموبايل ده مش بيعرف يشغّل نوع الملف ده. جرّبوا mp4':'مش قادر أشغّل ده هنا. جرّبوا لينك تاني';
+   myStatus('error');if(l&&opt.onError&&l.by===me)setTimeout(()=>{const x=L();if(x&&x.n===l.n)opt.onError(x,code)},2500);return}
   if(e==='blocked'){showBlocked();return}
   if(e==='playing'){clearTimeout(blockT);myStatus('playing');
    if(l&&!l.play&&Date.now()>squelch){write({play:true,pos:ad.time()});sfx.tap()}
+   else if(l&&over(l)&&Date.now()>squelch){write({play:true,pos:ad.time()})}
    else if(l&&l.play){const diff=ad.time()-expected(l);if(Math.abs(diff)>0.7){if(Date.now()>squelch&&Math.abs(diff)>3){write({pos:ad.time()})}else{quiet();sk(expected(l)+0.1)}}}
    ui();return}
-  if(e==='paused'){if(l&&l.play&&Date.now()>squelch){const d=ad.dur(),t=ad.time();if(!(d&&t>=d-0.6))write({play:false,pos:t})}myStatus(lastSt==='blocked'&&l&&l.play?'blocked':'paused');ui();return}
+  if(e==='paused'){if(l&&l.play&&Date.now()>squelch){const d=ad.dur(),t=ad.time();if(!over(l)&&!(d&&t>=d-0.6))write({play:false,pos:t})}myStatus(lastSt==='blocked'&&l&&l.play?'blocked':'paused');ui();return}
   if(e==='seeked'){if(l&&(Date.now()>squelch||Math.abs(ad.time()-lastSeek)>1.5)&&Math.abs(ad.time()-expected(l))>2)write({pos:ad.time()});return}
   if(e==='buffering'){myStatus('buffering');return}
   if(e==='ended'){myStatus('paused');if(!wasEnded){wasEnded=true;if(l&&l.play&&opt.onEnded)opt.onEnded(l)}ui()}}
 
  /* ---- controls ---- */
  function toggle(){const l=L();if(!l||!l.src||!ad)return;sfx.tap();
-  const d=ad.dur(),exp=expected(l),ended=l.play&&d&&exp>=d-0.3;
+  const ended=over(l),s0=(l.src&&l.src.s)||0;
   if(l.play&&!ended){quiet();ad.pause();write({play:false,pos:ad.time()})}
-  else{quiet(2000);const p=ended?0:(ad.time()||l.pos);if(ended)sk(0);ad.play().catch(()=>{});write({play:true,pos:p})}}
+  else{quiet(2000);const e=endOf(l),t=ad.time()||l.pos,p=ended||(e&&t>=e-0.5)?s0:t;sk(p);ad.play().catch(()=>{});write({play:true,pos:p})}}
  pp.onclick=toggle;
  /* from a tap: this phone was blocked from playing by itself, start it now in step */
  function kick(){const x=L();if(!x||!ad)return;quiet(2000);sk(expected(x));ad.play().catch(()=>{});myStatus('loading');armBlock(x);hint.hidden=true}
@@ -194,23 +210,27 @@ function mount(ctx,host,opt={}){
  function drawBar(t){const d=ad?ad.dur():0,f=d?Math.min(1,t/d):0;bar.querySelector('i').style.width=f*100+'%';bar.querySelector('b').style.right=f*100+'%';
   q('.tv-tm .a').textContent=fmt(t);q('.tv-tm .b').textContent=fmt(d)}
  const W={playing:'{شغّال|شغّالة} معاك',paused:'{واقف|واقفة}',buffering:'بيحمّل...',loading:'بيحمّل...',blocked:'محتاج{|ة} {يدوس|تدوس} ▶ عنده',nofile:'لسه {بيختار|بتختار} الملف',error:'مش {قادر|قادرة} {يشغّل|تشغّل}'};
- function ui(){const l=L(),has=!!(l&&l.src),on=has&&l.play&&!(ad&&ad.dur()&&expected(l)>=ad.dur()-0.3);
+ function ui(){const l=L(),has=!!(l&&l.src),on=has&&l.play&&!over(l);
   root.classList.toggle('on',!!on);
-  ['.tv-ctl','.tv-bar','.tv-tm'].forEach(s=>q(s).hidden=!has||!ad);
+  q('.tv-ctl').hidden=!has||!ad;['.tv-bar','.tv-tm'].forEach(s=>q(s).hidden=!has||!ad||bare);
+  q('.tv-b').hidden=q('.tv-f').hidden=bare;if(cover)cover.hidden=!bare;
   const tt=q('.tv-ttl');tt.hidden=!has||!l.src.t;if(has)tt.textContent=l.src.t||'';
   pp.innerHTML=on?icPause:icPlay;pp.setAttribute('aria-label',on?'وقّف':'شغّل');
   const os=ctx.state['tv'+ot],onl=ctx.online(ot);
   q('.tv-who .dot').classList.toggle('ok',onl&&os==='playing');
   q('.tv-who span').innerHTML=!onl?`${esc(ctx.name(ot))} مش ${ctx.g('{فاتح|فاتحة}',ot)} دلوقتي`:!has?`${esc(ctx.name(ot))} ${ctx.g('{معاك|معاكي}',me)} هنا`:`${esc(ctx.name(ot))} ${ctx.g(W[os]||'{معاك|معاكي}',ot).replace('{|ة}',ctx.isMale(ot)?'':'ة')}`;
-  if(lastSt==='blocked'&&has&&l.play){hint.hidden=false;hint.innerHTML=`الموبايل منع التشغيل لوحده. دوس ▶ على الفيديو أو هنا عشان ${kind==='song'?'تسمع':'تتفرج'} معاه<br><button class="btn sm">▶ ${kind==='song'?'اسمع':'اتفرج'} معاه</button>`;
+  if(lastSt==='blocked'&&has&&l.play){hint.hidden=false;hint.innerHTML=`الموبايل منع التشغيل لوحده 🙈 دوس على ${bare?'المربع اللي فوق':'الفيديو نفسه'} مرة واحدة وهيلحق ${ctx.name(ot)} على نفس الثانية<br><button class="btn sm">▶ ${kind==='song'?'اسمع':'اتفرج'} معا${ctx.isMale(ot)?'ه':'ها'}</button>`;
    hint.querySelector('button').onclick=kick}
   else if(lastSt!=='error')hint.hidden=true;
   if(!dragging&&ad&&has)drawBar(ad.ready?ad.time():expected(l));
-  if(opt.onUi)try{const t=has?(l.src.t||(ad&&ad.title&&ad.title())||''):'';if(has&&!l.src.t&&t)tt.hidden=false,tt.textContent=t;
-   opt.onUi({has,on:!!on,title:t,blocked:lastSt==='blocked'&&has&&l.play,partner:onl?os:'off',nofile:lastSt==='nofile'})}catch(e){console.error(e)}}
+  if(opt.hideTitle)tt.hidden=true;
+  try{const t=has?(l.src.t||(ad&&ad.title&&ad.title())||''):'';if(has&&!l.src.t&&t&&!opt.hideTitle)tt.hidden=false,tt.textContent=t;
+   if(has&&!l.src.t&&t&&l.by===me&&l.src.k==='yt'&&!opt.hideTitle)ctx.set({tv:{...l,src:{...l.src,t}}});
+   opt.onUi&&opt.onUi({has,on:!!on,title:t,blocked:lastSt==='blocked'&&has&&l.play,partner:onl?os:'off',nofile:lastSt==='nofile',error:lastSt==='error'})}catch(e){console.error(e)}}
 
  const tick=setInterval(()=>{if(dead)return;const l=L();if(l&&l.src&&ad&&ad.ready&&Date.now()>squelch){
-   const st=ad.state();if(l.play&&st==='playing'){const diff=ad.time()-expected(l);if(Math.abs(diff)>0.7){quiet();sk(expected(l)+0.1)}}}
+   const st=ad.state();if(l.play&&st==='playing'&&l.src.e&&ad.time()>=l.src.e){quiet();ad.pause();if(!wasEnded){wasEnded=true;opt.onEnded&&opt.onEnded(l)}}
+   else if(l.play&&st==='playing'){const diff=ad.time()-expected(l);if(Math.abs(diff)>0.7){quiet();sk(expected(l)+0.1)}}}
   ui()},1000);
  const unw=ctx.watch((s,keys)=>{if(dead)return;const l=s.tv,first=!keys||!keys.length;if(!first&&!keys.includes('tv')){ui();return}
   const n=l?l.n||0:-1;if(n!==lastN||first){lastN=n;if(l&&l.play&&ad&&ad.ready)wasEnded=false;sync(!first)}});
@@ -220,7 +240,13 @@ function mount(ctx,host,opt={}){
   /* start a new source for both phones (call from a tap so this phone is allowed to play) */
   play(src){const o={src:{...src,by:me},play:true,pos:src.s||0,at:now(),n:((L()||{}).n||0)+1,by:me};
    if(src.k==='file'&&src.file){file=src.file;fileFor=fkey(src);delete o.src.file}
-   const a=ensureAdapter(src.k);loaded=null;quiet(2500);ctx.set({tv:o})},
+   const a=ensureAdapter(src.k);quiet(2500);
+   /* same video again (replay): no reload, just jump and play, still inside the tap */
+   if(sameSrc(loaded,o.src)&&a.ready){sk(o.pos);a.play().catch(()=>{});wasEnded=false}else loaded=null;
+   ctx.set({tv:o})},
+  /* get a source ready on both phones without playing it */
+  cue(src){const o={src:{...src,by:me},play:false,pos:src.s||0,at:now(),n:((L()||{}).n||0)+1,by:me};ctx.set({tv:o})},
+  setBare(b){bare=!!b;ui()},
   stop(){ctx.set({tv:null})},toggle,kick,
   pause(){const l=L();if(l&&l.play&&ad){quiet();ad.pause();write({play:false,pos:ad.time()})}},
   current:()=>L(),
