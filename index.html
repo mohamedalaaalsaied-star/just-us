@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="css/story.css">
 <link rel="stylesheet" href="css/notes.css">
 <link rel="stylesheet" href="css/look.css">
+<link rel="stylesheet" href="css/house.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -74,6 +75,7 @@
 <section class="screen" id="home"><div class="wrap">
   <div class="hero sm hx-compact"><svg class="logo beat" viewBox="0 0 100 100"><path fill="url(#lg)" d="M50 88C20 66 6 50 6 32 6 18 17 8 30 8c9 0 16 5 20 12 4-7 11-12 20-12 13 0 24 10 24 24 0 18-14 34-44 56z"/><path fill="#fff" opacity=".35" d="M24 22c-6 2-9 8-8 14 1-6 5-10 10-11z"/></svg>
   <h1 class="brand">Just Us</h1><div class="couple" id="couple"></div></div>
+  <div id="house"></div>
   <div id="homex"></div>
 <div class="gx-home" id="games"></div>
   <div class="paths rise" style="--i:13"><button class="path" id="pTalk"><span class="pe">🗣️</span><b>أسئلة نتكلم فيها</b><small>كروت جاهزة، من غير كتابة</small></button><button class="path" id="pSolo"><span class="pe">📱</span><b>موبايل واحد</b><small>جنب بعض؟ العبوا على موبايل واحد</small></button></div>
@@ -173,6 +175,7 @@
 <script src="js/admin.js"></script>
 <script src="js/together.js"></script>
 <script src="js/music.js"></script>
+<script src="js/house.js"></script>
 <!-- game modules: each file only calls Game.register({...}). See GAME_API.md -->
 <script src="games/talk.js"></script>
 <script src="games/know.js"></script>
@@ -189,6 +192,8 @@
 <script src="games/date.js"></script>
 <script src="games/song.js"></script>
 <script src="games/watch.js"></script>
+<script src="games/touch.js"></script>
+<script src="games/lock.js"></script>
 <script src="games/quiz.js"></script>
 <script>Game.boot()</script>
 </body>

@@ -19,12 +19,13 @@ The app is static files. Two phones join one **room** (5-letter code or `#r-CODE
 | `manifest.webmanifest`, `sw.js`, `icons/` | install as an app; service worker (network first for our files) | platform thread |
 | `js/together.js` | `window.Together`: a player that plays/pauses/seeks on both phones at the same moment (YouTube, video link, or a file on each phone) | platform thread |
 | `js/music.js` | `window.Music`: «نسمع سوا», songs playing in the background of the whole app (room scope `music`) + the small floating widget | platform thread |
+| `js/house.js` + `css/house.css` | `window.House`: «بيتنا», the home screen as a house: windows light up per phone, plant («زرعتنا»), good night, next meeting countdown, TV/mailbox/door hot spots | platform thread |
 | `games/quiz.js` | template for quizzes made in the dashboard (`Game.template('quiz', …)`) | dashboard thread |
 | `games/<id>.js` | ONE mini-game each; only calls `Game.register` | one thread per game |
 | `content/*.json` | all game text | content thread |
 | `legacy/offline.html` | old single-phone version, reference only | nobody |
 
-Game files: `know.js` (content `who-knows`), `wheel.js` (`wheel`), `memory.js` (`memories`), `treasure.js` (`treasure-hunt`), `wyr.js` (`would-you-rather`, finished, use it as the example), `draw.js` (`draw-words`, live drawing via events), `sent.js` (`sentences`), `ladder.js` (`ladder` cards).
+Game files: `know.js` (content `who-knows`), `wheel.js` (`wheel`), `memory.js` (`memories`), `treasure.js` (`treasure-hunt`), `wyr.js` (`would-you-rather`, finished, use it as the example), `draw.js` (`draw-words`, live drawing via events), `sent.js` (`sentences`), `ladder.js` (`ladder` cards), `touch.js` «صوابعنا» (finger positions as events), `lock.js` «القفل» (co-op lock, puzzle derived from a seed).
 
 A game thread edits **only its own `games/<id>.js`**. Need something in core? Ask the core thread; don't patch core files.
 
@@ -111,6 +112,9 @@ Room scopes whose name starts with `p.` are kept on every phone (localStorage) a
 | `p.bucket` | `<id>`: `{t,by,at,done,doneBy}` |
 | `p.coupons` | `b.<id>`: a bought coupon `{r,by,at,cost,t,e,used}` (buyer only) |
 | `p.talk` | `f.<questionId>`: 1 = saved in «أسئلة نتكلم فيها» favourites |
+| `p.plant` | `w.<day>.<seat>`: watered at (each seat writes only its own) |
+| `p.sleep` | `<seat>`: «تصبح على خير» time, or null once awake (own key only) |
+| `p.meet` | `next`: `{d, t, by, at}` next time you meet, either may set it |
 | `p.notes` | `<id>`: popup message `{by,to,t,k,at}` (sender only), `s.<id>` seen at, `h.<id>` heart at (receiver only). Each sender keeps the last 40 |
 
 Hearts are counted, never stored: results + 5 per day you both answered + 10 per dream done, minus coupons bought. Rewards on sale = dashboard «الجوايز» (`Vault.doc.rewards`) + built-in ones.

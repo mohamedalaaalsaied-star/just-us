@@ -62,7 +62,7 @@ Game.register({
     body.innerHTML=`<div class="card center pop"><h3 style="font-size:28px;margin-bottom:6px">إزاي نلعب؟</h3><p class="mute" style="margin:0 0 14px">ضيفوا أغانيكم (لينك يوتيوب + ذكرى صغيرة). في اللعبة حتة من أغنية بتشتغل عندكم، واللي ميعرفهاش يخمّن. اللي ضاف الأغنية ميخمّنش، وبعد ما تتعرف تظهر الذكرى اللي معاها.</p>
      <div class="row" style="justify-content:center"><button class="btn" id="sos2" ${L.length?'':'disabled'}>يلا نلعب</button><button class="btn ghost" id="soadd">🎵 ضيف أغنية</button></div>
      <button class="so-lis" id="solis"><span class="tv-eq"><i></i><i></i><i></i><i></i></span><span><b>🎧 نسمع سوا</b><small>أغنية تشتغل وتقف عندكم في نفس اللحظة، وتفضل شغّالة وانتو بتلعبوا</small></span></button></div>
-     <h3 class="sec-t">أغانينا <small>${L.length.toLocaleString('ar-EG')}</small></h3><div class="so-lib">${L.map(x=>`<div class="so-it"><span>🎵</span><b>${x.by===me?esc(x.t):'••••••'}</b><small class="mute">${x.by===me?'انت ضفتها':`${nm(x.by)} ${ctx.g('{ضافها|ضافتها}',x.by)}`}</small></div>`).join('')||'<p class="mute center">لسه مفيش أغاني</p>'}</div>`;
+     <h3 class="sec-t">أغانينا <small>${L.length?L.length.toLocaleString('ar-EG'):''}</small></h3><div class="so-lib">${L.map(x=>`<div class="so-it"><span>🎵</span><b>${x.by===me?esc(x.t):'••••••'}</b><small class="mute">${x.by===me?'انت ضفتها':`${nm(x.by)} ${ctx.g('{ضافها|ضافتها}',x.by)}`}</small></div>`).join('')||'<p class="mute center">لسه مفيش أغاني</p>'}</div>`;
     el.querySelector('#sos2').onclick=start;el.querySelector('#soadd').onclick=addSong;
     el.querySelector('#solis').onclick=()=>{if(window.Music)Music.open();else toast('حدّث الصفحة')};return}
    if(s.phase==='end')return renderEnd(s);
