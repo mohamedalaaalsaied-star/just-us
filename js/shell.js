@@ -61,7 +61,7 @@ function wireGames(){const el=$('#gamesb');if(!el)return;
 
 const STARS=(()=>{let h='',x=7;const r=()=>(x=(x*9301+49297)%233280)/233280;for(let i=0;i<34;i++){const cx=(r()*360).toFixed(1),cy=(r()*120).toFixed(1),rr=(r()*1.3+.4).toFixed(2);h+=`<circle cx="${cx}" cy="${cy}" r="${rr}" style="animation-delay:${(r()*4).toFixed(2)}s"/>`}return h})();
 /* fun layer: body classes from LS 'fun' {hero,tiles,font,deco,motion} (css/fun.css) */
-const FUN_DEF={hero:'plain',tiles:'mono',font:'base',deco:'none',motion:'calm'};
+const FUN_DEF={hero:'sky',tiles:'tint',font:'base',deco:'blobs',motion:'bouncy'};
 function fun(set){const f=Object.assign({},FUN_DEF,LS.get('fun',{}),set||{});if(set)LS.set('fun',f);
  const b=document.body;[...b.classList].filter(c=>c.startsWith('fx-')).forEach(c=>b.classList.remove(c));
  Object.entries(f).forEach(([k,v])=>b.classList.add(`fx-${k}-${v}`));return f}

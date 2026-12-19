@@ -142,3 +142,4 @@ Hearts are counted, never stored: results + 5 per day you both answered + 10 per
 - Characters: `p.prefs.av<seat>` may be `ch:<pack>/<n>` → `chars/<pack>/<n>.svg` (packs toon/adv/line, 20 each, see chars/CREDITS.md), or a photo id.
 - `ladder.js`: 7×9 board (63), ⭐ = roll again, 💔 = the other player picks a «حكم» (cards with k:'h').
 - `js/care.js` (window.Care) «نهتم ببعض», screen `#care`: scopes `p.wish` (wish list, `res` hidden from the owner), `p.facts` ("<seat>.<key>"), `p.fri` ("<friday date>.<seat>": {a:[3]}), `p.peace` (make-up notes {by,f,w,n,rd,ok}), `p.love` (love-language scores {s:{w,t,g,a,p}}).
+- `css/fun.css` + `Shell.fun(set)`: playful layer as body classes `fx-<group>-<value>` (hero sky/duo, tiles tint/pop, deco doodle/blobs, motion bouncy). Defaults sky/tint/base/blobs/bouncy; a phone can override in LS `fun`.

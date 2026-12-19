@@ -1,5 +1,5 @@
 /* fun.css — optional playful layer on top of «ليل أنيق». Each option is a body class fx-<group>-<value>
-   set by Shell.fun() (shell.js). Groups: hero, tiles, font, deco, motion. Base look = plain/mono/base/none/calm. */
+   set by Shell.fun() (shell.js). Groups: hero, tiles, font, deco, motion. Defaults (his picks 2026-12-19): sky/tint/base/blobs/bouncy. */
 
 /* ---------- hero: the sky scene above the day counter ---------- */
 .tw-sky{display:none}
@@ -38,11 +38,6 @@ body.fx-tiles-pop .gs small{color:#ffffffcc}
 body.fx-tiles-pop .gs-ic{background:#ffffff2e;box-shadow:none}
 body.fx-tiles-pop .gs::before{content:"";position:absolute;inset:auto -20px -30px auto;width:90px;height:90px;border-radius:50%;background:#ffffff1f}
 body.fx-tiles-pop .gs{overflow:hidden}
-
-/* ---------- title font ---------- */
-body.fx-font-lemon :is(h1,h2,h3,.tw-n b,.gs b,.dts-h b,.fl-h b,.us-dq1 b,.gfeat h3,.mt){font-family:Lemonada,Tajawal,sans-serif;font-weight:700;letter-spacing:0}
-body.fx-font-baloo :is(h1,h2,h3,.tw-n b,.gs b,.dts-h b,.fl-h b,.us-dq1 b,.gfeat h3,.mt){font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-weight:800}
-body.fx-font-lemon .tw-n b{font-size:32px}
 
 /* ---------- decoration ---------- */
 body.fx-deco-doodle .card{position:relative}
