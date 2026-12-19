@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#16070d">
+<meta name="theme-color" content="#120c10">
 <title>Just Us</title>
 <meta name="description" content="مساحة خاصة لاتنين بس: ألعاب وذكريات وصور، كل واحد من موبايله.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Lalezar&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/admin.css">
 <link rel="stylesheet" href="css/us.css">
 <link rel="stylesheet" href="css/story.css">
 <link rel="stylesheet" href="css/notes.css">
 <link rel="stylesheet" href="css/look.css">
-<link rel="stylesheet" href="css/house.css">
+<link rel="stylesheet" href="css/elegant.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -75,12 +75,16 @@
 <section class="screen" id="home"><div class="wrap">
   <div class="hero sm hx-compact"><svg class="logo beat" viewBox="0 0 100 100"><path fill="url(#lg)" d="M50 88C20 66 6 50 6 32 6 18 17 8 30 8c9 0 16 5 20 12 4-7 11-12 20-12 13 0 24 10 24 24 0 18-14 34-44 56z"/><path fill="#fff" opacity=".35" d="M24 22c-6 2-9 8-8 14 1-6 5-10 10-11z"/></svg>
   <h1 class="brand">Just Us</h1><div class="couple" id="couple"></div></div>
-  <div id="house"></div>
   <div id="homex"></div>
 <div class="gx-home" id="games"></div>
   <div class="paths rise" style="--i:13"><button class="path" id="pTalk"><span class="pe">🗣️</span><b>أسئلة نتكلم فيها</b><small>كروت جاهزة، من غير كتابة</small></button><button class="path" id="pSolo"><span class="pe">📱</span><b>موبايل واحد</b><small>جنب بعض؟ العبوا على موبايل واحد</small></button></div>
     <div id="homet"></div>
   <div class="qa rise" style="--i:20"><button class="qa-b" id="setBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>الإعدادات</span></button><button class="qa-b" id="admBtn"></button><button class="qa-b" id="sndBtn"></button></div>
+</div></section>
+
+<!-- 4b. all games, in sections (shell.js) -->
+<section class="screen" id="gamesv"><div class="wrap"><div class="top"><span style="width:44px"></span><h2>الألعاب</h2><span style="width:44px"></span></div>
+  <div id="gamesb"></div>
 </div></section>
 
 <!-- 5. the active game is mounted into #pbody -->
@@ -175,7 +179,7 @@
 <script src="js/admin.js"></script>
 <script src="js/together.js"></script>
 <script src="js/music.js"></script>
-<script src="js/house.js"></script>
+<script src="js/shell.js"></script>
 <!-- game modules: each file only calls Game.register({...}). See GAME_API.md -->
 <script src="games/talk.js"></script>
 <script src="games/know.js"></script>
@@ -192,8 +196,8 @@
 <script src="games/date.js"></script>
 <script src="games/song.js"></script>
 <script src="games/watch.js"></script>
-<script src="games/touch.js"></script>
 <script src="games/lock.js"></script>
+<script src="games/topics.js"></script>
 <script src="games/quiz.js"></script>
 <script>Game.boot()</script>
 </body>

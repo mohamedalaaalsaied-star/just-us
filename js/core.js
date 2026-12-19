@@ -57,7 +57,7 @@ const music=(()=>{let ctx,out,timer=null,step=0,held=false;
 
 /* look: colour theme (shared by the two of you) and text size (this phone) */
 let bgCol='#ff6b88';
-const THEMES={rose:'وردي',sky:'سماوي',gold:'ذهبي',night:'ليلي',day:'نهاري'};
+const THEMES={rose:'ليل أنيق',sky:'سماوي',gold:'ذهبي',night:'ليلي',day:'نهاري'};
 function setTheme(t){if(!THEMES[t])t='rose';document.documentElement.dataset.theme=t;LS.set('theme',t);
  bgCol={rose:'#ff6b88',sky:'#4dabf7',gold:'#ffa94d',night:'#9775fa',day:'#f06595'}[t];const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#16070d'}
 function setZoom(z){LS.set('zoom',z);document.documentElement.style.setProperty('--z',z)}
@@ -78,7 +78,8 @@ const color=i=>i?'var(--p1)':'var(--p0)';
 function shrink(file,max=520,q=.72){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
 
 /* background floating hearts */
-function startBg(){const c=$('#bg'),x=c.getContext('2d');let W,H,P=[];
+/* the floating hearts behind every screen are off in the calm «ليل أنيق» look */
+function startBg(){return;const c=$('#bg'),x=c.getContext('2d');let W,H,P=[];
  function rs(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
  rs();addEventListener('resize',rs);
  for(let i=0;i<22;i++)P.push({x:Math.random()*W,y:Math.random()*H,s:6+Math.random()*16,v:8+Math.random()*22,a:.05+Math.random()*.14,w:Math.random()*6,h:Math.random()<.25});
@@ -92,7 +93,7 @@ const confetti=(()=>{let c,x,P=[],run=false,W,H;
  function init(){c=$('#fx');x=c.getContext('2d');const rs=()=>{const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)};rs();addEventListener('resize',rs)}
  const cols=['#ff4d6d','#ffc857','#fff','#ff8fa3','#7dffb0','#ffd6de'];
  function loop(){x.clearRect(0,0,W,H);P=P.filter(p=>p.l>0&&p.y<H+40);for(const p of P){p.vy+=.25;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.l--;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.globalAlpha=Math.min(1,p.l/40);if(p.h){x.scale(p.s/12,p.s/12);x.beginPath();x.moveTo(0,-3);x.bezierCurveTo(-6,-9,-12,-2,0,8);x.bezierCurveTo(12,-2,6,-9,0,-3);x.fill()}else x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(P.length)requestAnimationFrame(loop);else{run=false;x.clearRect(0,0,W,H)}}
- return(n=120,ox=.5,oy=.4)=>{if(RM)return;if(!c)init();for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=4+Math.random()*9;P.push({x:W*ox,y:H*oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-6,r:Math.random()*6,vr:(Math.random()-.5)*.3,s:8+Math.random()*9,c:rnd(cols),h:Math.random()<.4,l:110+Math.random()*80})}if(!run){run=true;requestAnimationFrame(loop)}}})();
+ return(n=120,ox=.5,oy=.4)=>{if(RM)return;n=Math.round(n*.35);if(!c)init();for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=4+Math.random()*9;P.push({x:W*ox,y:H*oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-6,r:Math.random()*6,vr:(Math.random()-.5)*.3,s:8+Math.random()*9,c:rnd(cols),h:Math.random()<.4,l:110+Math.random()*80})}if(!run){run=true;requestAnimationFrame(loop)}}})();
 
 /* floating reaction (emoji or svg string) from bottom */
 function fly(sym){if(RM){toast(sym);return}const e=document.createElement('div');e.className='fly';e.textContent=sym;e.style.left=(20+Math.random()*60)+'vw';e.style.bottom='90px';e.style.setProperty('--dx',(Math.random()*80-40)+'px');document.body.appendChild(e);setTimeout(()=>e.remove(),2700)}

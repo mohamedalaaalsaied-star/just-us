@@ -137,7 +137,7 @@ function renderCouple(){if(!room)return;const n=room.names();
  $('#pname').textContent=n[room.other]||'';
 }
 /* home: the game of the day big, then a compact 3-column grid; «الكل» opens the full list with times */
-const MIN={talk:10,know:10,wheel:10,memory:8,treasure:15,wyr:5,draw:8,sent:6,ladder:10,lie:6,emoji:5,speed:3,date:5,song:8,touch:3,lock:8};
+const MIN={talk:10,know:10,wheel:10,memory:8,treasure:15,wyr:5,draw:8,sent:6,ladder:10,lie:6,emoji:5,speed:3,date:5,song:8,lock:8,topics:6};
 const opened=()=>LS.get('opened',[]);
 const isNew=g=>g.isNew&&!opened().includes(g.id);
 const meta=g=>`${(MIN[g.id]||5).toLocaleString('ar-EG')} ${(MIN[g.id]||5)>10?'دقيقة':'دقايق'} · ${soloOK(g)?'موبايل أو اتنين':'موبايلين'}`;
@@ -223,5 +223,6 @@ function boot(){
 
 window.Game={register,unregister,boot,start,leave,hooks,renderHome,content,
  template(name,fn){templates[name]=fn},make(name,data){return templates[name]?templates[name](data):null},
- get room(){return room},solo:soloPick,soloStart,get soloRoom(){return solo&&solo.room},get list(){return games.slice()},get active(){return active&&active.def.id}};
+ get room(){return room},solo:soloPick,soloStart,get soloRoom(){return solo&&solo.room},get list(){return games.slice()},
+ visible(){let L=games.filter(g=>!hooks.hidden(g.id));try{L=hooks.sort(L)||L}catch(e){}return L},meta,isNew,dayPick,get active(){return active&&active.def.id}};
 })();

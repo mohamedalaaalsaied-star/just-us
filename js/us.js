@@ -39,7 +39,7 @@ async function loadDaily(){try{const c=await Game.content('daily');DQ=(c&&c.ques
 function todayQ(day=dkey()){const s=st('p.daily');const fixed=s['q.'+day];if(fixed)return fixed;
  const L=DQ||[];if(!L.length)return{id:'',q:''};const q=L[((dnum(day)%L.length)+L.length)%L.length];return{id:q.id,q:q.q}}
 const ans=(day,i)=>st('p.daily')[`a.${day}.${i}`]||null;
-function answer(text){const day=dkey(),q=todayQ(day);const p={[`a.${day}.${me()}`]:{t:text,at:Date.now()}};
+function answer(text,extra){const day=dkey(),q=todayQ(day);const p={[`a.${day}.${me()}`]:{t:text,at:Date.now(),...(extra||{})}};
  if(!st('p.daily')['q.'+day])p['q.'+day]=q;R().set('p.daily',p)}
 function changeQ(){const day=dkey();if(ans(day,0)||ans(day,1))return toast('حد جاوب خلاص، مينفعش يتغير');
  const L=DQ||[];if(L.length<2)return;const cur=todayQ(day);let i=L.findIndex(q=>q.id===cur.id);i=(i+1+Math.floor(Math.random()*(L.length-1)))%L.length;
@@ -100,8 +100,8 @@ function tiles(){const d=D(),mc=(d.memories||[]).length,pc=(d.photos||[]).length
  return`<h3 class="sec-h1">قصتنا</h3><div class="hx-tiles sm">${T.map((t,i)=>`<button class="tile rise" style="--i:${14+i}" data-to="${t[0]}"><span class="ti ${t[4]||''}" ${t[4]?`id="${t[4]}"`:''}>${t[1]}</span><b>${t[2]}</b><small>${t[3]}</small></button>`).join('')}</div>`}
 
 function renderHome(){const el=$('#homex'),d=D();if(!el||!d)return;
- const H=window.House;if(H)H.render();
- el.innerHTML=(H?'':hello()+(R()?partnerCard():'')+statsRow())+(R()?dailyCard():'')+datesStrip()+noteCard()+installBanner();
+ const S=window.Shell;
+ el.innerHTML=S?(R()?S.top()+dailyCard()+S.feel()+S.homeGames():'')+noteCard()+installBanner():hello()+(R()?partnerCard():'')+statsRow()+(R()?dailyCard():'')+datesStrip()+noteCard()+installBanner();
  const ht=$('#homet');if(ht)ht.innerHTML=tiles();
  const nx=nextDates()[0];if(nx&&nx.days===0&&celebrated!==nx.title){celebrated=nx.title;setTimeout(()=>confetti(160),600);toast(`النهارده ${nx.title} ${nx.emoji}`)}
  const cn=el.querySelector('.hx-n');if(cn&&!counted){counted=true;const N=+cn.dataset.n,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1600);cn.textContent=AR(Math.round(N*(1-Math.pow(1-k,3))));if(k<1&&cn.isConnected)requestAnimationFrame(f)};requestAnimationFrame(f)}
@@ -142,10 +142,10 @@ function onPong(d,m){if(m.mine)return;sfx.good();UI.fly('❤️');toast(`${nm(m.
 let revealed='';
 function openDaily(stay){renderDaily();if(!stay)go('daily')}
 function renderDaily(){const el=$('#dailyb');if(!el)return;const day=dkey(),q=todayQ(day),m=me(),o=ot(),a=[ans(day,0),ans(day,1)],both=a[0]&&a[1];
- const card=i=>`<div class="us-ac ${both?'open':''}" style="--pc:var(--p${i})"><div class="in"><div class="f fr">${a[i]?'✓':'؟'}<small>${esc(nm(i))}</small></div><div class="f bk"><small>${esc(nm(i))}</small><p>${a[i]?esc(a[i].t).replace(/\n/g,'<br>'):''}</p></div></div></div>`;
+ const card=i=>`<div class="us-ac ${both?'open':''}" style="--pc:var(--p${i})"><div class="in"><div class="f fr">${a[i]?'✓':'؟'}<small>${esc(nm(i))}</small></div><div class="f bk"><small>${esc(nm(i))}</small>${a[i]&&a[i].v?voiceBtn(a[i]):`<p>${a[i]?esc(a[i].t).replace(/\n/g,'<br>'):''}</p>`}</div></div></div>`;
  let h=`<div class="card us-today pop"><div class="us-dl">${heart('#ffc857')} ${esc(fday(day))}</div><h3 class="us-q">${esc(g(q.q,m))}</h3>`;
  if(!a[m])h+=`<textarea id="usa" maxlength="400" placeholder="${g('اكتب إجابت{ك|ك} بصراحة...',m)}">${esc(LS.get('dq.'+day,''))}</textarea>
-  <button class="btn wide" id="usasend">ابعت</button><p class="mute center sm0">${a[o]?`${esc(nm(o))} ${g('جاوب',o)}${male(o)?'':'ت'} ✓ ${g('جاوب{|ي}',m)} عشان تشوف إجابت${male(o)?'ه':'ها'}`:`إجابتك هتفضل مستخبية لحد ما ${esc(nm(o))} ${male(o)?'يجاوب':'تجاوب'}`}</p>
+  <div class="us-send"><button class="btn wide" id="usasend">ابعت</button><button class="btn ghost" id="usvoice" aria-label="رد بصوتك">🎤 رد بصوتك</button></div><p class="mute center sm0">${a[o]?`${esc(nm(o))} ${g('جاوب',o)}${male(o)?'':'ت'} ✓ ${g('جاوب{|ي}',m)} عشان تشوف إجابت${male(o)?'ه':'ها'}`:`إجابتك هتفضل مستخبية لحد ما ${esc(nm(o))} ${male(o)?'يجاوب':'تجاوب'}`}</p>
   ${!a[0]&&!a[1]?'<button class="linkb" id="uschg">غيّر السؤال</button>':''}`;
  else if(!both)h+=`${card(m)}<div class="us-wait"><div class="kn-dots"><i></i><i></i><i></i></div>${g('مستنيين {رد|رد}',o)} ${esc(nm(o))}</div>
   <button class="btn ghost wide" id="usnudge">${g('فكّر{ه|ها}',o)}</button>`;
@@ -156,15 +156,49 @@ function renderDaily(){const el=$('#dailyb');if(!el)return;const day=dkey(),q=to
  const L=[...days].sort().reverse();
  h+=`<h3 class="sec-t">اللي فات <small>${L.length?AR(L.length)+' يوم':''}</small></h3>`;
  h+=L.length?`<div class="us-arch">${L.map((k,i)=>{const x=[ans(k,0),ans(k,1)],qq=s['q.'+k]||todayQ(k),see=!!x[m];
-  return`<div class="card us-ai rise" style="--i:${Math.min(i,8)}"><small class="mute">${esc(fday(k))}</small><b>${esc(g(qq.q,m))}</b>${[m,o].map(i=>`<div class="us-ar" style="--pc:var(--p${i})"><i></i><span>${esc(nm(i))}</span><p>${x[i]?(i===m||see?esc(x[i].t):'🔒 جاوب يومها عشان تشوف'):'<span class="mute">مجاوبش</span>'}</p></div>`).join('')}</div>`}).join('')}</div>`
+  return`<div class="card us-ai rise" style="--i:${Math.min(i,8)}"><small class="mute">${esc(fday(k))}</small><b>${esc(g(qq.q,m))}</b>${[m,o].map(i=>`<div class="us-ar" style="--pc:var(--p${i})"><i></i><span>${esc(nm(i))}</span><p>${x[i]?(i===m||see?(x[i].v?voiceBtn(x[i]):esc(x[i].t)):'🔒 جاوب يومها عشان تشوف'):'<span class="mute">مجاوبش</span>'}</p></div>`).join('')}</div>`}).join('')}</div>`
   :'<p class="mute center">الإجابات القديمة هتتجمع هنا يوم بعد يوم.</p>';
  el.innerHTML=h;
  const ta=$('#usa');if(ta)ta.oninput=()=>LS.set('dq.'+day,ta.value);
  const sb=$('#usasend');if(sb)sb.onclick=()=>{const t=ta.value.trim();if(!t)return toast('اكتب إجابتك');answer(t);LS.del('dq.'+day);sfx.pop();markPlayed()};
  const cg=$('#uschg');if(cg)cg.onclick=changeQ;
+ const vb=$('#usvoice');if(vb)vb.onclick=recordVoice;
+ el.onclick=e=>{const b=e.target.closest('[data-voice]');if(b){e.stopPropagation();playVoice(b)}};
  const nd=$('#usnudge');if(nd)nd.onclick=()=>{const r=R();if(r&&r.online(o)){r.emit('app','nudge',{});toast(g('بعتنا{له|لها} ❤',o))}else open('https://wa.me/?text='+encodeURIComponent(g('{جاوب|جاوبي}',o)+' سؤال النهارده في Just Us ❤ '+siteUrl()),'_blank','noopener')};
  if(both&&revealed!==day){revealed=day;setTimeout(()=>{sfx.good();confetti(90,.5,.3)},500)}
  else if(both)el.querySelectorAll('.us-ac').forEach(c=>c.classList.add('open'))}
+/* ---------------- answer with your voice ---------------- */
+const VMAX=20;
+function voiceBtn(a){return`<button type="button" class="us-vb" data-voice="${esc(a.v)}"><span class="pl">▶</span><span class="wv"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><small>${AR(Math.max(1,Math.round(a.d||0)))} ث</small></button>`}
+let playing=null;
+async function playVoice(b){const id=b.dataset.voice;if(playing){playing.a.pause();playing.b.classList.remove('on');if(playing.b===b){playing=null;return}}
+ b.classList.add('load');const u=await R().getAsset(id,15000);b.classList.remove('load');
+ if(!u)return toast('الصوت لسه بيوصل، جرّب كمان شوية');
+ const a=new Audio(u);playing={a,b};b.classList.add('on');a.onended=()=>{b.classList.remove('on');playing=null};
+ a.play().catch(()=>{b.classList.remove('on');playing=null;toast('مش قادرين نشغّل الصوت')})}
+function recordVoice(){if(!navigator.mediaDevices||!window.MediaRecorder)return toast('الموبايل ده مش بيسجل صوت من المتصفح');sfx.tap();
+ let rec=null,chunks=[],t0=0,tick=null,blob=null,stream=null,secs=0;
+ const box=()=>document.querySelector('#modal .us-rec');
+ const stop=()=>{try{rec&&rec.state!=='inactive'&&rec.stop()}catch(e){}clearInterval(tick);if(stream)stream.getTracks().forEach(t=>t.stop())};
+ const paint=st=>{const b=box();if(!b)return;b.dataset.st=st;b.querySelector('.us-rt').textContent=st==='rec'?`${AR(secs)} / ${AR(VMAX)} ث`:st==='done'?`${AR(Math.max(1,Math.round(secs)))} ث`:'دوس وسجّل (لحد ٢٠ ثانية)'};
+ modal(`<h3 class="mt center">رد بصوتك 🎤</h3><p class="mute center" style="margin:-4px 0 10px;font-size:14px">${esc(g(todayQ().q,me()))}</p>
+  <div class="us-rec" data-st="idle"><button type="button" class="us-mic" aria-label="سجّل"><span></span></button><div class="us-rt"></div><button type="button" class="linkb us-play" hidden>▶ اسمع قبل ما تبعت</button></div>`,
+  [{t:'ابعت',keep:true,f:async()=>{if(!blob)return toast('سجّل الأول');const u=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blob)});
+     if(u.length>400000)return toast('التسجيل طويل، سجّل أقصر');const id=R().putAsset(u);answer('🎤 رسالة صوتية',{v:id,d:secs});LS.del('dq.'+dkey());closeModal();sfx.pop();markPlayed()}},
+   {t:'إلغاء',c:'ghost',f:stop}]);
+ paint('idle');
+ const b=box();
+ b.querySelector('.us-mic').onclick=async()=>{
+  if(rec&&rec.state==='recording'){stop();return}
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast('محتاجين إذن المايك');return}
+  const type=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
+  try{rec=new MediaRecorder(stream,type?{mimeType:type,audioBitsPerSecond:16000}:{audioBitsPerSecond:16000})}catch(e){rec=new MediaRecorder(stream)}
+  chunks=[];blob=null;rec.ondataavailable=e=>e.data&&e.data.size&&chunks.push(e.data);
+  rec.onstop=()=>{blob=new Blob(chunks,{type:rec.mimeType||type||'audio/webm'});secs=(performance.now()-t0)/1000;paint('done');const p=box()&&box().querySelector('.us-play');if(p)p.hidden=false};
+  rec.start();t0=performance.now();secs=0;paint('rec');sfx.tick();
+  tick=setInterval(()=>{secs=Math.floor((performance.now()-t0)/1000);if(secs>=VMAX)stop();else paint('rec')},250)};
+ b.querySelector('.us-play').onclick=()=>{if(blob){const a=new Audio(URL.createObjectURL(blob));a.play().catch(()=>{})}}}
+
 function onNudge(d,m){if(m.mine)return;sfx.ping();navigator.vibrate&&navigator.vibrate([120,60,120]);
  modal(`<div class="us-pingm"><div class="pulse">${heart('#fff')}</div><h3>${esc(nm(m.from))} ${g('جاوب',m.from)}${male(m.from)?'':'ت'} سؤال النهارده</h3><p class="mute">${g('جاوب{|ي}',me())} عشان تشوفوا إجابات بعض</p></div>`,[{t:'يلا',f:()=>openDaily()},{t:'بعدين',c:'ghost'}])}
 
@@ -193,7 +227,7 @@ function wirePWA(){
 }
 
 /* ---------------- look & sound (settings) ---------------- */
-const TH={rose:['#ff6b88','#e8365c'],sky:['#4dabf7','#1971c2'],gold:['#ffa94d','#e8590c'],night:['#9775fa','#6741d9'],day:['#fff0f3','#ffc9d6']};
+const TH={rose:['#e9a7ad','#3a2830'],sky:['#4dabf7','#1971c2'],gold:['#ffa94d','#e8590c'],night:['#9775fa','#6741d9'],day:['#fff0f3','#ffc9d6']};
 function wireLook(){const th=$('#sthemes');if(!th)return;
  const paint=()=>{const cur=LS.get('theme','rose');th.innerHTML=Object.keys(TH).map(k=>`<button type="button" data-t="${k}" class="${k===cur?'on':''}" style="--a:${TH[k][0]};--b:${TH[k][1]}"><i></i>${UI.THEMES[k]}</button>`).join('');
   const z=String(LS.get('zoom',1));$('#szoom').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.z===z));
@@ -226,7 +260,7 @@ async function boot(){wireHome();wirePWA();await loadDaily();
  /* a new day while the app is open */
  setInterval(()=>{const k=dkey();if(k!==lastDaily){lastDaily=k;partial()}},60000);lastDaily=dkey()}
 
-window.Us={boot,renderHome,onRoom,onGameOpen,openDaily,dayDone,weekCard,dkey,dshift,fday,ago,nm,male,g,me,ot,st,streak,nextDates,loadDaily,
+window.Us={ping,boot,renderHome,onRoom,onGameOpen,openDaily,dayDone,weekCard,dkey,dshift,fday,ago,nm,male,g,me,ot,st,streak,nextDates,loadDaily,
  /* filled in by later features (story, rewards...) */
  extraTiles:()=>[],extraRoom:()=>[],openTile:()=>{}};
 })();
