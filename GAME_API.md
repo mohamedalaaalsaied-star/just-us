@@ -147,4 +147,5 @@ Hearts are counted, never stored: results + 5 per day you both answered + 10 per
 ## Icons
 - All UI and game icons come from one set: **Phosphor Icons, duotone weight** (MIT, license in `icons/PHOSPHOR-LICENSE.txt`). `js/icons.js` loads first and exposes `ic(name, extraClass)` → inline `<svg class="ic">` using `currentColor`, plus `window.IC` (name → paths).
 - Game tiles use `icon: ic('<name>','gi')` (white on the colored square). Static icons in `index.html` are inlined at the same 256 viewBox.
+- Colored icons: names listed in `IC_COL` (js/icons.js) get a colored duotone layer (class `cl`, `--icc`); game tiles (`gi`) and the bottom nav stay plain. Static settings icons set `class="ic cl" style="--icc:…"` by hand.
 - To add an icon: copy the inner paths of `<name>-duotone.svg` from `@phosphor-icons/core` into the map in `js/icons.js`. Don't mix in other icon styles or emoji for UI chrome (emoji stay for feelings, reactions and user content).

@@ -73,3 +73,8 @@ body.fx-tiles-tint .gs-ic .gi,body.fx-tiles-pop .gs-ic .gi{color:#fff}
 .chip svg.ic,.cr-t svg.ic,.pillb svg.ic{margin-inline-end:4px}
 .cr-t svg.ic{width:26px;height:26px}
 .chip svg.ic,.dts-ask svg.ic,.cr-al svg.ic,.btn svg.ic,.pillb svg.ic{display:inline-block}
+/* colored icons: the duotone layer takes the icon's color; nav stays plain */
+.ic.cl [opacity="0.2"]{fill:var(--icc);opacity:.9}
+#nav .ic.cl [opacity="0.2"]{fill:currentColor;opacity:.2}
+.tw-pills svg.ic{width:19px;height:19px}
+.si:has(> svg.cl){background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
