@@ -4,7 +4,8 @@
    Songs live in the couple's encrypted data (Vault extra.song: {id, url, t, alt, s(start sec), m(memory), by}),
    added here or from the dashboard. Shared state (scope g.song):
      phase: 'intro'|'play'|'end'   qs: [song ids]   i   sc: [n0,n1]
-     ok0 / ok1: time of a right guess   pass0 / pass1   playN: counter, bumps when someone presses play */
+     ok0 / ok1: time of a right guess   pass0 / pass1   playN: counter, bumps when someone presses play
+   «نسمع سوا» (listen together, in the background of the whole app) lives in js/music.js; the intro opens it. */
 (function(){
 const yid=u=>{const m=/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/.exec(String(u||''));return m?m[1]:/^[\w-]{11}$/.test(u)?u:null};
 Game.register({
@@ -24,6 +25,12 @@ Game.register({
 .so-lib{display:grid;gap:8px;margin-top:12px}
 .so-it{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
 .so-it b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.so-lis{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:14px;border-radius:20px;text-align:start;color:#fff;background:linear-gradient(135deg,#3b1a5c,#d6336c);box-shadow:0 10px 24px -10px #d6336c}
+.so-lis>span:last-child{display:flex;flex-direction:column;gap:2px}
+.so-lis b{font-size:17px}.so-lis small{opacity:.85;font-size:12.5px;line-height:1.5}
+.so-lis .tv-eq{display:flex;gap:4px;align-items:flex-end;height:26px;color:#ffc857}
+.so-lis .tv-eq i{width:5px;border-radius:3px;background:currentColor;animation:soeq .9s ease-in-out infinite}
+.so-lis .tv-eq i:nth-child(2){animation-delay:.2s}.so-lis .tv-eq i:nth-child(3){animation-delay:.4s}
 .so-rv{text-align:center}
 .so-rv h3{font-size:30px;color:var(--gold)}
 .so-mem{margin-top:10px;padding:14px;border-radius:18px;background:linear-gradient(160deg,#fff4f6,#ffd6de);color:#3a0d1c;font-weight:700;line-height:1.7}`,
@@ -47,9 +54,11 @@ Game.register({
   function render(s){const el=ctx.el;
    if(!s.phase||s.phase==='intro'){if(view==='intro')return;view='intro';const L=songs();
     el.innerHTML=`<div class="card center pop"><h3 style="font-size:28px;margin-bottom:6px">إزاي نلعب؟</h3><p class="mute" style="margin:0 0 14px">ضيفوا أغانيكم (لينك يوتيوب + ذكرى صغيرة). في اللعبة حتة من أغنية بتشتغل عندكم، واللي ميعرفهاش يخمّن. اللي ضاف الأغنية ميخمّنش، وبعد ما تتعرف تظهر الذكرى اللي معاها.</p>
-     <div class="row" style="justify-content:center"><button class="btn" id="sos2" ${L.length?'':'disabled'}>يلا نلعب</button><button class="btn ghost" id="soadd">🎵 ضيف أغنية</button></div></div>
+     <div class="row" style="justify-content:center"><button class="btn" id="sos2" ${L.length?'':'disabled'}>يلا نلعب</button><button class="btn ghost" id="soadd">🎵 ضيف أغنية</button></div>
+     <button class="so-lis" id="solis"><span class="tv-eq"><i></i><i></i><i></i><i></i></span><span><b>🎧 نسمع سوا</b><small>أغنية تشتغل وتقف عندكم في نفس اللحظة، وتفضل شغّالة وانتو بتلعبوا</small></span></button></div>
      <h3 class="sec-t">أغانينا <small>${L.length.toLocaleString('ar-EG')}</small></h3><div class="so-lib">${L.map(x=>`<div class="so-it"><span>🎵</span><b>${x.by===me?esc(x.t):'••••••'}</b><small class="mute">${x.by===me?'انت ضفتها':`${nm(x.by)} ${ctx.g('{ضافها|ضافتها}',x.by)}`}</small></div>`).join('')||'<p class="mute center">لسه مفيش أغاني</p>'}</div>`;
-    el.querySelector('#sos2').onclick=start;el.querySelector('#soadd').onclick=addSong;return}
+    el.querySelector('#sos2').onclick=start;el.querySelector('#soadd').onclick=addSong;
+    el.querySelector('#solis').onclick=()=>{if(window.Music)Music.open();else toast('حدّث الصفحة')};return}
    if(s.phase==='end')return renderEnd(s);
    const x=byId((s.qs||[])[s.i]);
    if(!x){if(view!=='miss'){view='miss';el.innerHTML=`<div class="card center"><p>الأغنية دي اتمسحت</p><button class="btn" id="sonx">اللي بعدها</button></div>`;el.querySelector('#sonx').onclick=()=>next(s)}return}
@@ -60,7 +69,7 @@ Game.register({
       <button class="btn ghost wide" id="soplay">${(s.playN||0)>0?'🔁 شغّلها تاني عندنا احنا الاتنين':'▶ شغّلها عندنا احنا الاتنين'}</button>
       ${me===owner?`<p class="center mute" style="margin-top:12px">انت اللي ضايف الأغنية دي، استنى ${nm(ot)} ${ctx.g('{يخمّن|تخمّن}',ot)} 😉</p>`
        :`<form class="so-g" style="margin-top:12px" id="sof"><input id="soi" maxlength="60" placeholder="اسم الأغنية..." autocomplete="off"><button class="btn sm">جرّب</button></form><div class="center" style="margin-top:6px"><button class="linkb" id="sopass">مش عارف{|ة}، اكشفها</button></div>`.replace('{|ة}',ctx.isMale(me)?'':'ة')}`;
-     el.querySelector('#soplay').onclick=()=>{sfx.tap();ctx.set({playN:(ctx.state.playN||0)+1})};
+     el.querySelector('#soplay').onclick=()=>{sfx.tap();if(window.Music&&Music.playing)Music.pause();ctx.set({playN:(ctx.state.playN||0)+1})};
      const f=el.querySelector('#sof');if(f){f.onsubmit=e=>{e.preventDefault();const i=el.querySelector('#soi'),t=i.value.trim();if(!t)return;i.value='';
       const ans=[x.t].concat(String(x.alt||'').split(/[,،]/)).map(n2).filter(Boolean);const g=n2(t);
       if(ans.some(a=>a===g||(g.length>3&&(a.includes(g)||g.includes(a))))){sfx.good();ctx.set({['ok'+me]:Date.now()})}else{sfx.bad();f.classList.add('shake');setTimeout(()=>f.classList.remove('shake'),450)}};

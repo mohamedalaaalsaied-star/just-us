@@ -1,8 +1,8 @@
 /* sw.js — lets Just Us install like an app and open fast.
    Our own files: network first (always the newest version when online), cache as a fallback offline.
    Fonts and the MQTT library from CDNs: cache first. Broker traffic (wss) never passes through here. */
-const CACHE='justus-v12';
-const SHELL=['./','index.html','css/base.css','css/admin.css','css/us.css','css/story.css','css/notes.css','css/look.css','js/core.js','js/net.js','js/app.js','js/vault.js','js/us.js','js/story.js','js/notes.js','js/look.js','js/admin.js','manifest.webmanifest','icons/icon-192.png'];
+const CACHE='justus-v13';
+const SHELL=['./','index.html','css/base.css','css/admin.css','css/us.css','css/story.css','css/notes.css','css/look.css','js/core.js','js/net.js','js/app.js','js/vault.js','js/us.js','js/story.js','js/notes.js','js/look.js','js/admin.js','js/together.js','js/music.js','manifest.webmanifest','icons/icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).catch(()=>{}).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);

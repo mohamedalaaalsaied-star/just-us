@@ -17,6 +17,8 @@ The app is static files. Two phones join one **room** (5-letter code or `#r-CODE
 | `js/us.js` + `css/us.css` | `window.Us`: home dashboard, question of the day, streak, moods, «تعالى العب», tour, install (PWA) | platform thread |
 | `js/story.js` + `css/story.css` | `window.Story`: قصتنا timeline, letters, bucket list, hearts + coupons, badges, stats, result sheet + share picture | platform thread |
 | `manifest.webmanifest`, `sw.js`, `icons/` | install as an app; service worker (network first for our files) | platform thread |
+| `js/together.js` | `window.Together`: a player that plays/pauses/seeks on both phones at the same moment (YouTube, video link, or a file on each phone) | platform thread |
+| `js/music.js` | `window.Music`: «نسمع سوا», songs playing in the background of the whole app (room scope `music`) + the small floating widget | platform thread |
 | `games/quiz.js` | template for quizzes made in the dashboard (`Game.template('quiz', …)`) | dashboard thread |
 | `games/<id>.js` | ONE mini-game each; only calls `Game.register` | one thread per game |
 | `content/*.json` | all game text | content thread |
@@ -123,3 +125,9 @@ Hearts are counted, never stored: results + 5 per day you both answered + 10 per
 - Optional `lock.json` (`{"vid": …}`, downloaded from the dashboard's الأمان tab) next to `index.html` hides "make a new space" and makes the login accept only that password.
 - Dashboard content reaches games through `Game.hooks.content`: extra questions are merged into `who-knows`, `wheel`, `would-you-rather`, `daily`, `draw-words`, `sentences`, `ladder`; memories with photos become the memory game's pairs. Hidden games: `Game.hooks.hidden`.
 - Local test: `?net=local` (first tab creates the space) and `?net=local&p=2` (second tab logs in with the same password).
+
+## Playing together (`js/together.js`, `js/music.js`)
+
+`Together.mount(ctx, hostEl, {kind:'song'|'video', onEnded, onUi})` draws a player with its own controls and keeps both phones on the same second. `tv.play({k:'yt', v:youtubeId, t})`, `{k:'url', v:link}` or `{k:'file', name, size, file}` (each phone picks the same file; only play/pause/position are shared). State keys in the caller's scope: `tv = {src, play, pos, at, n, by}` and `tv0`/`tv1` (what each phone is doing). Seat 1 measures its clock offset to seat 0 with `tvping`/`tvpong` events, and each phone re-seeks itself when it drifts more than 0.7 s. If a phone refuses to start sound by itself (iPhone), it shows «دوس ▶» and joins in step after one tap.
+
+`Music` uses it in room scope `music`, outside any game, so a song keeps playing on the home screen and inside games. `Music.open()` shows the panel, `Music.pause()` pauses for both (the song game calls it before its own clip), `Music.film(on)` keeps the app's soft music quiet while «نتفرج سوا» plays. Phones pause web video when the screen locks or the app goes to the background, so «in the background» means while you move around the app.
