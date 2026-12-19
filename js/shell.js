@@ -126,6 +126,7 @@ function wireHome(){const el=$('#homex');if(!el)return;
   if(t.closest('#shNote')){window.Notes&&Notes.compose();return}
   if(t.closest('#shMeet')){setMeet();return}
   if(t.closest('#shSince')){setSince();return}
+  {const a=t.closest('.tw-av');if(a&&+a.dataset.avs===me()&&window.Look){Look.pickAvatar();return}}
   if(t.closest('#shAll')){sfx.tap();renderGames();go('gamesv');return}
   if(t.closest('#shCallOk')){const r=R();if(r){r.emit('app','callok',{});r.set('p.mood',{[me()]:{e:'📞',k:'happy',at:Date.now()}})}sfx.good();return}
   const f=t.closest('[data-feel]');if(f){setFeel(f.dataset.feel);return}

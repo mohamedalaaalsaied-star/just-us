@@ -101,7 +101,7 @@ function tiles(){const d=D(),mc=(d.memories||[]).length,pc=(d.photos||[]).length
 
 function renderHome(){const el=$('#homex'),d=D();if(!el||!d)return;
  const S=window.Shell;
- el.innerHTML=S?(R()?S.top()+dailyCard()+S.feel()+S.homeGames():'')+noteCard()+installBanner():hello()+(R()?partnerCard():'')+statsRow()+(R()?dailyCard():'')+datesStrip()+noteCard()+installBanner();
+ el.innerHTML=S?(R()?S.top()+(window.Dates?Dates.remCard():'')+dailyCard()+S.feel()+(window.Dates?Dates.card():'')+S.homeGames():'')+noteCard()+installBanner():hello()+(R()?partnerCard():'')+statsRow()+(R()?dailyCard():'')+datesStrip()+noteCard()+installBanner();
  const ht=$('#homet');if(ht)ht.innerHTML=tiles();
  const nx=nextDates()[0];if(nx&&nx.days===0&&celebrated!==nx.title){celebrated=nx.title;setTimeout(()=>confetti(160),600);toast(`النهارده ${nx.title} ${nx.emoji}`)}
  const cn=el.querySelector('.hx-n');if(cn&&!counted){counted=true;const N=+cn.dataset.n,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1600);cn.textContent=AR(Math.round(N*(1-Math.pow(1-k,3))));if(k<1&&cn.isConnected)requestAnimationFrame(f)};requestAnimationFrame(f)}

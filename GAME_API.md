@@ -138,3 +138,6 @@ Hearts are counted, never stored: results + 5 per day you both answered + 10 per
 - `css/elegant.css` loads last: Tajawal font (Lalezar/Cairo are aliased to it), dark tokens, one card/button/chip style.
 - `js/shell.js` (window.Shell): 4 fixed bottom tabs (home / games `#gamesv` / story / settings), games screen with category tabs and squares, home top card (together-since days, partner status, meet countdown, streak) and the «حاسس بإيه؟» card.
 - Daily answers can be voice: `{t:'🎤 رسالة صوتية', v:<asset id>, d:<seconds>}`; audio is stored with `room.putAsset`.
+- `js/dates.js` (window.Dates) «مناسباتنا»: `d.dates[]` items may carry `by`, `kind` ('bd'|'us'|'fam'|'day'), `who` (seat, for bd/day) and `rem` (days before, e.g. [7,1,0]). Home shows the due reminder card and the next dates; a birthday's early reminders show only on the other phone. «ضيفها لتقويم الموبايل» downloads an .ics with alarms.
+- Characters: `p.prefs.av<seat>` may be `ch:<pack>/<n>` → `chars/<pack>/<n>.svg` (packs toon/adv/line, 20 each, see chars/CREDITS.md), or a photo id.
+- `ladder.js`: 7×9 board (63), ⭐ = roll again, 💔 = the other player picks a «حكم» (cards with k:'h').
