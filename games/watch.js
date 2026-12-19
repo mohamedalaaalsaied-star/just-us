@@ -41,7 +41,9 @@ Game.register({
   function hist(){const h=ctx.state.hist||[],el=ctx.el.querySelector('#wah');
    el.innerHTML=h.length?`<h3 class="sec-t" style="margin:6px 0 0">اتفرجنا عليه قريب</h3>`+h.map((x,i)=>`<button data-h="${i}"><span>${x.k==='yt'?'▶':'🎞'}</span><b>${esc(x.t||(x.k==='yt'?'فيديو يوتيوب':x.v))}</b></button>`).join(''):''}
   ctx.el.querySelector('#wah').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const x=(ctx.state.hist||[])[+b.dataset.h];if(x)go({k:x.k,v:x.v,t:x.t})};
-  ctx.watch((s,keys)=>{if(!keys||!keys.length||keys.includes('hist'))hist()});
+  ctx.watch((s,keys)=>{if(!keys||!keys.length||keys.includes('hist'))hist();
+   /* YouTube told us the real title: put it on the recent list too (the one who started it writes) */
+   const t=s.tv;if(keys&&keys.includes('tv')&&t&&t.src&&t.src.t&&t.by===ctx.me){const h=s.hist||[],i=h.findIndex(x=>x.k===t.src.k&&x.v===t.src.v&&!x.t);if(i>=0){const n=h.slice();n[i]={...n[i],t:t.src.t};ctx.set({hist:n})}}});
  }
 });
 })();
